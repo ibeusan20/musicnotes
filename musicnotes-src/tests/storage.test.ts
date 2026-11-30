@@ -277,4 +277,35 @@ describe("Lokalno spremanje", () => {
     expect(loaded.profiles.keys.settings.clef).toBe("alto");
     expect(loaded.profiles.keys.total.correct).toBe(9);
   });
+
+  it("persists ear training independently and supports older settings", () => {
+    const storage = createStorage();
+    vi.stubGlobal("localStorage", storage);
+
+    const profiles = createDefaultProfiles();
+
+    profiles.chords.settings.earTraining = true;
+    profiles.chords.total.correct = 7;
+
+    saveStoredData({
+      mode: "chords",
+      profiles,
+      legacyTotal: null,
+    });
+
+    const loaded = loadStoredData();
+    expect(loaded.profiles.chords.settings.earTraining).toBe(true);
+    expect(loaded.profiles.notes.settings.earTraining).toBe(false);
+    expect(loaded.profiles.chords.total.correct).toBe(7);
+
+    // Simulate an older v2 save without this setting.
+    const oldData = JSON.parse(storage.getItem("musicnotes.v2")!);
+    delete oldData.profiles.chords.settings.earTraining;
+    storage.setItem("musicnotes.v2", JSON.stringify(oldData));
+
+    const restored = loadStoredData();
+
+    expect(restored.profiles.chords.settings.earTraining).toBe(false);
+    expect(restored.profiles.chords.total.correct).toBe(7);
+  });
 });

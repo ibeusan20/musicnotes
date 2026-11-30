@@ -4,10 +4,16 @@ import type { Translate } from "../i18n/translations";
 interface Props {
   settings: Settings;
   onChange: (settings: Settings) => void;
+  onToggleEarTraining: (enabled: boolean) => void;
   t: Translate;
 }
 
-export default function SettingsPanel({ settings, onChange, t }: Props) {
+export default function SettingsPanel({
+  settings,
+  onChange,
+  onToggleEarTraining,
+  t,
+}: Props) {
   const isIntervalMode = settings.practiceMode === "intervals";
   const isScaleMode = settings.practiceMode === "scales";
   const isChordMode = settings.practiceMode === "chords";
@@ -187,6 +193,22 @@ export default function SettingsPanel({ settings, onChange, t }: Props) {
               </select>
             </label>
           </>
+        )}
+
+        {!isKeyMode && (
+          <label className="ear-training-switch">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={settings.earTraining}
+              onChange={(event) => onToggleEarTraining(event.target.checked)}
+            />
+
+            <span className="ear-training-switch__copy">
+              <strong>{t("earTraining")}</strong>
+              <small>{t("earTrainingHelp")}</small>
+            </span>
+          </label>
         )}
       </div>
 

@@ -57,7 +57,8 @@ export type PracticeAction =
       question: PracticeQuestion;
     }
   | { type: "reset-session"; question: PracticeQuestion }
-  | { type: "reset-all"; question: PracticeQuestion };
+  | { type: "reset-all"; question: PracticeQuestion }
+  | { type: "set-ear-training"; enabled: boolean };
 
 export function createPracticeState(
   mode: PracticeMode,
@@ -149,6 +150,28 @@ export function practiceReducer(
         },
         action.question,
       );
+
+    case "set-ear-training": {
+      const current = state.profiles[state.mode];
+
+      if (current.settings.earTraining === action.enabled) {
+        return state;
+      }
+
+      return {
+        ...state,
+        profiles: {
+          ...state.profiles,
+          [state.mode]: {
+            ...current,
+            settings: {
+              ...current.settings,
+              earTraining: action.enabled,
+            },
+          },
+        },
+      };
+    }
 
     case "switch-mode":
       return restart({ ...state, mode: action.mode }, action.question);

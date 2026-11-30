@@ -101,6 +101,11 @@ function parseSettings(value: unknown, mode: PracticeMode): Settings {
       VALID_SETTINGS.keyLevel,
       fallback.keyLevel,
     ),
+
+    earTraining:
+      typeof value.earTraining === "boolean"
+        ? value.earTraining
+        : fallback.earTraining,
   };
 }
 
@@ -195,7 +200,9 @@ const VALID_SETTINGS = {
   chordLevel: ["basic", "triads", "sevenths", "all"],
   keyLevel: ["major", "minor", "mixed"],
 } as const satisfies {
-  [K in Exclude<keyof Settings, "practiceMode">]: readonly Settings[K][];
+  [
+    K in Exclude<keyof Settings, "practiceMode" | "earTraining">
+  ]: readonly Settings[K][];
 };
 
 function parseOption<T extends string>(

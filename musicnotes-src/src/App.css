@@ -396,7 +396,7 @@ select:focus-visible {
     font-size: 1rem;
 }
 
-.feedback > span {
+.feedback>span {
     font-size: 0.9rem;
 }
 
@@ -587,6 +587,130 @@ select:focus-visible {
     align-items: center;
     font-size: 0.8em;
     line-height: 0.85;
+}
+
+/* Ear training setting */
+
+.ear-training-switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.ear-training-switch input {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    background: var(--input-border);
+    border: 1px solid var(--surface-border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.ear-training-switch input::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.15s ease;
+}
+
+.ear-training-switch input:checked {
+    background: var(--primary);
+}
+
+.ear-training-switch input:checked::before {
+    transform: translateX(18px);
+}
+
+.ear-training-switch input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.ear-training-switch__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ear-training-switch__copy strong {
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.ear-training-switch__copy small {
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+
+/* Ear training notation overlay */
+
+.notation-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.notation-stage__staff {
+    transition: filter 0.18s ease, opacity 0.18s ease;
+}
+
+.notation-stage--hidden .notation-stage__staff {
+    filter: blur(16px);
+    opacity: 0.3;
+    pointer-events: none;
+    user-select: none;
+}
+
+.notation-stage__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px;
+    background: rgb(255 255 255 / 0.72);
+}
+
+.notation-stage__overlay p {
+    margin: 0;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.notation-stage__overlay .button {
+    max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .notation-stage__staff,
+    .ear-training-switch input,
+    .ear-training-switch input::before {
+        transition: none;
+    }
 }
 
 /* Responsive */

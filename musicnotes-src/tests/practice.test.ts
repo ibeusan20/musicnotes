@@ -183,4 +183,42 @@ describe("Practice state machine", () => {
     expect(answered.profiles.scales.total.correct).toBe(0);
     expect(answered.profiles.modes.total.correct).toBe(0);
   });
+
+  it("toggles ear training without resetting the practice session", () => {
+    const question: PracticeQuestion = {
+      kind: "note",
+      value: {
+        letter: "C",
+        octave: 4,
+        clef: "treble",
+        accidental: "none",
+      },
+    };
+
+    const state = createPracticeState(
+      "notes",
+      createDefaultProfiles(),
+      null,
+      question,
+    );
+
+    const answered = practiceReducer(state, {
+      type: "submit",
+      correct: true,
+    });
+
+    const updated = practiceReducer(answered, {
+      type: "set-ear-training",
+      enabled: true,
+    });
+
+    expect(updated.profiles.notes.settings.earTraining).toBe(true);
+
+    expect(updated.profiles.intervals.settings.earTraining).toBe(false);
+
+    expect(updated.question).toBe(answered.question);
+    expect(updated.session).toBe(answered.session);
+    expect(updated.phase).toBe("answered");
+    expect(updated.profiles.notes.total).toEqual(answered.profiles.notes.total);
+  });
 });

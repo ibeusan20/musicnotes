@@ -72,8 +72,7 @@ const hr = {
   accidentalDouble: "Svi (♯, ♭, ♮, 𝄪, 𝄫)",
 
   settingsHelp:
-    "Promjena postavki vježbanja započinje novu sesiju. Ukupna statistika ostaje spremljena.",
-
+  "Promjena glazbenih postavki započinje novu sesiju. Uključivanje slušnog prepoznavanja ne resetira sesiju. Ukupna statistika ostaje spremljena.",
   reset: "Resetiranje",
   resetSession: "Resetiraj sesiju",
   resetAll: "Obriši statistiku ovog načina",
@@ -186,6 +185,12 @@ const hr = {
 
   keyboardHintKeys:
     "Enter — check your answer or continue to the next question.",
+
+  earTraining: "Ear training",
+  earTrainingHelp:
+    "Hide the notation while answering. The staff is revealed after checking your answer.",
+  earTrainingPrompt:
+    "Listen and identify the answer without looking at the notes.",
 } as const;
 
 const en: Record<keyof typeof hr, string> = {
@@ -262,7 +267,7 @@ const en: Record<keyof typeof hr, string> = {
   accidentalDouble: "All (♯, ♭, ♮, 𝄪, 𝄫)",
 
   settingsHelp:
-    "Changing practice settings starts a new session. All-time statistics are kept.",
+  "Promjena glazbenih postavki započinje novu sesiju. Uključivanje slušnog prepoznavanja ne resetira sesiju. Ukupna statistika ostaje spremljena.",
 
   reset: "Reset",
   resetSession: "Reset session",
@@ -376,6 +381,11 @@ const en: Record<keyof typeof hr, string> = {
     "Na crtovlju su samo glazbeni ključ i predznaci. Prepoznaj traženi tonalitet.",
 
   keyboardHintKeys: "Enter — provjeri odgovor ili prijeđi na sljedeće pitanje.",
+
+  earTraining: "Slušno prepoznavanje",
+  earTrainingHelp:
+    "Sakrij notni zapis dok odgovaraš. Nakon provjere odgovor se prikazuje na crtovlju.",
+  earTrainingPrompt: "Poslušaj i pokušaj prepoznati bez gledanja nota.",
 };
 
 export type Language = "hr" | "en";
