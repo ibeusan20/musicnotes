@@ -40,6 +40,7 @@ export interface Settings {
   accidentalLevel: AccidentalLevel;
   chordLevel: ChordLevel;
   keyLevel: KeyLevel;
+  earTraining: boolean;
 }
 
 export interface Question {
@@ -59,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   accidentalLevel: "off",
   chordLevel: "basic",
   keyLevel: "mixed",
+  earTraining: false,
 };
 
 export const CLEF_NAMES: Record<Clef, string> = {

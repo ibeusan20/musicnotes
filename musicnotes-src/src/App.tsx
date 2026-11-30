@@ -126,7 +126,7 @@ export default function App() {
     state.question.kind === "interval" ||
     state.question.kind === "chord" ||
     state.question.kind === "scale";
-
+  const isNotationHidden = settings.earTraining && canPlay && !isAnswered;
   const playCurrentQuestion = useCallback(() => {
     const events = practicePlaybackEvents(state.question);
     if (events.length === 0) return;
@@ -259,31 +259,31 @@ export default function App() {
     const result = checkPracticeAnswer(answer, state.question, settings);
 
     if (result === "invalid") {
-      canPlay && (
-        <div className="audio-controls">
-          <button
-            type="button"
-            className="button secondary"
-            onClick={playCurrentQuestion}
-            aria-keyshortcuts="P Alt+P">
-            {t("play")}
-          </button>
-
-          {audioError && (
-            <p className="input-error" role="alert">
-              {t("audioError")}
-            </p>
-          )}
-        </div>
+      setInputError(
+        state.question.kind === "note" &&
+          settings.answerMode === "letter-octave"
+          ? "invalidOctave"
+          : copy.invalid,
       );
+
+      return;
     }
 
     dispatch({
       type: "submit",
       correct: result === "correct",
     });
-
+    MusicStaff;
     setInputError(null);
+  }
+
+  function handleEarTrainingToggle(enabled: boolean) {
+    if (!canPlay) return;
+
+    dispatch({
+      type: "set-ear-training",
+      enabled,
+    });
   }
 
   function handleSettingsChange(nextSettings: Settings) {
@@ -409,22 +409,49 @@ export default function App() {
               <span className="clef-tag">{clefName}</span>
             </div>
 
-            <MusicStaff
-              question={state.question}
-              ariaLabel={
-                `${t("staffDescription")} ${clefName}. ` + t(copy.instruction)
-              }
-            />
+            <div
+              className={
+                "notation-stage" +
+                (isNotationHidden ? " notation-stage--hidden" : "")
+              }>
+              <div
+                className="notation-stage__staff"
+                aria-hidden={isNotationHidden}>
+                <MusicStaff
+                  question={state.question}
+                  ariaLabel={
+                    `${t("staffDescription")} ${clefName}. ` +
+                    t(copy.instruction)
+                  }
+                />
+              </div>
 
-            {canPlay && (
+              {isNotationHidden && (
+                <div className="notation-stage__overlay">
+                  <p>{t("earTrainingPrompt")}</p>
+
+                  <button
+                    type="button"
+                    className="button primary"
+                    onClick={playCurrentQuestion}
+                    aria-keyshortcuts="Alt+P">
+                    {t("play")}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {canPlay && (!isNotationHidden || audioError) && (
               <div className="audio-controls">
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={playCurrentQuestion}
-                  aria-keyshortcuts="P">
-                  {t("play")}
-                </button>
+                {!isNotationHidden && (
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={playCurrentQuestion}
+                    aria-keyshortcuts="P Alt+P">
+                    {t("play")}
+                  </button>
+                )}
 
                 {audioError && (
                   <p className="input-error" role="alert">
@@ -545,6 +572,7 @@ export default function App() {
             <SettingsPanel
               settings={settings}
               onChange={handleSettingsChange}
+              onToggleEarTraining={handleEarTrainingToggle}
               t={t}
             />
 
