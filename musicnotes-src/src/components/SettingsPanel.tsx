@@ -1,5 +1,6 @@
 import type { Settings } from "../domain/music";
 import type { Translate } from "../i18n/translations";
+import MixedModeSelector from "./MixedModeSelector";
 
 interface Props {
   settings: Settings;
@@ -18,6 +19,7 @@ export default function SettingsPanel({
   const isScaleMode = settings.practiceMode === "scales";
   const isChordMode = settings.practiceMode === "chords";
   const isKeyMode = settings.practiceMode === "keys";
+  const isMixedMode = settings.practiceMode === "mixed";
 
   return (
     <section className="panel">
@@ -37,6 +39,7 @@ export default function SettingsPanel({
                 practiceMode: event.target.value as Settings["practiceMode"],
               })
             }>
+            <option value="mixed">{t("modeMixed")}</option>
             <option value="notes">{t("modeNotes")}</option>
             <option value="intervals">{t("modeIntervals")}</option>
             <option value="scales">{t("modeScales")}</option>
@@ -46,29 +49,36 @@ export default function SettingsPanel({
           </select>
         </label>
 
-        <label className="field">
-          <span>{t("clef")}</span>
+        {!isMixedMode && (
+          <label className="field">
+            {
+              <label className="field">
+                <span>{t("clef")}</span>
 
-          <select
-            value={settings.clef}
-            onChange={(event) =>
-              onChange({
-                ...settings,
-                clef: event.target.value as Settings["clef"],
-              })
-            }>
-            <option value="random">{t("clefRandom")}</option>
-            <option value="treble-bass">{t("clefTrebleBass")}</option>
-            <option value="treble">{t("clefTreble")}</option>
-            <option value="bass">{t("clefBass")}</option>
-            <option value="alto">{t("clefAlto")}</option>
-            <option value="tenor">{t("clefTenor")}</option>
-          </select>
-        </label>
+                <select
+                  value={settings.clef}
+                  onChange={(event) =>
+                    onChange({
+                      ...settings,
+                      clef: event.target.value as Settings["clef"],
+                    })
+                  }>
+                  <option value="random">{t("clefRandom")}</option>
+                  <option value="treble-bass">{t("clefTrebleBass")}</option>
+                  <option value="treble">{t("clefTreble")}</option>
+                  <option value="bass">{t("clefBass")}</option>
+                  <option value="alto">{t("clefAlto")}</option>
+                  <option value="tenor">{t("clefTenor")}</option>
+                </select>
+              </label>
+            }
+          </label>
+        )}
 
         {settings.practiceMode !== "scales" &&
           settings.practiceMode !== "modes" &&
-          settings.practiceMode !== "keys" && (
+          settings.practiceMode !== "keys" &&
+          settings.practiceMode !== "mixed" && (
             <label className="field">
               <span>{t("difficulty")}</span>
 
@@ -140,6 +150,19 @@ export default function SettingsPanel({
               <option value="mixed">{t("keyMixed")}</option>
             </select>
           </label>
+        )}
+
+        {isMixedMode && (
+          <MixedModeSelector
+            selected={settings.mixedModes}
+            onChange={(mixedModes) =>
+              onChange({
+                ...settings,
+                mixedModes,
+              })
+            }
+            t={t}
+          />
         )}
 
         {isScaleMode && (

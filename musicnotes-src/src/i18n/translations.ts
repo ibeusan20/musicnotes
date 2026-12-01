@@ -187,7 +187,16 @@ const hr = {
   resetAll: "Obriši statistiku ovog načina",
   resetConfirm:
     "Obrisati ukupnu statistiku trenutačnog načina vježbanja? Ova radnja ne može se poništiti.",
+
+  modeMixed: "Mješovito vježbanje",
+  modeMixedShort: "Mješovito",
+  mixedPracticeLabel: "MJEŠOVITO VJEŽBANJE",
+  mixedModesLabel: "Uključene vrste vježbi",
+  mixedModesHelp:
+    "Svaka vrsta ima jednaku vjerojatnost odabira. Koriste se postavke iz pojedinačnih načina vježbanja. Promjena odabira započinje novu sesiju.",
 } as const;
+
+//////////////////////////////////////////////////////////////////////////////////////
 
 const en: Record<keyof typeof hr, string> = {
   back: "← Back",
@@ -381,6 +390,13 @@ const en: Record<keyof typeof hr, string> = {
   resetAll: "Clear this mode's statistics",
   resetConfirm:
     "Clear the all-time statistics for the current practice mode? This action cannot be undone.",
+
+  modeMixed: "Mixed practice",
+  modeMixedShort: "Mixed",
+  mixedPracticeLabel: "MIXED PRACTICE",
+  mixedModesLabel: "Included exercise types",
+  mixedModesHelp:
+    "Each type has an equal chance of being selected. Settings are inherited from individual practice modes. Changing the selection starts a new session.",
 };
 
 export type Language = "hr" | "en";

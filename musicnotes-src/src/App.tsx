@@ -11,14 +11,15 @@ import {
 import MusicStaff from "./components/MusicStaff";
 import Scoreboard from "./components/Scoreboard";
 import SettingsPanel from "./components/SettingsPanel";
-import type { Clef, Settings } from "./domain/music";
+import type { Clef, PracticeMode, Settings } from "./domain/music";
 
 import {
-  generatePracticeQuestion,
   practiceAnswerLabel,
   checkPracticeAnswer,
   practiceQuestionClef,
 } from "./domain/exercises";
+
+import { generateQuestionForMode, questionSourceMode } from "./domain/mixed";
 
 import { INTERVALS } from "./domain/intervals";
 import { createPracticeState, practiceReducer } from "./domain/practice";
@@ -60,12 +61,16 @@ export default function App() {
       saved.mode,
       saved.profiles,
       saved.legacyTotal,
-      generatePracticeQuestion(saved.profiles[saved.mode].settings),
+      generateQuestionForMode(saved.mode, saved.profiles),
     );
   });
 
   const settings = state.profiles[state.mode].settings;
-  const copy = PRACTICE_COPY[state.mode];
+  const questionMode = questionSourceMode(state.mode, state.question);
+
+  const questionSettings = state.profiles[questionMode].settings;
+
+  const copy = PRACTICE_COPY[questionMode];
   const total = state.profiles[state.mode].total;
 
   const [ui, setUi] = useState(loadUiPreferences);
@@ -89,14 +94,14 @@ export default function App() {
   const notationHint =
     state.mode !== "chords"
       ? t(copy.hint)
-      : settings.chordLevel === "sevenths"
+      : questionSettings.chordLevel === "sevenths"
         ? t("chordHint")
-        : settings.chordLevel === "all"
+        : questionSettings.chordLevel === "all"
           ? `${t("chordTriadHint")} ${t("chordHint")}`
           : t("chordTriadHint");
 
   const isAnswered = state.phase === "answered";
-  const correctAnswer = practiceAnswerLabel(state.question, settings);
+  const correctAnswer = practiceAnswerLabel(state.question, questionSettings);
 
   const questionTitle =
     state.question.kind === "key-signature"
@@ -237,9 +242,21 @@ export default function App() {
     setAudioError(false);
   }
 
-  function nextQuestion() {
-    const question = generatePracticeQuestion(settings, state.question);
+  function createQuestion(
+    mode: PracticeMode,
+    nextSettings: Settings,
+    previous?: typeof state.question,
+  ) {
+    return generateQuestionForMode(
+      mode,
+      state.profiles,
+      nextSettings,
+      previous,
+    );
+  }
 
+  function nextQuestion() {
+    const question = createQuestion(state.mode, settings, state.question);
     clearInput();
 
     dispatch({
@@ -256,12 +273,16 @@ export default function App() {
       return;
     }
 
-    const result = checkPracticeAnswer(answer, state.question, settings);
+    const result = checkPracticeAnswer(
+      answer,
+      state.question,
+      questionSettings,
+    );
 
     if (result === "invalid") {
       setInputError(
         state.question.kind === "note" &&
-          settings.answerMode === "letter-octave"
+          questionSettings.answerMode === "letter-octave"
           ? "invalidOctave"
           : copy.invalid,
       );
@@ -273,12 +294,11 @@ export default function App() {
       type: "submit",
       correct: result === "correct",
     });
-    MusicStaff;
     setInputError(null);
   }
 
   function handleEarTrainingToggle(enabled: boolean) {
-    if (!canPlay) return;
+    if (state.mode === "keys") return;
 
     dispatch({
       type: "set-ear-training",
@@ -295,7 +315,7 @@ export default function App() {
       dispatch({
         type: "switch-mode",
         mode,
-        question: generatePracticeQuestion(state.profiles[mode].settings),
+        question: generateQuestionForMode(mode, state.profiles),
       });
 
       return;
@@ -304,7 +324,7 @@ export default function App() {
     dispatch({
       type: "change-settings",
       settings: nextSettings,
-      question: generatePracticeQuestion(nextSettings, state.question),
+      question: createQuestion(state.mode, nextSettings, state.question),
     });
   }
 
@@ -313,7 +333,7 @@ export default function App() {
 
     dispatch({
       type: "reset-session",
-      question: generatePracticeQuestion(settings, state.question),
+      question: createQuestion(state.mode, settings, state.question),
     });
   }
 
@@ -326,7 +346,7 @@ export default function App() {
 
     dispatch({
       type: "reset-all",
-      question: generatePracticeQuestion(settings, state.question),
+      question: createQuestion(state.mode, settings, state.question),
     });
   }
 
@@ -359,6 +379,7 @@ export default function App() {
               <option value="modes">{t("modeModesShort")}</option>
               <option value="chords">{t("modeChordsShort")}</option>
               <option value="keys">{t("modeKeysShort")}</option>
+              <option value="mixed">{t("modeMixedShort")}</option>
             </select>
           </label>
 
@@ -402,7 +423,11 @@ export default function App() {
           <section className="panel practice-panel">
             <div className="section-heading">
               <div>
-                <span className="eyebrow">{t(copy.heading)}</span>
+                <span className="eyebrow">
+                  {state.mode === "mixed" && <>{t("mixedPracticeLabel")} · </>}
+                  {t(copy.heading)}
+                </span>
+
                 <h2>{questionTitle}</h2>
               </div>
 
@@ -476,8 +501,8 @@ export default function App() {
                   spellCheck={false}
 
                   placeholder={t(
-                    state.mode === "notes" &&
-                      settings.answerMode === "letter-octave"
+                    questionMode === "notes" &&
+                      questionSettings.answerMode === "letter-octave"
                       ? "placeholderOctave"
                       : copy.placeholder,
                   )}
@@ -555,7 +580,7 @@ export default function App() {
             )}
 
             <p className="keyboard-hint">
-              {t(state.mode === "keys" ? "keyboardHintKeys" : "keyboardHint")}
+              {t(questionMode === "keys" ? "keyboardHintKeys" : "keyboardHint")}
             </p>
 
             <p className="notation-hint">{notationHint}</p>

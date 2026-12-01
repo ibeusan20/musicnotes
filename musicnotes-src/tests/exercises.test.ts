@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   DEFAULT_SETTINGS,
-  PRACTICE_MODES,
+  EXERCISE_MODES,
   type Question,
 } from "../src/domain/music";
 
@@ -26,7 +26,7 @@ const c4: Question = {
 
 describe("Practice exercise routing", () => {
   it("generates questions for every practice mode", () => {
-    for (const mode of PRACTICE_MODES) {
+    for (const mode of EXERCISE_MODES) {
       const question = generatePracticeQuestion({
         ...DEFAULT_SETTINGS,
         practiceMode: mode,
@@ -141,11 +141,8 @@ describe("Practice exercise routing", () => {
     };
 
     expect(practiceAnswerLabel(question, settings)).toBe("G-dur");
-
     expect(checkPracticeAnswer("G dur", question, settings)).toBe("correct");
-
     expect(checkPracticeAnswer("e mol", question, settings)).toBe("incorrect");
-
     expect(practiceQuestionClef(question)).toBe("bass");
   });
 });

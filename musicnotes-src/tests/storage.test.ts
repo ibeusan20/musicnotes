@@ -1,3 +1,4 @@
+import { EXERCISE_MODES } from "../src/domain/music";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "../src/domain/music";
 import { loadStoredData, saveStoredData } from "../src/lib/storage";
@@ -307,5 +308,109 @@ describe("Lokalno spremanje", () => {
 
     expect(restored.profiles.chords.settings.earTraining).toBe(false);
     expect(restored.profiles.chords.total.correct).toBe(7);
+  });
+
+  it("persists mixed mode selection and statistics", () => {
+    vi.stubGlobal("localStorage", createStorage());
+
+    const profiles = createDefaultProfiles();
+
+    profiles.mixed.settings.mixedModes = ["notes", "chords", "keys"];
+    profiles.mixed.settings.earTraining = true;
+    profiles.mixed.total.correct = 14;
+
+    saveStoredData({
+      mode: "mixed",
+      profiles,
+      legacyTotal: null,
+    });
+
+    const loaded = loadStoredData();
+
+    expect(loaded.mode).toBe("mixed");
+
+    expect(loaded.profiles.mixed.settings.mixedModes).toEqual([
+      "notes",
+      "chords",
+      "keys",
+    ]);
+
+    expect(loaded.profiles.mixed.settings.earTraining).toBe(true);
+
+    expect(loaded.profiles.mixed.total.correct).toBe(14);
+    expect(loaded.profiles.notes.total.correct).toBe(0);
+  });
+
+  it("adds mixed practice to older v2 saves", () => {
+    const storage = createStorage();
+    vi.stubGlobal("localStorage", storage);
+
+    const profiles = createDefaultProfiles();
+    profiles.chords.total.correct = 25;
+
+    const oldProfiles = {
+      notes: profiles.notes,
+      intervals: profiles.intervals,
+      scales: profiles.scales,
+      modes: profiles.modes,
+      chords: profiles.chords,
+      keys: profiles.keys,
+    };
+
+    storage.setItem(
+      "musicnotes.v2",
+      JSON.stringify({
+        version: 2,
+        mode: "chords",
+        profiles: oldProfiles,
+        legacyTotal: null,
+      }),
+    );
+
+    const loaded = loadStoredData();
+
+    expect(loaded.mode).toBe("chords");
+    expect(loaded.profiles.chords.total.correct).toBe(25);
+
+    expect(loaded.profiles.mixed.settings.mixedModes).toEqual([
+      ...EXERCISE_MODES,
+    ]);
+
+    expect(loaded.profiles.mixed.total.correct).toBe(0);
+  });
+
+  it("sanitizes invalid mixed mode selections", () => {
+    const storage = createStorage();
+    vi.stubGlobal("localStorage", storage);
+
+    const profiles = createDefaultProfiles();
+
+    const saved = {
+      ...profiles,
+      mixed: {
+        ...profiles.mixed,
+        settings: {
+          ...profiles.mixed.settings,
+          mixedModes: ["chords", "invalid", "chords", "notes", "mixed"],
+        },
+      },
+    };
+
+    storage.setItem(
+      "musicnotes.v2",
+      JSON.stringify({
+        version: 2,
+        mode: "mixed",
+        profiles: saved,
+        legacyTotal: null,
+      }),
+    );
+
+    const loaded = loadStoredData();
+
+    expect(loaded.profiles.mixed.settings.mixedModes).toEqual([
+      "notes",
+      "chords",
+    ]);
   });
 });

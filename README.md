@@ -17,6 +17,7 @@ built with React, TypeScript, Vite and VexFlow.
 - Local progress persistence
 - Key signature recognition: 15 major and 15 relative minor keys
 - Audio playback for notes, melodic intervals, chords, scales and modes
+- Mixed practice: combine selected exercise types in one session, using their individual settings and separate mixed-mode statistics
 
 ## Local development
 

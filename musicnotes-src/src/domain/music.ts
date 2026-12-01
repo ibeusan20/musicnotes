@@ -4,7 +4,8 @@ export type Clef = "treble" | "bass" | "alto" | "tenor";
 export type ClefSelection = Clef | "random" | "treble-bass";
 export type Difficulty = "basic" | "extended" | "advanced";
 export type AnswerMode = "letter" | "letter-octave";
-export const PRACTICE_MODES = [
+
+export const EXERCISE_MODES = [
   "notes",
   "intervals",
   "scales",
@@ -12,7 +13,16 @@ export const PRACTICE_MODES = [
   "chords",
   "keys",
 ] as const;
+
+export type ExerciseMode = (typeof EXERCISE_MODES)[number];
+
+export const PRACTICE_MODES = [
+  ...EXERCISE_MODES,
+  "mixed",
+] as const;
+
 export type PracticeMode = (typeof PRACTICE_MODES)[number];
+
 export type IntervalLevel = "common" | "all";
 export type AccidentalLevel = "off" | "single" | "double";
 export type ScaleLevel = "basic" | "all";
@@ -41,6 +51,7 @@ export interface Settings {
   chordLevel: ChordLevel;
   keyLevel: KeyLevel;
   earTraining: boolean;
+  mixedModes: readonly ExerciseMode[];
 }
 
 export interface Question {
@@ -61,6 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   chordLevel: "basic",
   keyLevel: "mixed",
   earTraining: false,
+  mixedModes: [...EXERCISE_MODES],
 };
 
 export const CLEF_NAMES: Record<Clef, string> = {

@@ -1,4 +1,4 @@
-import type { PracticeMode } from "../domain/music";
+import type { ExerciseMode } from "../domain/music";
 import type { TranslationKey } from "./translations";
 
 interface PracticeCopy {
@@ -71,4 +71,4 @@ export const PRACTICE_COPY = {
     hint: "keyHint",
     invalid: "invalidKey",
   },
-} satisfies Record<PracticeMode, PracticeCopy>;
+} satisfies Record<ExerciseMode, PracticeCopy>;
