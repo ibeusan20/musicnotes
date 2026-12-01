@@ -1,6 +1,5 @@
 import type { Settings } from "../domain/music";
 import type { Translate } from "../i18n/translations";
-import ModePicker from "./ModePicker";
 import MixedModeSelector from "./MixedModeSelector";
 
 interface Props {

@@ -1,6 +1,5 @@
 import {
   DEFAULT_SETTINGS,
-  PRACTICE_MODES,
   type PracticeMode,
   type Settings,
 } from "./music";
