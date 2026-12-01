@@ -7,6 +7,8 @@ import {
   createPracticeState,
   practiceReducer,
 } from "../src/domain/practice";
+import { EXERCISE_MODES } from "../src/domain/music";
+import { generateQuestionForMode } from "../src/domain/mixed";
 
 const question: PracticeQuestion = {
   kind: "note",
@@ -220,5 +222,36 @@ describe("Practice state machine", () => {
     expect(updated.session).toBe(answered.session);
     expect(updated.phase).toBe("answered");
     expect(updated.profiles.notes.total).toEqual(answered.profiles.notes.total);
+  });
+
+  it("records mixed results without changing source mode totals", () => {
+    const profiles = createDefaultProfiles();
+
+    profiles.mixed.settings.mixedModes = ["notes", "chords"];
+
+    const question = generateQuestionForMode("mixed", profiles);
+
+    const initial = createPracticeState("mixed", profiles, null, question);
+
+    const answered = practiceReducer(initial, {
+      type: "submit",
+      correct: true,
+    });
+
+    expect(answered.profiles.mixed.total.correct).toBe(1);
+    expect(answered.session.correct).toBe(1);
+
+    for (const mode of EXERCISE_MODES) {
+      expect(answered.profiles[mode].total.correct).toBe(0);
+      expect(answered.profiles[mode].total.incorrect).toBe(0);
+    }
+
+    // A second submission must not count twice.
+    const repeated = practiceReducer(answered, {
+      type: "submit",
+      correct: false,
+    });
+
+    expect(repeated).toBe(answered);
   });
 });
