@@ -21,16 +21,26 @@ export interface ModeProfile {
 
 export type ModeProfiles = Record<PracticeMode, ModeProfile>;
 
+
 export function createDefaultProfiles(): ModeProfiles {
-  return Object.fromEntries(
-    PRACTICE_MODES.map((mode) => [
-      mode,
-      {
-        settings: { ...DEFAULT_SETTINGS, practiceMode: mode },
-        total: emptyTotal(),
-      },
-    ]),
-  ) as ModeProfiles;
+  const createProfile = (practiceMode: PracticeMode): ModeProfile => ({
+    settings: {
+      ...DEFAULT_SETTINGS,
+      practiceMode,
+      mixedModes: [...DEFAULT_SETTINGS.mixedModes],
+    },
+    total: emptyTotal(),
+  });
+
+  return {
+    notes: createProfile("notes"),
+    intervals: createProfile("intervals"),
+    scales: createProfile("scales"),
+    modes: createProfile("modes"),
+    chords: createProfile("chords"),
+    keys: createProfile("keys"),
+    mixed: createProfile("mixed"),
+  };
 }
 
 export interface PracticeState {

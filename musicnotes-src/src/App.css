@@ -704,6 +704,63 @@ select:focus-visible {
     max-width: 100%;
 }
 
+/* Mixed practice selection */
+
+.mixed-mode-selector {
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.mixed-mode-selector legend {
+    padding: 0 5px;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.mixed-mode-options {
+    display: grid;
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+    gap: 10px;
+}
+
+.mixed-mode-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 0.86rem;
+}
+
+.mixed-mode-option input {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.mixed-mode-option input:disabled {
+    cursor: not-allowed;
+}
+
+.mixed-mode-help {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
     .notation-stage__staff,

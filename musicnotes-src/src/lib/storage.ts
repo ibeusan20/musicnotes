@@ -3,6 +3,7 @@ import {
   PRACTICE_MODES,
   type PracticeMode,
   type Settings,
+  EXERCISE_MODES,
 } from "../domain/music";
 
 import { createDefaultProfiles, type ModeProfiles } from "../domain/practice";
@@ -101,6 +102,22 @@ function parseSettings(value: unknown, mode: PracticeMode): Settings {
       VALID_SETTINGS.keyLevel,
       fallback.keyLevel,
     ),
+
+    mixedModes: (() => {
+      const savedModes = Array.isArray(value.mixedModes)
+        ? value.mixedModes
+        : null;
+
+      if (!savedModes) {
+        return [...fallback.mixedModes];
+      }
+
+      const validModes = EXERCISE_MODES.filter((mode) =>
+        savedModes.includes(mode),
+      );
+
+      return validModes.length > 0 ? validModes : [...fallback.mixedModes];
+    })(),
 
     earTraining:
       typeof value.earTraining === "boolean"
@@ -201,7 +218,7 @@ const VALID_SETTINGS = {
   keyLevel: ["major", "minor", "mixed"],
 } as const satisfies {
   [
-    K in Exclude<keyof Settings, "practiceMode" | "earTraining">
+    K in Exclude<keyof Settings, "practiceMode" | "earTraining" | "mixedModes">
   ]: readonly Settings[K][];
 };
 
