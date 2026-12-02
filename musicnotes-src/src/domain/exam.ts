@@ -1,0 +1,122 @@
+import { type ExerciseMode, type PracticeMode } from "./music";
+
+import {
+  checkPracticeAnswer,
+  practiceAnswerLabel,
+  type PracticeQuestion,
+} from "./exercises";
+
+import { generateQuestionForMode, questionSourceMode } from "./mixed";
+
+import type { ModeProfiles } from "./practice";
+import type { AnswerResult } from "./quiz";
+
+export const EXAM_LENGTHS = [10, 20, 50] as const;
+export type ExamLength = (typeof EXAM_LENGTHS)[number];
+
+export interface ExamAnswer {
+  question: PracticeQuestion;
+  sourceMode: ExerciseMode;
+  givenAnswer: string;
+  expectedAnswer: string;
+  correct: boolean;
+}
+
+export interface ExamSession {
+  mode: PracticeMode;
+  profiles: ModeProfiles;
+  length: ExamLength;
+  current: PracticeQuestion | null;
+  answers: ExamAnswer[];
+}
+
+export interface ExamSubmission {
+  result: AnswerResult;
+  session: ExamSession;
+}
+
+/**
+ * Create an independent exam using the current practice profiles.
+ * The profiles form a snapshot of the exam configuration.
+ */
+export function startExamSession(
+  mode: PracticeMode,
+  profiles: ModeProfiles,
+  length: ExamLength,
+): ExamSession {
+  if (!EXAM_LENGTHS.includes(length)) {
+    throw new Error("Unsupported exam length.");
+  }
+
+  return {
+    mode,
+    profiles,
+    length,
+    current: generateQuestionForMode(mode, profiles),
+    answers: [],
+  };
+}
+
+/**
+ * Validate and record one answer.
+ * Invalid answers do not consume a question.
+ * Ordinary practice statistics are never modified.
+ */
+export function submitExamAnswer(
+  session: ExamSession,
+  rawAnswer: string,
+): ExamSubmission {
+  if (!session.current) {
+    return { result: "invalid", session };
+  }
+
+  const question = session.current;
+  const sourceMode = questionSourceMode(session.mode, question);
+  const settings = session.profiles[sourceMode].settings;
+
+  const result = checkPracticeAnswer(rawAnswer, question, settings);
+
+  if (result === "invalid") {
+    return { result, session };
+  }
+
+  const entry: ExamAnswer = {
+    question,
+    sourceMode,
+    givenAnswer: rawAnswer.trim(),
+    expectedAnswer: practiceAnswerLabel(question, settings),
+    correct: result === "correct",
+  };
+
+  const answers = [...session.answers, entry];
+  const finished = answers.length === session.length;
+
+  return {
+    result,
+    session: {
+      ...session,
+      answers,
+      current: finished
+        ? null
+        : generateQuestionForMode(
+            session.mode,
+            session.profiles,
+            session.profiles[session.mode].settings,
+            question,
+          ),
+    },
+  };
+}
+
+export function examCorrectCount(session: ExamSession): number {
+  return session.answers.reduce(
+    (count, answer) => count + Number(answer.correct),
+    0,
+  );
+}
+
+export function examAccuracy(session: ExamSession): number {
+  if (session.answers.length === 0) return 0;
+
+  return Math.round((examCorrectCount(session) / session.answers.length) * 100);
+}
