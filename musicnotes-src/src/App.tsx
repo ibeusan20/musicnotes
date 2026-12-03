@@ -46,6 +46,16 @@ import { version } from "../package.json";
 import "./App.css";
 import { PRACTICE_COPY } from "./i18n/practicecopy";
 
+import ExamPanel from "./components/ExamPanel";
+import ExamResults from "./components/ExamResults";
+
+import {
+  startExamSession,
+  submitExamAnswer,
+  type ExamLength,
+  type ExamSession,
+} from "./domain/exam";
+
 const CLEF_LABELS: Record<Clef, TranslationKey> = {
   treble: "clefTreble",
   bass: "clefBass",
@@ -65,10 +75,23 @@ export default function App() {
     );
   });
 
-  const settings = state.profiles[state.mode].settings;
-  const questionMode = questionSourceMode(state.mode, state.question);
+  const [exam, setExam] = useState<ExamSession | null>(null);
 
-  const questionSettings = state.profiles[questionMode].settings;
+  const settings = state.profiles[state.mode].settings;
+
+  const isExamActive = exam !== null && exam.current !== null;
+  const isExamFinished = exam !== null && exam.current === null;
+
+  const question = exam?.current ?? state.question;
+
+  const questionMode = questionSourceMode(
+    isExamActive ? exam.mode : state.mode,
+    question,
+  );
+
+  const questionSettings = (isExamActive ? exam.profiles : state.profiles)[
+    questionMode
+  ].settings;
 
   const copy = PRACTICE_COPY[questionMode];
   const total = state.profiles[state.mode].total;
@@ -100,13 +123,13 @@ export default function App() {
           ? `${t("chordTriadHint")} ${t("chordHint")}`
           : t("chordTriadHint");
 
-  const isAnswered = state.phase === "answered";
-  const correctAnswer = practiceAnswerLabel(state.question, questionSettings);
+  const isAnswered = !isExamActive && state.phase === "answered";
+  const correctAnswer = practiceAnswerLabel(question, questionSettings);
 
   const questionTitle =
-    state.question.kind === "key-signature"
+    question.kind === "key-signature"
       ? t(
-          state.question.value.quality === "major"
+          question.value.quality === "major"
             ? "keyQuestionMajor"
             : "keyQuestionMinor",
         )
@@ -126,14 +149,10 @@ export default function App() {
 
   const currentClef = practiceQuestionClef(state.question);
   const clefName = t(CLEF_LABELS[currentClef]);
-  const canPlay =
-    state.question.kind === "note" ||
-    state.question.kind === "interval" ||
-    state.question.kind === "chord" ||
-    state.question.kind === "scale";
+  const canPlay = !isExamFinished && question.kind !== "key-signature";
   const isNotationHidden = settings.earTraining && canPlay && !isAnswered;
   const playCurrentQuestion = useCallback(() => {
-    const events = practicePlaybackEvents(state.question);
+    const events = practicePlaybackEvents(question);
     if (events.length === 0) return;
 
     setAudioError(false);
@@ -141,7 +160,7 @@ export default function App() {
     void playEvents(events).catch(() => {
       setAudioError(true);
     });
-  }, [state.question]);
+  }, [question]);
 
   // Persist quiz settings and all-time statistics.
   useEffect(() => {
@@ -188,7 +207,7 @@ export default function App() {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       inputRef.current?.focus({ preventScroll: true });
     }
-  }, [state.question]);
+  }, [question]);
 
   // P plays the exercise when the user is not typing.
 
@@ -242,6 +261,29 @@ export default function App() {
     setAudioError(false);
   }
 
+  function startExam(length: ExamLength) {
+    clearInput();
+
+    setExam(startExamSession(state.mode, state.profiles, length));
+  }
+
+  function cancelExam() {
+    if (exam?.current && !window.confirm(t("examCancelConfirm"))) {
+      return;
+    }
+
+    clearInput();
+    setExam(null);
+  }
+
+  function restartExam() {
+    if (!exam) return;
+
+    clearInput();
+
+    setExam(startExamSession(exam.mode, exam.profiles, exam.length));
+  }
+
   function createQuestion(
     mode: PracticeMode,
     nextSettings: Settings,
@@ -267,6 +309,27 @@ export default function App() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (exam !== null) {
+      if (!exam.current) return;
+
+      const submission = submitExamAnswer(exam, answer);
+
+      if (submission.result === "invalid") {
+        setInputError(
+          question.kind === "note" &&
+            questionSettings.answerMode === "letter-octave"
+            ? "invalidOctave"
+            : copy.invalid,
+        );
+
+        return;
+      }
+
+      clearInput();
+      setExam(submission.session);
+      return;
+    }
 
     if (isAnswered) {
       nextQuestion();
@@ -298,6 +361,7 @@ export default function App() {
   }
 
   function handleEarTrainingToggle(enabled: boolean) {
+    if (exam !== null) return;
     if (state.mode === "keys") return;
 
     dispatch({
@@ -307,6 +371,7 @@ export default function App() {
   }
 
   function handleSettingsChange(nextSettings: Settings) {
+    if (exam !== null) return;
     clearInput();
 
     if (nextSettings.practiceMode !== state.mode) {
@@ -367,6 +432,7 @@ export default function App() {
             <span>{t("practiceMode")}</span>
             <select
               value={settings.practiceMode}
+              disabled={exam !== null}
               onChange={(event) =>
                 handleSettingsChange({
                   ...settings,
@@ -419,209 +485,252 @@ export default function App() {
       </header>
 
       <main>
-        <div className="main-grid">
-          <section className="panel practice-panel">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">
-                  {state.mode === "mixed" && <>{t("mixedPracticeLabel")} · </>}
-                  {t(copy.heading)}
-                </span>
+        {isExamFinished && exam ? (
+          <ExamResults
+            exam={exam}
+            onExit={cancelExam}
+            onRestart={restartExam}
+            t={t}
+          />
+        ) : (
+          <div className="main-grid">
+            <section className="panel practice-panel">
+              <div className="section-heading">
+                <div>
+                  <span className="eyebrow">
+                    {isExamActive && <>{t("examTitle")} · </>}
 
-                <h2>{questionTitle}</h2>
+                    {!isExamActive && state.mode === "mixed" && (
+                      <>{t("mixedPracticeLabel")} · </>
+                    )}
+
+                    {t(copy.heading)}
+                  </span>
+
+                  <h2>{questionTitle}</h2>
+                </div>
+
+                <span className="clef-tag">{clefName}</span>
               </div>
 
-              <span className="clef-tag">{clefName}</span>
-            </div>
-
-            <div
-              className={
-                "notation-stage" +
-                (isNotationHidden ? " notation-stage--hidden" : "")
-              }>
               <div
-                className="notation-stage__staff"
-                aria-hidden={isNotationHidden}>
-                <MusicStaff
-                  question={state.question}
-                  ariaLabel={
-                    `${t("staffDescription")} ${clefName}. ` +
-                    t(copy.instruction)
-                  }
-                />
+                className={
+                  "notation-stage" +
+                  (isNotationHidden ? " notation-stage--hidden" : "")
+                }>
+                <div
+                  className="notation-stage__staff"
+                  aria-hidden={isNotationHidden}>
+                  <MusicStaff
+                    question={question}
+                    ariaLabel={
+                      `${t("staffDescription")} ${clefName}. ` +
+                      t(copy.instruction)
+                    }
+                  />
+                </div>
+
+                {isNotationHidden && (
+                  <div className="notation-stage__overlay">
+                    <p>{t("earTrainingPrompt")}</p>
+
+                    <button
+                      type="button"
+                      className="button primary"
+                      onClick={playCurrentQuestion}
+                      aria-keyshortcuts="Alt+P">
+                      {t("play")}
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {isNotationHidden && (
-                <div className="notation-stage__overlay">
-                  <p>{t("earTrainingPrompt")}</p>
+              {canPlay && (!isNotationHidden || audioError) && (
+                <div className="audio-controls">
+                  {!isNotationHidden && (
+                    <button
+                      type="button"
+                      className="button secondary"
+                      onClick={playCurrentQuestion}
+                      aria-keyshortcuts="P Alt+P">
+                      {t("play")}
+                    </button>
+                  )}
 
-                  <button
-                    type="button"
-                    className="button primary"
-                    onClick={playCurrentQuestion}
-                    aria-keyshortcuts="Alt+P">
-                    {t("play")}
-                  </button>
+                  {audioError && (
+                    <p className="input-error" role="alert">
+                      {t("audioError")}
+                    </p>
+                  )}
                 </div>
               )}
-            </div>
 
-            {canPlay && (!isNotationHidden || audioError) && (
-              <div className="audio-controls">
-                {!isNotationHidden && (
-                  <button
-                    type="button"
-                    className="button secondary"
-                    onClick={playCurrentQuestion}
-                    aria-keyshortcuts="P Alt+P">
-                    {t("play")}
+              <form className="answer-form" onSubmit={handleSubmit}>
+                <label htmlFor="note-answer">{t("yourAnswer")}</label>
+
+                <div className="answer-row">
+                  <input
+                    id="note-answer"
+                    ref={inputRef}
+                    type="text"
+                    value={answer}
+                    maxLength={40}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    placeholder={t(
+                      questionMode === "notes" &&
+                        questionSettings.answerMode === "letter-octave"
+                        ? "placeholderOctave"
+                        : copy.placeholder,
+                    )}
+                    aria-invalid={inputError !== null}
+                    aria-describedby={inputError ? "answer-error" : undefined}
+                    onChange={(event) => {
+                      if (isAnswered) return;
+
+                      setAnswer(event.target.value);
+                      setInputError(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (isAnswered && event.key === "Enter") {
+                        event.preventDefault();
+                        nextQuestion();
+                      }
+                    }}
+                  />
+
+                  <button className="button primary" type="submit">
+                    {t(
+                      isExamActive
+                        ? "examSubmit"
+                        : isAnswered
+                          ? questionMode === "notes"
+                            ? "next"
+                            : "nextQuestion"
+                          : "check",
+                    )}
                   </button>
-                )}
+                </div>
 
-                {audioError && (
-                  <p className="input-error" role="alert">
-                    {t("audioError")}
+                {inputError && (
+                  <p id="answer-error" className="input-error" role="alert">
+                    {t(inputError)}
                   </p>
                 )}
-              </div>
-            )}
+              </form>
 
-            <form className="answer-form" onSubmit={handleSubmit}>
-              <label htmlFor="note-answer">{t("yourAnswer")}</label>
-
-              <div className="answer-row">
-                <input
-                  id="note-answer"
-                  ref={inputRef}
-                  type="text"
-                  value={answer}
-                  maxLength={40}
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-
-                  placeholder={t(
-                    questionMode === "notes" &&
-                      questionSettings.answerMode === "letter-octave"
-                      ? "placeholderOctave"
-                      : copy.placeholder,
+              {!isExamActive && (
+                <div
+                  className={
+                    "feedback " +
+                    (isAnswered
+                      ? state.lastCorrect
+                        ? "feedback-correct"
+                        : "feedback-incorrect"
+                      : "feedback-neutral")
+                  }
+                  role="status"
+                  aria-live="polite">
+                  {isAnswered ? (
+                    <>
+                      <strong>
+                        {t(
+                          state.lastCorrect
+                            ? "correctFeedback"
+                            : "incorrectFeedback",
+                        )}
+                      </strong>
+                      <span>
+                        {t("answerIs")} {displayedAnswer}.
+                      </span>
+                    </>
+                  ) : (
+                    <span>{t(copy.waiting)}</span>
                   )}
-
-                  aria-invalid={inputError !== null}
-                  aria-describedby={inputError ? "answer-error" : undefined}
-                  onChange={(event) => {
-                    if (isAnswered) return;
-
-                    setAnswer(event.target.value);
-                    setInputError(null);
-                  }}
-                  onKeyDown={(event) => {
-                    if (isAnswered && event.key === "Enter") {
-                      event.preventDefault();
-                      nextQuestion();
-                    }
-                  }}
-                />
-
-                <button className="button primary" type="submit">
-                  {t(
-                    isAnswered
-                      ? state.mode === "notes"
-                        ? "next"
-                        : "nextQuestion"
-                      : "check",
-                  )}
-                </button>
-              </div>
-
-              {inputError && (
-                <p id="answer-error" className="input-error" role="alert">
-                  {t(inputError)}
+                </div>
+              )}
+              {isAnswered && intervalDetails && (
+                <p className="notation-hint">
+                  {t("intervalStructure")}: {t("diatonicNumber")}{" "}
+                  {intervalDetails.degree}
+                  {" · "}
+                  {intervalDetails.semitones} {t("semitones")}
                 </p>
               )}
-            </form>
 
-            <div
-              className={
-                "feedback " +
-                (isAnswered
-                  ? state.lastCorrect
-                    ? "feedback-correct"
-                    : "feedback-incorrect"
-                  : "feedback-neutral")
-              }
-              role="status"
-              aria-live="polite">
-              {isAnswered ? (
+              {isExamActive ? (
+                <p className="keyboard-hint">{t("examNoHints")}</p>
+              ) : (
                 <>
-                  <strong>
+                  <p className="keyboard-hint">
                     {t(
-                      state.lastCorrect
-                        ? "correctFeedback"
-                        : "incorrectFeedback",
+                      questionMode === "keys"
+                        ? "keyboardHintKeys"
+                        : "keyboardHint",
                     )}
-                  </strong>
-                  <span>
-                    {t("answerIs")} {displayedAnswer}.
-                  </span>
+                  </p>
+
+                  <p className="notation-hint">{notationHint}</p>
+                </>
+              )}
+            </section>
+
+            <div className="sidebar">
+              {exam === null ? (
+                <>
+                  <Scoreboard
+                    session={state.session}
+                    total={total}
+                    legacyTotal={state.legacyTotal}
+                    t={t}
+                  />
+
+                  <ExamPanel
+                    exam={null}
+                    onStart={startExam}
+                    onCancel={cancelExam}
+                    t={t}
+                  />
+
+                  <SettingsPanel
+                    settings={settings}
+                    onChange={handleSettingsChange}
+                    onToggleEarTraining={handleEarTrainingToggle}
+                    t={t}
+                  />
+
+                  <section className="panel reset-panel">
+                    <h2>{t("reset")}</h2>
+
+                    <div className="reset-actions">
+                      <button
+                        type="button"
+                        className="button secondary"
+                        onClick={resetSession}>
+                        {t("resetSession")}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="button danger"
+                        onClick={resetAll}>
+                        {t("resetAll")}
+                      </button>
+                    </div>
+                  </section>
                 </>
               ) : (
-                <span>{t(copy.waiting)}</span>
+                <ExamPanel
+                  exam={exam}
+                  onStart={startExam}
+                  onCancel={cancelExam}
+                  t={t}
+                />
               )}
             </div>
-
-            {isAnswered && intervalDetails && (
-              <p className="notation-hint">
-                {t("intervalStructure")}: {t("diatonicNumber")}{" "}
-                {intervalDetails.degree}
-                {" · "}
-                {intervalDetails.semitones} {t("semitones")}
-              </p>
-            )}
-
-            <p className="keyboard-hint">
-              {t(questionMode === "keys" ? "keyboardHintKeys" : "keyboardHint")}
-            </p>
-
-            <p className="notation-hint">{notationHint}</p>
-          </section>
-
-          <div className="sidebar">
-            <Scoreboard
-              session={state.session}
-              total={total}
-              legacyTotal={state.legacyTotal}
-              t={t}
-            />
-
-            <SettingsPanel
-              settings={settings}
-              onChange={handleSettingsChange}
-              onToggleEarTraining={handleEarTrainingToggle}
-              t={t}
-            />
-
-            <section className="panel reset-panel">
-              <h2>{t("reset")}</h2>
-
-              <div className="reset-actions">
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={resetSession}>
-                  {t("resetSession")}
-                </button>
-
-                <button
-                  type="button"
-                  className="button danger"
-                  onClick={resetAll}>
-                  {t("resetAll")}
-                </button>
-              </div>
-            </section>
           </div>
-        </div>
+        )}
       </main>
 
       <footer className="app-footer">
