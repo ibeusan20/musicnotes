@@ -194,6 +194,26 @@ const hr = {
   mixedModesLabel: "Uključene vrste vježbi",
   mixedModesHelp:
     "Svaka vrsta ima jednaku vjerojatnost odabira. Koriste se postavke iz pojedinačnih načina vježbanja. Promjena odabira započinje novu sesiju.",
+
+  examTitle: "NAČIN ISPITA",
+  examHelp:
+    "Ispit koristi trenutačno odabrani način vježbanja i njegove postavke. Točnost i rješenja prikazuju se tek na kraju.",
+  examLength: "Broj pitanja",
+  examStart: "Započni ispit",
+  examProgress: "Pitanje",
+  examSubmit: "Predaj odgovor",
+  examCancel: "Prekini ispit",
+  examCancelConfirm:
+    "Prekinuti ispit? Dosadašnji ispitni odgovori neće biti spremljeni.",
+  examNoHints:
+    "Ispit je u tijeku. Rezultati i rješenja bit će prikazani nakon posljednjeg pitanja.",
+  examNotSaved: "Ispit se ne sprema. Osvježavanje stranice prekida ispit.",
+  examResults: "Rezultati ispita",
+  examReview: "Pregled odgovora",
+  examYourAnswer: "Tvoj odgovor",
+  examCorrectAnswer: "Točan odgovor",
+  examExit: "Zatvori rezultate",
+  examRetry: "Ponovi ispit",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -397,6 +417,25 @@ const en: Record<keyof typeof hr, string> = {
   mixedModesLabel: "Included exercise types",
   mixedModesHelp:
     "Each type has an equal chance of being selected. Settings are inherited from individual practice modes. Changing the selection starts a new session.",
+
+  examTitle: "EXAM MODE",
+  examHelp:
+    "The exam uses the currently selected practice mode and its settings. Accuracy and solutions are shown only at the end.",
+  examLength: "Number of questions",
+  examStart: "Start exam",
+  examProgress: "Question",
+  examSubmit: "Submit answer",
+  examCancel: "End exam",
+  examCancelConfirm: "End the exam? Your exam answers will not be saved.",
+  examNoHints:
+    "Exam in progress. Results and solutions will be shown after the final question.",
+  examNotSaved: "Exams are not saved. Refreshing the page ends the exam.",
+  examResults: "Exam results",
+  examReview: "Answer review",
+  examYourAnswer: "Your answer",
+  examCorrectAnswer: "Correct answer",
+  examExit: "Close results",
+  examRetry: "Retake exam",
 };
 
 export type Language = "hr" | "en";
