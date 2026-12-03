@@ -498,10 +498,10 @@ export default function App() {
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">
-                    {isExamActive && <>{t("examTitle")} · </>}
+                    {isExamActive && <>{t("examTitle")} - </>}
 
                     {!isExamActive && state.mode === "mixed" && (
-                      <>{t("mixedPracticeLabel")} · </>
+                      <>{t("mixedPracticeLabel")} - </>
                     )}
 
                     {t(copy.heading)}
@@ -654,7 +654,7 @@ export default function App() {
                 <p className="notation-hint">
                   {t("intervalStructure")}: {t("diatonicNumber")}{" "}
                   {intervalDetails.degree}
-                  {" · "}
+                  {" - "}
                   {intervalDetails.semitones} {t("semitones")}
                 </p>
               )}
@@ -735,11 +735,11 @@ export default function App() {
 
       <footer className="app-footer">
         <span>v{version}</span>
-        <span>·</span>
+        <span>-</span>
         <span>{t("footer")}</span>
-        <span>·</span>
+        <span>-</span>
         <span>{t("storageNotice")}</span>
-        <span>·</span>
+        <span>-</span>
         <span>© 2026 Ivan Beusan</span>
       </footer>
     </div>
