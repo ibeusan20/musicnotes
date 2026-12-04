@@ -126,7 +126,7 @@ select:focus-visible {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 22px;
-    padding: 36px 0 30px;
+    padding: 16px 0 16px;
 }
 
 .header-intro {
@@ -145,7 +145,7 @@ select:focus-visible {
 
 .app-header h1 {
     margin: 14px 0 6px;
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(1.25rem, 3vw, 2rem);
     letter-spacing: -0.045em;
 }
 

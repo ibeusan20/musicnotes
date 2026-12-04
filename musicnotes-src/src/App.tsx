@@ -477,7 +477,7 @@ export default function App() {
             {t("back")}
           </a>
 
-          <h1>MusicNotes</h1>
+          <h1>MusicNotes {version}</h1>
           {/* <p>{t("subtitle")}</p> */}
         </div>
 
