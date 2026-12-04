@@ -1,8 +1,4 @@
-import {
-  DEFAULT_SETTINGS,
-  type PracticeMode,
-  type Settings,
-} from "./music";
+import { DEFAULT_SETTINGS, type PracticeMode, type Settings } from "./music";
 import type { PracticeQuestion } from "./exercises";
 
 import {
@@ -19,7 +15,6 @@ export interface ModeProfile {
 }
 
 export type ModeProfiles = Record<PracticeMode, ModeProfile>;
-
 
 export function createDefaultProfiles(): ModeProfiles {
   const createProfile = (practiceMode: PracticeMode): ModeProfile => ({
@@ -67,7 +62,14 @@ export type PracticeAction =
     }
   | { type: "reset-session"; question: PracticeQuestion }
   | { type: "reset-all"; question: PracticeQuestion }
-  | { type: "set-ear-training"; enabled: boolean };
+  | { type: "set-ear-training"; enabled: boolean }
+  | {
+      type: "restore-data";
+      mode: PracticeMode;
+      profiles: ModeProfiles;
+      legacyTotal: TotalStats | null;
+      question: PracticeQuestion;
+    };
 
 export function createPracticeState(
   mode: PracticeMode,
@@ -200,6 +202,14 @@ export function practiceReducer(
             },
           },
         },
+        action.question,
+      );
+
+    case "restore-data":
+      return createPracticeState(
+        action.mode,
+        action.profiles,
+        action.legacyTotal,
         action.question,
       );
   }

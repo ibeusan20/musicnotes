@@ -214,6 +214,19 @@ const hr = {
   examCorrectAnswer: "Točan odgovor",
   examExit: "Zatvori rezultate",
   examRetry: "Ponovi ispit",
+
+  backupTitle: "Sigurnosna kopija",
+  backupHelp:
+    "Izvezi postavke i ukupnu statistiku u JSON datoteku ili ih vrati iz prethodne kopije. Trenutačna sesija i ispiti nisu uključeni.",
+  backupExport: "Izvezi podatke",
+  backupImport: "Uvezi JSON datoteku",
+  backupReplaceConfirm:
+    "Uvoz će zamijeniti sve trenutačne postavke i ukupnu statistiku podacima iz datoteke. Želiš li nastaviti?",
+  backupImported: "Podaci su uspješno uvezeni.",
+  backupInvalid:
+    "Datoteka nije valjana ili nije podržana MusicNotes sigurnosna kopija.",
+  backupTooLarge: "Datoteka je prevelika (najviše 1 MiB).",
+  backupStorageError: "Nije moguće spremiti uvezene podatke u preglednik.",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -436,6 +449,18 @@ const en: Record<keyof typeof hr, string> = {
   examCorrectAnswer: "Correct answer",
   examExit: "Close results",
   examRetry: "Retake exam",
+
+  backupTitle: "Backup",
+  backupHelp:
+    "Export your settings and all-time statistics to JSON, or restore a previous backup. Current sessions and exams are not included.",
+  backupExport: "Export data",
+  backupImport: "Import JSON file",
+  backupReplaceConfirm:
+    "Importing will replace all current settings and all-time statistics with the data from this file. Continue?",
+  backupImported: "Data imported successfully.",
+  backupInvalid: "Invalid file or unsupported MusicNotes backup.",
+  backupTooLarge: "File is too large (maximum 1 MiB).",
+  backupStorageError: "Unable to save imported data in this browser.",
 };
 
 export type Language = "hr" | "en";

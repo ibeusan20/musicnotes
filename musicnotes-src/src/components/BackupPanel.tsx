@@ -1,0 +1,117 @@
+import { useState, type ChangeEvent } from "react";
+import type { StoredData } from "../lib/storage";
+import type { UiPreferences } from "../lib/uiPreferences";
+
+import {
+  MAX_BACKUP_SIZE,
+  parseBackupJson,
+  serializeBackup,
+  type ParsedBackup,
+} from "../lib/backup";
+
+import type { Translate, TranslationKey } from "../i18n/translations";
+
+interface Props {
+  data: StoredData;
+  ui: UiPreferences;
+  onImport: (backup: ParsedBackup) => void;
+  t: Translate;
+}
+
+export default function BackupPanel({ data, ui, onImport, t }: Props) {
+  const [status, setStatus] = useState<TranslationKey | null>(null);
+
+  function handleExport() {
+    const json = serializeBackup(data, ui);
+    const blob = new Blob([json], {
+      type: "application/json;charset=utf-8",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `musicnotes-backup-${new Date().toISOString().slice(0, 10)}.json`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    // Keep the object URL alive until the browser starts downloading.
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    setStatus(null);
+  }
+
+  async function handleImport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+
+    // Allow selecting the same file again.
+    event.target.value = "";
+
+    if (!file) return;
+
+    setStatus(null);
+
+    if (file.size > MAX_BACKUP_SIZE) {
+      setStatus("backupTooLarge");
+      return;
+    }
+
+    let parsed: ParsedBackup;
+
+    try {
+      parsed = parseBackupJson(await file.text());
+    } catch {
+      setStatus("backupInvalid");
+      return;
+    }
+
+    if (!window.confirm(t("backupReplaceConfirm"))) {
+      return;
+    }
+
+    try {
+      onImport(parsed);
+      setStatus("backupImported");
+    } catch {
+      setStatus("backupStorageError");
+    }
+  }
+
+  return (
+    <section className="panel backup-panel">
+      <div className="section-heading">
+        <h2>{t("backupTitle")}</h2>
+      </div>
+
+      <p className="settings-help">{t("backupHelp")}</p>
+
+      <div className="backup-actions">
+        <button
+          type="button"
+          className="button secondary"
+          onClick={handleExport}>
+          {t("backupExport")}
+        </button>
+
+        <label className="field">
+          <span>{t("backupImport")}</span>
+
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={(event) => {
+              void handleImport(event);
+            }}
+          />
+        </label>
+      </div>
+
+      {status && (
+        <p className="backup-status" role="status" aria-live="polite">
+          {t(status)}
+        </p>
+      )}
+    </section>
+  );
+}
