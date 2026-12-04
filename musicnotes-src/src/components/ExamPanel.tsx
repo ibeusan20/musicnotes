@@ -13,9 +13,16 @@ interface Props {
   onStart: (length: ExamLength) => void;
   onCancel: () => void;
   t: Translate;
+  onPrint: (length: ExamLength) => void;
 }
 
-export default function ExamPanel({ exam, onStart, onCancel, t }: Props) {
+export default function ExamPanel({
+  exam,
+  onStart,
+  onCancel,
+  onPrint,
+  t,
+}: Props) {
   const [length, setLength] = useState<ExamLength>(20);
 
   if (exam?.current) {
@@ -71,6 +78,13 @@ export default function ExamPanel({ exam, onStart, onCancel, t }: Props) {
         className="button primary"
         onClick={() => onStart(length)}>
         {t("examStart")}
+      </button>
+
+      <button
+        type="button"
+        className="button secondary"
+        onClick={() => onPrint(length)}>
+        {t("paperPrepare")}
       </button>
 
       <p className="settings-help">{t("examNotSaved")}</p>
