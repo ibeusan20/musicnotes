@@ -215,7 +215,6 @@ describe("Practice state machine", () => {
     });
 
     expect(updated.profiles.notes.settings.earTraining).toBe(true);
-
     expect(updated.profiles.intervals.settings.earTraining).toBe(false);
 
     expect(updated.question).toBe(answered.question);
@@ -230,7 +229,6 @@ describe("Practice state machine", () => {
     profiles.mixed.settings.mixedModes = ["notes", "chords"];
 
     const question = generateQuestionForMode("mixed", profiles);
-
     const initial = createPracticeState("mixed", profiles, null, question);
 
     const answered = practiceReducer(initial, {
@@ -253,5 +251,39 @@ describe("Practice state machine", () => {
     });
 
     expect(repeated).toBe(answered);
+  });
+
+  it("restores all profiles without retaining the old session", () => {
+    const oldProfiles = createDefaultProfiles();
+
+    const question = generatePracticeQuestion({
+      ...DEFAULT_SETTINGS,
+      practiceMode: "notes",
+    });
+
+    const previous = createPracticeState("notes", oldProfiles, null, question);
+
+    const answered = practiceReducer(previous, {
+      type: "submit",
+      correct: true,
+    });
+
+    const importedProfiles = createDefaultProfiles();
+
+    importedProfiles.notes.total.correct = 12;
+    importedProfiles.chords.total.correct = 20;
+
+    const restored = practiceReducer(answered, {
+      type: "restore-data",
+      mode: "notes",
+      profiles: importedProfiles,
+      legacyTotal: null,
+      question,
+    });
+
+    expect(restored.profiles.notes.total.correct).toBe(12);
+    expect(restored.profiles.chords.total.correct).toBe(20);
+    expect(restored.session.correct).toBe(0);
+    expect(restored.phase).toBe("asking");
   });
 });

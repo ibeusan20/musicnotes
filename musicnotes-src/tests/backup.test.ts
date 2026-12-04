@@ -1,0 +1,119 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createDefaultProfiles } from "../src/domain/practice";
+
+import {
+  parseBackupJson,
+  persistImportedBackup,
+  serializeBackup,
+} from "../src/lib/backup";
+
+import type { StoredData } from "../src/lib/storage";
+
+import type { UiPreferences } from "../src/lib/uiPreferences";
+
+function sampleData(): StoredData {
+  const profiles = createDefaultProfiles();
+
+  profiles.notes.total.correct = 24;
+  profiles.chords.total.correct = 11;
+  profiles.mixed.total.incorrect = 4;
+  profiles.mixed.settings.mixedModes = ["notes", "chords"];
+
+  return {
+    mode: "mixed",
+    profiles,
+    legacyTotal: {
+      correct: 30,
+      incorrect: 5,
+      bestStreak: 8,
+    },
+  };
+}
+
+const ui: UiPreferences = {
+  language: "hr",
+  theme: "dark",
+};
+
+function sampleJson(): string {
+  return serializeBackup(
+    sampleData(),
+    ui,
+    new Date("2026-12-03T12:00:00.000Z"),
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("MusicNotes backup", () => {
+  it("exports and imports all profiles and preferences", () => {
+    const original = sampleData();
+    const parsed = parseBackupJson(serializeBackup(original, ui));
+
+    expect(parsed.stored).toEqual(original);
+    expect(parsed.ui).toEqual(ui);
+    expect(parsed.stored.legacyTotal?.correct).toBe(30);
+  });
+
+  it("rejects malformed JSON", () => {
+    expect(() => parseBackupJson("{broken")).toThrow();
+  });
+
+  it("rejects unsupported backup versions", () => {
+    const value = JSON.parse(sampleJson());
+    value.backupVersion = 999;
+
+    expect(() => parseBackupJson(JSON.stringify(value))).toThrow();
+  });
+
+  it("rejects a missing practice profile", () => {
+    const value = JSON.parse(sampleJson());
+    delete value.storage.profiles.chords;
+
+    expect(() => parseBackupJson(JSON.stringify(value))).toThrow();
+  });
+
+  it("rejects invalid statistics", () => {
+    const value = JSON.parse(sampleJson());
+    value.storage.profiles.notes.total.correct = -1;
+
+    expect(() => parseBackupJson(JSON.stringify(value))).toThrow();
+  });
+
+  it("rejects invalid settings instead of silently resetting them", () => {
+    const value = JSON.parse(sampleJson());
+    value.storage.profiles.mixed.settings.mixedModes = ["unknown"];
+
+    expect(() => parseBackupJson(JSON.stringify(value))).toThrow();
+  });
+
+  it("rejects invalid UI preferences", () => {
+    const value = JSON.parse(sampleJson());
+    value.ui.theme = "unsupported";
+
+    expect(() => parseBackupJson(JSON.stringify(value))).toThrow();
+  });
+
+  it("persists imported data under the existing storage keys", () => {
+    const entries = new Map<string, string>();
+
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => entries.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        entries.set(key, value);
+      },
+      removeItem: (key: string) => {
+        entries.delete(key);
+      },
+    });
+
+    const parsed = parseBackupJson(sampleJson());
+
+    persistImportedBackup(parsed);
+
+    expect(JSON.parse(entries.get("musicnotes.v2")!).version).toBe(2);
+    expect(JSON.parse(entries.get("musicnotes.ui.v1")!)).toEqual(ui);
+  });
+});

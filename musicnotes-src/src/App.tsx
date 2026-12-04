@@ -56,6 +56,10 @@ import {
   type ExamSession,
 } from "./domain/exam";
 
+import BackupPanel from "./components/BackupPanel";
+
+import { persistImportedBackup, type ParsedBackup } from "./lib/backup";
+
 const CLEF_LABELS: Record<Clef, TranslationKey> = {
   treble: "clefTreble",
   bass: "clefBass",
@@ -368,6 +372,33 @@ export default function App() {
       type: "set-ear-training",
       enabled,
     });
+  }
+
+  function handleBackupImport(backup: ParsedBackup) {
+    if (exam !== null) {
+      throw new Error("Cannot import during an exam.");
+    }
+
+    // Generate a new question from the imported profiles.
+    const nextQuestion = generateQuestionForMode(
+      backup.stored.mode,
+      backup.stored.profiles,
+    );
+
+    // Persist validated data before updating the interface.
+    persistImportedBackup(backup);
+
+    clearInput();
+
+    dispatch({
+      type: "restore-data",
+      mode: backup.stored.mode,
+      profiles: backup.stored.profiles,
+      legacyTotal: backup.stored.legacyTotal,
+      question: nextQuestion,
+    });
+
+    setUi(backup.ui);
   }
 
   function handleSettingsChange(nextSettings: Settings) {
@@ -697,6 +728,17 @@ export default function App() {
                     settings={settings}
                     onChange={handleSettingsChange}
                     onToggleEarTraining={handleEarTrainingToggle}
+                    t={t}
+                  />
+
+                  <BackupPanel
+                    data={{
+                      mode: state.mode,
+                      profiles: state.profiles,
+                      legacyTotal: state.legacyTotal,
+                    }}
+                    ui={ui}
+                    onImport={handleBackupImport}
                     t={t}
                   />
 
