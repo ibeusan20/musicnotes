@@ -770,7 +770,8 @@ select:focus-visible {
 
 .exam-panel h2,
 .exam-results h2 {
-    margin-top: 0;
+    margin: 0;
+    font-size: 1.2rem;
 }
 
 .exam-panel .field {
