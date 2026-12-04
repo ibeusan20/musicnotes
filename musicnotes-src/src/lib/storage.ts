@@ -10,7 +10,7 @@ import { createDefaultProfiles, type ModeProfiles } from "../domain/practice";
 import { emptyTotal, type TotalStats } from "../domain/statistics";
 
 const OLD_KEY = "musicnotes.v1";
-const STORAGE_KEY = "musicnotes.v2";
+export const STORAGE_KEY = "musicnotes.v2";
 
 export interface StoredData {
   mode: PracticeMode;
@@ -126,6 +126,41 @@ function parseSettings(value: unknown, mode: PracticeMode): Settings {
   };
 }
 
+/**
+ * Decode v2 data without reading or modifying localStorage.
+ * This is shared by normal startup and backup validation.
+ */
+export function decodeStoredDataV2(value: unknown): StoredData | null {
+  if (!isRecord(value) || value.version !== 2) {
+    return null;
+  }
+
+  const profiles = createDefaultProfiles();
+  const sources = isRecord(value.profiles) ? value.profiles : {};
+
+  for (const mode of PRACTICE_MODES) {
+    const source = sources[mode];
+
+    if (isRecord(source)) {
+      profiles[mode] = {
+        settings: parseSettings(source.settings, mode),
+        total: parseTotal(source.total),
+      };
+    }
+  }
+
+  return {
+    mode: validMode(value.mode) ? value.mode : "notes",
+    profiles,
+    legacyTotal:
+      value.legacyTotal === null
+        ? null
+        : isRecord(value.legacyTotal)
+          ? parseTotal(value.legacyTotal)
+          : null,
+  };
+}
+
 export function loadStoredData(): StoredData {
   const fallback: StoredData = {
     mode: "notes",
@@ -145,32 +180,10 @@ export function loadStoredData(): StoredData {
         // Attempt migration from v1 below.
       }
 
-      if (isRecord(data) && data.version === 2) {
-        const profiles = createDefaultProfiles();
+      const decoded = decodeStoredDataV2(data);
 
-        const sources = isRecord(data.profiles) ? data.profiles : {};
-
-        for (const mode of PRACTICE_MODES) {
-          const source = sources[mode];
-
-          if (isRecord(source)) {
-            profiles[mode] = {
-              settings: parseSettings(source.settings, mode),
-              total: parseTotal(source.total),
-            };
-          }
-        }
-
-        return {
-          mode: validMode(data.mode) ? data.mode : "notes",
-          profiles,
-          legacyTotal:
-            data.legacyTotal === null
-              ? null
-              : isRecord(data.legacyTotal)
-                ? parseTotal(data.legacyTotal)
-                : null,
-        };
+      if (decoded) {
+        return decoded;
       }
     }
 
