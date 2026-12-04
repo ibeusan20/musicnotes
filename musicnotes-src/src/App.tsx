@@ -60,6 +60,10 @@ import BackupPanel from "./components/BackupPanel";
 
 import { persistImportedBackup, type ParsedBackup } from "./lib/backup";
 
+import PaperExamView from "./components/PaperExamView";
+
+import { createPaperExam, type PaperExam } from "./domain/paperExam";
+
 const CLEF_LABELS: Record<Clef, TranslationKey> = {
   treble: "clefTreble",
   bass: "clefBass",
@@ -80,6 +84,8 @@ export default function App() {
   });
 
   const [exam, setExam] = useState<ExamSession | null>(null);
+
+  const [paperExam, setPaperExam] = useState<PaperExam | null>(null);
 
   const settings = state.profiles[state.mode].settings;
 
@@ -271,6 +277,19 @@ export default function App() {
     setExam(startExamSession(state.mode, state.profiles, length));
   }
 
+  function preparePaperExam(length: ExamLength) {
+    if (exam !== null) return;
+
+    const paper = createPaperExam(state.mode, state.profiles, length);
+
+    stopPlayback();
+    setPaperExam(paper);
+  }
+
+  function closePaperExam() {
+    setPaperExam(null);
+  }
+
   function cancelExam() {
     if (exam?.current && !window.confirm(t("examCancelConfirm"))) {
       return;
@@ -444,6 +463,10 @@ export default function App() {
       type: "reset-all",
       question: createQuestion(state.mode, settings, state.question),
     });
+  }
+
+  if (paperExam !== null) {
+    return <PaperExamView paper={paperExam} onClose={closePaperExam} t={t} />;
   }
 
   return (
@@ -721,6 +744,7 @@ export default function App() {
                     exam={null}
                     onStart={startExam}
                     onCancel={cancelExam}
+                    onPrint={preparePaperExam}
                     t={t}
                   />
 
@@ -767,6 +791,7 @@ export default function App() {
                   exam={exam}
                   onStart={startExam}
                   onCancel={cancelExam}
+                  onPrint={preparePaperExam}
                   t={t}
                 />
               )}

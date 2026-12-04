@@ -227,6 +227,20 @@ const hr = {
     "Datoteka nije valjana ili nije podržana MusicNotes sigurnosna kopija.",
   backupTooLarge: "Datoteka je prevelika (najviše 1 MiB).",
   backupStorageError: "Nije moguće spremiti uvezene podatke u preglednik.",
+
+  paperPrepare: "Pripremi za ispis",
+  paperPreviewTitle: "Pregled papirnatog ispita",
+  paperPreviewHelp:
+    "Provjeri sva pitanja prije ispisa. Za PDF odaberi Spremi kao PDF u dijalogu pisača.",
+  paperPrint: "Ispiši",
+  paperClose: "Zatvori pregled",
+  paperQuestionsCount: "Broj pitanja",
+  paperStudent: "Ime i prezime",
+  paperDate: "Datum",
+  paperInstructions:
+    "Pročitaj svako pitanje i napiši odgovor na predviđenu crtu.",
+  paperAnswer: "Odgovor",
+  paperNoteWithOctave: "Koja je ovo nota i oktava?",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -461,6 +475,20 @@ const en: Record<keyof typeof hr, string> = {
   backupInvalid: "Invalid file or unsupported MusicNotes backup.",
   backupTooLarge: "File is too large (maximum 1 MiB).",
   backupStorageError: "Unable to save imported data in this browser.",
+
+  paperPrepare: "Prepare for printing",
+  paperPreviewTitle: "Printable exam preview",
+  paperPreviewHelp:
+    "Review all questions before printing. To save as PDF, choose Save as PDF in the print dialog.",
+  paperPrint: "Print",
+  paperClose: "Close preview",
+  paperQuestionsCount: "Number of questions",
+  paperStudent: "Full name",
+  paperDate: "Date",
+  paperInstructions:
+    "Read each question and write your answer on the provided line.",
+  paperAnswer: "Answer",
+  paperNoteWithOctave: "Which note and octave is this?",
 };
 
 export type Language = "hr" | "en";

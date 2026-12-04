@@ -18,8 +18,9 @@ built with React, TypeScript, Vite and VexFlow.
 - Key signature recognition: 15 major and 15 relative minor keys
 - Audio playback for notes, melodic intervals, chords, scales and modes
 - Mixed practice: combine selected exercise types in one session, using their individual settings and separate mixed-mode statistics
-- Exam mode: 10, 20 or 50 questions with delayed feedback,
-  percentage scoring and a detailed answer review.
+- Exam mode: 10, 20 or 50 questions with delayed feedback, percentage scoring and a detailed answer review.
+- JSON backup and restore for all practice settings, statistics, legacy statistics, language and theme preferences.
+- Printable A4 exam worksheets with 10, 20 or 50 questions, including music notation and blank answer lines.
 
 ## Local development
 
