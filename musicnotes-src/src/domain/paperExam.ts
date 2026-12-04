@@ -1,0 +1,58 @@
+import type { ExerciseMode, PracticeMode } from "./music";
+import { generateQuestionForMode, questionSourceMode } from "./mixed";
+import type { PracticeQuestion } from "./exercises";
+import type { ModeProfiles } from "./practice";
+import { EXAM_LENGTHS, type ExamLength } from "./exam";
+
+export interface PaperQuestion {
+  question: PracticeQuestion;
+  sourceMode: ExerciseMode;
+}
+
+export interface PaperExam {
+  mode: PracticeMode;
+  length: ExamLength;
+  questions: readonly PaperQuestion[];
+  notesRequireOctave: boolean;
+}
+
+/**
+ * Generate an independent exam worksheet.
+ *
+ * It neither starts an online exam nor changes practice statistics.
+ */
+export function createPaperExam(
+  mode: PracticeMode,
+  profiles: ModeProfiles,
+  length: ExamLength,
+): PaperExam {
+  if (!EXAM_LENGTHS.includes(length)) {
+    throw new Error("Unsupported exam length.");
+  }
+
+  const questions: PaperQuestion[] = [];
+  let previous: PracticeQuestion | undefined;
+
+  for (let index = 0; index < length; index++) {
+    const question = generateQuestionForMode(
+      mode,
+      profiles,
+      profiles[mode].settings,
+      previous,
+    );
+
+    questions.push({
+      question,
+      sourceMode: questionSourceMode(mode, question),
+    });
+
+    previous = question;
+  }
+
+  return {
+    mode,
+    length,
+    questions,
+    notesRequireOctave: profiles.notes.settings.answerMode === "letter-octave",
+  };
+}
