@@ -1,28 +1,15 @@
-@media (max-width: 480px) {
-    .exam-summary {
-        grid-template-columns: repeat(3,
-                minmax(0, 1fr));
-        gap: 6px;
-    }
+/*
+ * Responsive layout
+ *
+ * Breakpoints:
+ * 1100px: full-width practice panel
+ * 760px: single-column sidebar
+ * 620px: compact mobile layout
+ * 380px: narrow-device controls
+ */
 
-    .exam-answer-button {
-        flex-wrap: wrap;
-    }
-}
-
-
-@media (prefers-reduced-motion: reduce) {
-
-    .notation-stage__staff,
-    .ear-training-switch input,
-    .ear-training-switch input::before {
-        transition: none;
-    }
-}
-
-/* Responsive */
-
-@media (max-width: 900px) {
+/* Tablets, laptop windows and browser zoom. */
+@media (max-width: 1100px) {
     .main-grid {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -38,8 +25,25 @@
     }
 }
 
+/* Avoid narrow settings and statistics cards. */
+@media (max-width: 760px) {
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+    }
 
+    .sidebar>* {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* Mobile devices. */
 @media (max-width: 620px) {
+    .app-shell {
+        width: calc(100% - 16px);
+    }
+
     .app-header {
         padding: 16px 0 18px;
         gap: 12px;
@@ -71,6 +75,7 @@
     }
 
     .answer-row input {
+        min-width: 0;
         padding: 10px 12px;
         font-size: 16px;
     }
@@ -87,15 +92,6 @@
         padding: 12px;
     }
 
-
-    .sidebar {
-        display: flex;
-        flex-direction: column;
-    }
-
-
-
-    /* Compact mobile header controls */
     .header-controls {
         display: grid;
         grid-template-columns:
@@ -120,6 +116,7 @@
         font-size: 0.8rem;
     }
 
+    /* Preserve the existing compact mobile mode styling. */
     .mode-control select,
     .mode-control select:hover {
         background: var(--tag);
@@ -129,6 +126,66 @@
     }
 }
 
+/* Exam statistics and review on small screens. */
+@media (max-width: 480px) {
+    .exam-summary {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .exam-answer-button {
+        flex-wrap: wrap;
+    }
+}
+
+/* Very narrow phones. */
+@media (max-width: 380px) {
+    .header-controls {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .mode-control {
+        grid-column: 1 / -1;
+    }
+
+    .answer-row {
+        flex-wrap: wrap;
+    }
+
+    .answer-row input {
+        flex: 1 1 100%;
+    }
+
+    .answer-row .button {
+        width: 100%;
+    }
+
+    .mixed-mode-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stats-grid,
+    .exam-summary {
+        gap: 6px;
+    }
+
+    .stat {
+        padding: 10px 6px;
+    }
+
+    .stat span {
+        overflow-wrap: anywhere;
+    }
+
+    .stat strong {
+        font-size: clamp(1rem, 5vw, 1.5rem);
+    }
+}
+
+/* Respect reduced-motion accessibility preferences. */
 @media (prefers-reduced-motion: reduce) {
 
     *,
