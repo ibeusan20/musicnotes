@@ -1,10 +1,19 @@
-/* Scroll wide scale notation instead of shrinking its notes. */
+/* Fit long musical notation on one row. */
+
 .scale-staff {
-    overflow-x: auto;
+    overflow-x: hidden;
+}
+
+.scale-staff .staff-canvas {
+    min-width: 0;
+    height: auto;
 }
 
 .scale-staff .staff-canvas svg {
-    max-width: none;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
 }
 
 /* Stacked figured-bass numbers without a fraction line. */
@@ -137,6 +146,27 @@
 
 .notation-stage__overlay .button {
     max-width: 100%;
+}
+
+/* Keep the ear-training overlay usable on narrow screens. */
+
+.notation-stage--hidden {
+    min-height: 158px;
+}
+
+.notation-stage--hidden .notation-stage__staff {
+    min-height: 158px;
+}
+
+.notation-stage--hidden .staff-surface {
+    display: flex;
+    align-items: center;
+    min-height: 158px;
+}
+
+.notation-stage--hidden .notation-stage__overlay {
+    gap: 10px;
+    padding: 12px;
 }
 
 /* Mixed practice selection */
