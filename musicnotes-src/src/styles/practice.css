@@ -1,0 +1,165 @@
+/* Notation */
+
+.staff-surface {
+    width: 100%;
+    padding: 10px 0;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--staff-border);
+    border-radius: 12px;
+}
+
+.staff-canvas {
+    width: 100%;
+}
+
+.staff-canvas svg {
+    display: block;
+    max-width: 100%;
+}
+
+/* Audio and answer */
+
+.audio-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.answer-form {
+    margin-top: 28px;
+}
+
+.answer-form>label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.answer-row {
+    display: flex;
+    gap: 12px;
+}
+
+.answer-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px;
+    color: var(--text);
+    background: var(--input);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.answer-row input::placeholder {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+/* Buttons */
+
+.button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.button.primary {
+    color: #ffffff;
+    background: var(--primary);
+}
+
+.button.primary:hover {
+    background: var(--primary-hover);
+}
+
+.button.secondary {
+    color: var(--secondary-text);
+    background: var(--secondary);
+    border-color: var(--secondary-border);
+}
+
+.button.secondary:hover {
+    background: var(--secondary-hover);
+}
+
+.button.danger {
+    color: var(--danger-text);
+    background: var(--danger);
+    border-color: var(--danger-border);
+}
+
+.button.danger:hover {
+    background: var(--danger-hover);
+}
+
+.input-error {
+    margin: 10px 0 0;
+    color: var(--negative);
+    font-size: 0.85rem;
+}
+
+/* Answer feedback */
+
+.feedback {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-height: 74px;
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.feedback strong {
+    font-size: 1rem;
+}
+
+.feedback>span {
+    font-size: 0.9rem;
+}
+
+.feedback-neutral {
+    color: var(--muted);
+    background: var(--feedback-neutral);
+}
+
+.feedback-correct {
+    color: var(--feedback-correct-text);
+    background: var(--feedback-correct);
+    border-color: var(--feedback-correct-border);
+}
+
+.feedback-incorrect {
+    color: var(--feedback-incorrect-text);
+    background: var(--feedback-incorrect);
+    border-color: var(--feedback-incorrect-border);
+}
+
+.keyboard-hint {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.notation-hint {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-align: center;
+}
+

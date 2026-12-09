@@ -1,0 +1,132 @@
+/* Statistics */
+
+.stats-subtitle {
+    margin: 20px 0 12px;
+    color: var(--muted);
+    font-size: 0.83rem;
+    font-weight: 650;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px 10px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+}
+
+.stat span,
+.total-grid span {
+    color: var(--muted);
+    font-size: 0.76rem;
+}
+
+.stat strong {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.positive {
+    color: var(--positive);
+}
+
+.negative {
+    color: var(--negative);
+}
+
+.accent {
+    color: var(--accent);
+}
+
+.total-stats {
+    margin-top: 22px;
+    padding-top: 2px;
+    border-top: 1px solid var(--border);
+}
+
+.total-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.total-grid>div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.total-grid strong {
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Practice settings */
+
+.settings-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field span {
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    color: var(--text);
+    background: var(--input);
+    border: 1px solid var(--input-border);
+    border-radius: 9px;
+}
+
+.settings-help {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+
+/* Reset and footer */
+
+.reset-panel h2 {
+    margin-bottom: 18px;
+}
+
+.reset-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.app-footer {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+    padding: 35px 0 25px;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
