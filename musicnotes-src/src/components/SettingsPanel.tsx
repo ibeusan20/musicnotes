@@ -51,27 +51,28 @@ export default function SettingsPanel({
 
         {!isMixedMode && (
           <label className="field">
-            {
-              <label className="field">
-                <span>{t("clef")}</span>
+            <span>{t("clef")}</span>
 
-                <select
-                  value={settings.clef}
-                  onChange={(event) =>
-                    onChange({
-                      ...settings,
-                      clef: event.target.value as Settings["clef"],
-                    })
-                  }>
-                  <option value="random">{t("clefRandom")}</option>
-                  <option value="treble-bass">{t("clefTrebleBass")}</option>
-                  <option value="treble">{t("clefTreble")}</option>
-                  <option value="bass">{t("clefBass")}</option>
-                  <option value="alto">{t("clefAlto")}</option>
-                  <option value="tenor">{t("clefTenor")}</option>
-                </select>
-              </label>
-            }
+            <select
+              value={settings.clef}
+              onChange={(event) =>
+                onChange({
+                  ...settings,
+                  clef: event.target.value as Settings["clef"],
+                })
+              }>
+              <option value="random">{t("clefRandom")}</option>
+
+              <option value="treble-bass">{t("clefTrebleBass")}</option>
+
+              <option value="treble">{t("clefTreble")}</option>
+
+              <option value="bass">{t("clefBass")}</option>
+
+              <option value="alto">{t("clefAlto")}</option>
+
+              <option value="tenor">{t("clefTenor")}</option>
+            </select>
           </label>
         )}
 

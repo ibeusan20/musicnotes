@@ -1,0 +1,156 @@
+/* Layout */
+
+.app-shell {
+    width: min(1180px, calc(100% - 40px));
+    min-height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 22px;
+    padding: 16px 0 16px;
+}
+
+.header-intro {
+    min-width: 0;
+}
+
+.home-link {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.home-link:hover {
+    color: var(--text);
+}
+
+.app-header h1 {
+    margin: 14px 0 6px;
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    letter-spacing: -0.045em;
+}
+
+.app-header p {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Language and theme controls */
+
+.header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.header-control {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.header-control span {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.header-control select {
+    min-width: 128px;
+    max-width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    color: var(--text);
+    background: var(--input);
+    border: 1px solid var(--input-border);
+    border-radius: 9px;
+}
+
+.header-control-compact select {
+    min-width: 0;
+    width: 100px;
+}
+
+/* Highlight practice mode selector */
+.mode-control span {
+    color: var(--accent);
+}
+
+.mode-control select {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mode-control select:hover {
+    background: var(--primary-hover);
+}
+
+/* Main content */
+
+.main-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.55fr) minmax(315px, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.sidebar {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.panel {
+    min-width: 0;
+    padding: 25px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.04);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.section-heading h2,
+.reset-panel h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+}
+
+.eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--accent);
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+}
+
+.clef-tag {
+    padding: 8px 12px;
+    background: var(--tag);
+    border-radius: 8px;
+    color: var(--tag-text);
+    font-size: 0.8rem;
+}
+

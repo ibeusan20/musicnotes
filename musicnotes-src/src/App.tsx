@@ -125,7 +125,7 @@ export default function App() {
   const t: Translate = (key) => translations[ui.language][key];
 
   const notationHint =
-    state.mode !== "chords"
+    questionMode !== "chords"
       ? t(copy.hint)
       : questionSettings.chordLevel === "sevenths"
         ? t("chordHint")
@@ -157,7 +157,7 @@ export default function App() {
       ? INTERVALS.find((item) => item.code === correctAnswer)
       : undefined;
 
-  const currentClef = practiceQuestionClef(state.question);
+  const currentClef = practiceQuestionClef(question);
   const clefName = t(CLEF_LABELS[currentClef]);
   const canPlay = !isExamFinished && question.kind !== "key-signature";
   const isNotationHidden = settings.earTraining && canPlay && !isAnswered;
