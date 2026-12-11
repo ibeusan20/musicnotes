@@ -36,6 +36,7 @@ import {
 } from "./keys";
 import { checkAnswer, type AnswerResult } from "./quiz";
 
+import { formatTraditionalNote, type OctaveNotation } from "./octaveNotation";
 
 export type PracticeQuestion = (
   | { kind: "note"; value: Question }
@@ -106,9 +107,17 @@ export function generatePracticeQuestion(
 export function practiceAnswerLabel(
   question: PracticeQuestion,
   settings: Settings,
+  octaveNotation: OctaveNotation = "scientific",
 ): string {
   switch (question.kind) {
     case "note":
+      if (
+        settings.answerMode === "letter-octave" &&
+        octaveNotation === "traditional"
+      ) {
+        return formatTraditionalNote(question.value);
+      }
+
       return noteLabel(question.value, settings.answerMode === "letter-octave");
 
     case "interval":
@@ -129,10 +138,16 @@ export function checkPracticeAnswer(
   answer: string,
   question: PracticeQuestion,
   settings: Settings,
+  octaveNotation: OctaveNotation = "scientific",
 ): AnswerResult {
   switch (question.kind) {
     case "note":
-      return checkAnswer(answer, question.value, settings.answerMode);
+      return checkAnswer(
+        answer,
+        question.value,
+        settings.answerMode,
+        octaveNotation,
+      );
 
     case "interval":
       return checkIntervalAnswer(answer, question.value);
