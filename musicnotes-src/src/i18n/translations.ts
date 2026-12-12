@@ -241,6 +241,14 @@ const hr = {
     "Pročitaj svako pitanje i napiši odgovor na predviđenu crtu.",
   paperAnswer: "Odgovor",
   paperNoteWithOctave: "Koja je ovo nota i oktava?",
+
+  octaveNotation: "Označavanje oktava",
+  octaveScientific: "Znanstveno (C4)",
+  octaveTraditional: "Tradicionalno (c1)",
+  placeholderOctaveTraditional: "Npr. cis1, Es ili 1C",
+  invalidOctaveTraditional:
+    "Upiši valjanu tradicionalnu oznaku, npr. cis1, C ili 1C. Velika i mala slova su važna.",
+  paperOctaveNotation: "Sustav označavanja oktava",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -489,6 +497,14 @@ const en: Record<keyof typeof hr, string> = {
     "Read each question and write your answer on the provided line.",
   paperAnswer: "Answer",
   paperNoteWithOctave: "Which note and octave is this?",
+
+  octaveNotation: "Octave notation",
+  octaveScientific: "Scientific (C4)",
+  octaveTraditional: "Traditional (c1)",
+  placeholderOctaveTraditional: "E.g. cis1, Es or 1C",
+  invalidOctaveTraditional:
+    "Enter a valid traditional pitch name, e.g. cis1, C or 1C. Letter case matters.",
+  paperOctaveNotation: "Octave notation system",
 };
 
 export type Language = "hr" | "en";

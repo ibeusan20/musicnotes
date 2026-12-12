@@ -1,5 +1,6 @@
 import type { Settings } from "../domain/music";
 import type { Translate } from "../i18n/translations";
+import type { OctaveNotation } from "../domain/octaveNotation";
 import MixedModeSelector from "./MixedModeSelector";
 
 interface Props {
@@ -7,6 +8,8 @@ interface Props {
   onChange: (settings: Settings) => void;
   onToggleEarTraining: (enabled: boolean) => void;
   t: Translate;
+  octaveNotation: OctaveNotation;
+  onOctaveNotationChange: (notation: OctaveNotation) => void;
 }
 
 export default function SettingsPanel({
@@ -14,6 +17,8 @@ export default function SettingsPanel({
   onChange,
   onToggleEarTraining,
   t,
+  octaveNotation,
+  onOctaveNotationChange,
 }: Props) {
   const isIntervalMode = settings.practiceMode === "intervals";
   const isScaleMode = settings.practiceMode === "scales";
@@ -46,6 +51,20 @@ export default function SettingsPanel({
             <option value="modes">{t("modeModes")}</option>
             <option value="chords">{t("modeChords")}</option>
             <option value="keys">{t("modeKeys")}</option>
+          </select>
+        </label>
+
+        <label className="field">
+          <span>{t("octaveNotation")}</span>
+
+          <select
+            value={octaveNotation}
+            onChange={(event) =>
+              onOctaveNotationChange(event.target.value as OctaveNotation)
+            }>
+            <option value="scientific">{t("octaveScientific")}</option>
+
+            <option value="traditional">{t("octaveTraditional")}</option>
           </select>
         </label>
 

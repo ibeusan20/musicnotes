@@ -1,4 +1,5 @@
 import type { Language } from "../i18n/translations";
+import type { OctaveNotation } from "../domain/octaveNotation";
 
 export type ThemeSetting = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
@@ -6,6 +7,7 @@ export type ResolvedTheme = "light" | "dark";
 export interface UiPreferences {
   language: Language;
   theme: ThemeSetting;
+  octaveNotation: OctaveNotation;
 }
 
 export const UI_STORAGE_KEY = "musicnotes.ui.v1";
@@ -17,7 +19,11 @@ export function defaultUiPreferences(): UiPreferences {
       ? "en"
       : "hr";
 
-  return { language, theme: "system" };
+  return {
+    language,
+    theme: "system",
+    octaveNotation: "scientific",
+  };
 }
 
 export function loadUiPreferences(): UiPreferences {
@@ -29,7 +35,7 @@ export function loadUiPreferences(): UiPreferences {
 
     const value: unknown = JSON.parse(raw);
 
-    if (typeof value !== "object" || value === null) {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
       return fallback;
     }
 
@@ -47,6 +53,12 @@ export function loadUiPreferences(): UiPreferences {
         saved.theme === "dark"
           ? saved.theme
           : fallback.theme,
+
+      octaveNotation:
+        saved.octaveNotation === "scientific" ||
+        saved.octaveNotation === "traditional"
+          ? saved.octaveNotation
+          : fallback.octaveNotation,
     };
   } catch {
     return fallback;

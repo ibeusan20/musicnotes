@@ -62,6 +62,18 @@ export default function PaperExamView({ paper, onClose, t }: Props) {
           </div>
 
           <p className="paper-instructions">{t("paperInstructions")}</p>
+
+          {paper.notesRequireOctave &&
+            paper.questions.some((item) => item.sourceMode === "notes") && (
+              <p>
+                {t("paperOctaveNotation")}:{" "}
+                {t(
+                  paper.octaveNotation === "traditional"
+                    ? "octaveTraditional"
+                    : "octaveScientific",
+                )}
+              </p>
+            )}
         </header>
 
         <ol className="paper-question-list">
