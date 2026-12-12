@@ -145,4 +145,29 @@ describe("Exam mode", () => {
     expect(profiles.mixed.total.correct).toBe(0);
     expect(profiles.chords.total.correct).toBe(0);
   });
+
+  it("uses the selected octave notation throughout the exam", () => {
+    const profiles = createDefaultProfiles();
+
+    profiles.notes.settings.answerMode = "letter-octave";
+
+    const exam = startExamSession("notes", profiles, 10, "traditional");
+
+    expect(exam.octaveNotation).toBe("traditional");
+    expect(exam.current?.kind).toBe("note");
+
+    const answer = practiceAnswerLabel(
+      exam.current!,
+      profiles.notes.settings,
+      "traditional",
+    );
+
+    const submission = submitExamAnswer(exam, answer);
+
+    expect(submission.result).toBe("correct");
+
+    expect(submission.session.answers[0].expectedAnswer).toBe(answer);
+
+    expect(submission.session.octaveNotation).toBe("traditional");
+  });
 });
