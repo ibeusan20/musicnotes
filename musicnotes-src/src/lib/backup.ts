@@ -143,7 +143,7 @@ export function parseBackupJson(text: string): ParsedBackup {
   }
 
   const octaveNotation =
-    ui.octaveNotation === undefined ? "scientific" : ui.octaveNotation;
+    ui.octaveNotation === undefined ? "traditional" : ui.octaveNotation;
 
   if (octaveNotation !== "scientific" && octaveNotation !== "traditional") {
     throw new Error("Invalid octave notation preference.");

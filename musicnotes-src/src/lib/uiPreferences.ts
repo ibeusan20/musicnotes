@@ -22,7 +22,7 @@ export function defaultUiPreferences(): UiPreferences {
   return {
     language,
     theme: "system",
-    octaveNotation: "scientific",
+    octaveNotation: "traditional",
   };
 }
 
