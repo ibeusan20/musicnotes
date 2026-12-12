@@ -46,7 +46,7 @@ describe("UI preferences", () => {
     expect(defaultUiPreferences()).toEqual({
       language: "hr",
       theme: "system",
-      octaveNotation: "scientific",
+      octaveNotation: "traditional",
     });
   });
 
@@ -108,7 +108,7 @@ describe("UI preferences", () => {
     expect(loadUiPreferences()).toEqual({
       language: "hr",
       theme: "system",
-      octaveNotation: "scientific",
+      octaveNotation: "traditional",
     });
 
     storage.setItem(UI_STORAGE_KEY, "{bad json");
@@ -116,7 +116,7 @@ describe("UI preferences", () => {
     expect(loadUiPreferences()).toEqual({
       language: "hr",
       theme: "system",
-      octaveNotation: "scientific",
+      octaveNotation: "traditional",
     });
   });
 
@@ -156,7 +156,7 @@ describe("UI preferences", () => {
     expect(loadUiPreferences()).toEqual({
       language: "en",
       theme: "dark",
-      octaveNotation: "scientific",
+      octaveNotation: "traditional",
     });
   });
 });

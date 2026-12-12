@@ -128,7 +128,7 @@ describe("MusicNotes backup", () => {
     expect(restored.ui).toEqual({
       language: "hr",
       theme: "dark",
-      octaveNotation: "scientific",
+      octaveNotation: "traditional",
     });
 
     expect(restored.stored.profiles.notes.total.correct).toBe(24);

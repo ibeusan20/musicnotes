@@ -81,22 +81,25 @@ describe("Traditional octave notation", () => {
     expect(checkAnswer("C", greatC, "letter-octave", "traditional")).toBe("correct",);
     expect(checkAnswer("c", smallC, "letter-octave", "traditional")).toBe("correct",);
     expect(checkAnswer("c1", middleC, "letter-octave", "traditional")).toBe("correct",);
-    expect(checkAnswer("c", greatC, "letter-octave", "traditional")).toBe("correct",);
-    expect(checkAnswer("C", smallC, "letter-octave", "traditional")).toBe("correct",);
-    expect(checkAnswer("c2", middleC, "letter-octave", "traditional")).toBe("correct",);
+    expect(checkAnswer("c", greatC, "letter-octave", "traditional")).toBe("incorrect",);
+    expect(checkAnswer("C", smallC, "letter-octave", "traditional")).toBe("incorrect",);
+    expect(checkAnswer("c2", middleC, "letter-octave", "traditional")).toBe("incorrect",);
   });
 
   it("rejects malformed or mixed octave conventions", () => {
     const middleC = note("C", 4);
 
-    for (const answer of ["", "C1", "C4", "cis4", "1c", "2c", "not-a-note"]) {
-      expect(checkAnswer(answer, middleC, "letter-octave", "traditional")).toBe(
-        "invalid",
-      );
+    for (const answer of ["", "C1", "C4", "1c", "2c", "not-a-note"]) {
+      expect(
+        checkAnswer(answer, middleC, "letter-octave", "traditional"),
+        answer,
+      ).toBe("invalid");
     }
+
     expect(checkAnswer("cis4", middleC, "letter-octave", "traditional")).toBe(
       "incorrect",
     );
+
     expect(normalizeTraditionalNoteAnswer("C4")).toBeNull();
   });
 
