@@ -3,6 +3,7 @@ import { generateQuestionForMode, questionSourceMode } from "./mixed";
 import type { PracticeQuestion } from "./exercises";
 import type { ModeProfiles } from "./practice";
 import { EXAM_LENGTHS, type ExamLength } from "./exam";
+import type { OctaveNotation } from "./octaveNotation";
 
 export interface PaperQuestion {
   question: PracticeQuestion;
@@ -14,6 +15,7 @@ export interface PaperExam {
   length: ExamLength;
   questions: readonly PaperQuestion[];
   notesRequireOctave: boolean;
+  octaveNotation: OctaveNotation;
 }
 
 /**
@@ -25,7 +27,9 @@ export function createPaperExam(
   mode: PracticeMode,
   profiles: ModeProfiles,
   length: ExamLength,
+  octaveNotation: OctaveNotation = "scientific",
 ): PaperExam {
+
   if (!EXAM_LENGTHS.includes(length)) {
     throw new Error("Unsupported exam length.");
   }
@@ -54,5 +58,6 @@ export function createPaperExam(
     length,
     questions,
     notesRequireOctave: profiles.notes.settings.answerMode === "letter-octave",
+    octaveNotation,
   };
 }

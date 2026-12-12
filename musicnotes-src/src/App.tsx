@@ -57,12 +57,10 @@ import {
 } from "./domain/exam";
 
 import BackupPanel from "./components/BackupPanel";
-
 import { persistImportedBackup, type ParsedBackup } from "./lib/backup";
-
 import PaperExamView from "./components/PaperExamView";
-
 import { createPaperExam, type PaperExam } from "./domain/paperExam";
+import type { OctaveNotation } from "./domain/octaveNotation";
 
 const CLEF_LABELS: Record<Clef, TranslationKey> = {
   treble: "clefTreble",
@@ -112,6 +110,7 @@ export default function App() {
   const [inputError, setInputError] = useState<
     | "invalidLetter"
     | "invalidOctave"
+    | "invalidOctaveTraditional"
     | "invalidInterval"
     | "invalidScale"
     | "invalidChord"
@@ -123,6 +122,7 @@ export default function App() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const t: Translate = (key) => translations[ui.language][key];
+  const activeOctaveNotation = exam?.octaveNotation ?? ui.octaveNotation;
 
   const notationHint =
     questionMode !== "chords"
@@ -134,7 +134,12 @@ export default function App() {
           : t("chordTriadHint");
 
   const isAnswered = !isExamActive && state.phase === "answered";
-  const correctAnswer = practiceAnswerLabel(question, questionSettings);
+
+  const correctAnswer = practiceAnswerLabel(
+    question,
+    questionSettings,
+    activeOctaveNotation,
+  );
 
   const questionTitle =
     question.kind === "key-signature"
@@ -274,13 +279,20 @@ export default function App() {
   function startExam(length: ExamLength) {
     clearInput();
 
-    setExam(startExamSession(state.mode, state.profiles, length));
+    setExam(
+      startExamSession(state.mode, state.profiles, length, ui.octaveNotation),
+    );
   }
 
   function preparePaperExam(length: ExamLength) {
     if (exam !== null) return;
 
-    const paper = createPaperExam(state.mode, state.profiles, length);
+    const paper = createPaperExam(
+      state.mode,
+      state.profiles,
+      length,
+      ui.octaveNotation,
+    );
 
     stopPlayback();
     setPaperExam(paper);
@@ -304,7 +316,14 @@ export default function App() {
 
     clearInput();
 
-    setExam(startExamSession(exam.mode, exam.profiles, exam.length));
+    setExam(
+      startExamSession(
+        exam.mode,
+        exam.profiles,
+        exam.length,
+        exam.octaveNotation,
+      ),
+    );
   }
 
   function createQuestion(
@@ -342,7 +361,9 @@ export default function App() {
         setInputError(
           question.kind === "note" &&
             questionSettings.answerMode === "letter-octave"
-            ? "invalidOctave"
+            ? activeOctaveNotation === "traditional"
+              ? "invalidOctaveTraditional"
+              : "invalidOctave"
             : copy.invalid,
         );
 
@@ -363,13 +384,16 @@ export default function App() {
       answer,
       state.question,
       questionSettings,
+      activeOctaveNotation,
     );
 
     if (result === "invalid") {
       setInputError(
         state.question.kind === "note" &&
           questionSettings.answerMode === "letter-octave"
-          ? "invalidOctave"
+          ? activeOctaveNotation === "traditional"
+            ? "invalidOctaveTraditional"
+            : "invalidOctave"
           : copy.invalid,
       );
 
@@ -635,7 +659,9 @@ export default function App() {
                     placeholder={t(
                       questionMode === "notes" &&
                         questionSettings.answerMode === "letter-octave"
-                        ? "placeholderOctave"
+                        ? activeOctaveNotation === "traditional"
+                          ? "placeholderOctaveTraditional"
+                          : "placeholderOctave"
                         : copy.placeholder,
                     )}
                     aria-invalid={inputError !== null}
@@ -752,6 +778,13 @@ export default function App() {
                     settings={settings}
                     onChange={handleSettingsChange}
                     onToggleEarTraining={handleEarTrainingToggle}
+                    octaveNotation={ui.octaveNotation}
+                    onOctaveNotationChange={(octaveNotation: OctaveNotation) =>
+                      setUi((previous) => ({
+                        ...previous,
+                        octaveNotation,
+                      }))
+                    }
                     t={t}
                   />
 

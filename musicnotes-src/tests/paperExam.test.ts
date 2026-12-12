@@ -88,4 +88,16 @@ describe("Printable exams", () => {
       expect("givenAnswer" in item).toBe(false);
     }
   });
+
+  it("retains the selected octave notation for printing", () => {
+    const profiles = createDefaultProfiles();
+
+    profiles.notes.settings.answerMode = "letter-octave";
+
+    const paper = createPaperExam("notes", profiles, 10, "traditional");
+
+    expect(paper.octaveNotation).toBe("traditional");
+    expect(paper.notesRequireOctave).toBe(true);
+    expect(paper.questions).toHaveLength(10);
+  });
 });

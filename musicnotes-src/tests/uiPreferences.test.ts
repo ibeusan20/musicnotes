@@ -46,6 +46,7 @@ describe("UI preferences", () => {
     expect(defaultUiPreferences()).toEqual({
       language: "hr",
       theme: "system",
+      octaveNotation: "traditional",
     });
   });
 
@@ -63,6 +64,7 @@ describe("UI preferences", () => {
     const value = {
       language: "en",
       theme: "light",
+      octaveNotation: "traditional",
     } as const;
 
     saveUiPreferences(value);
@@ -80,6 +82,7 @@ describe("UI preferences", () => {
     saveUiPreferences({
       language: "en",
       theme: "dark",
+      octaveNotation: "scientific",
     });
 
     expect(storage.getItem("musicnotes.v1")).toBe("existing-quiz-data");
@@ -105,6 +108,7 @@ describe("UI preferences", () => {
     expect(loadUiPreferences()).toEqual({
       language: "hr",
       theme: "system",
+      octaveNotation: "traditional",
     });
 
     storage.setItem(UI_STORAGE_KEY, "{bad json");
@@ -112,6 +116,7 @@ describe("UI preferences", () => {
     expect(loadUiPreferences()).toEqual({
       language: "hr",
       theme: "system",
+      octaveNotation: "traditional",
     });
   });
 
@@ -131,8 +136,28 @@ describe("UI preferences", () => {
       saveUiPreferences({
         language: "hr",
         theme: "dark",
+        octaveNotation: "scientific",
       }),
     ).not.toThrow();
+  });
+
+  it("migrates older preferences without losing language or theme", () => {
+    const storage = createStorage();
+    vi.stubGlobal("localStorage", storage);
+
+    storage.setItem(
+      UI_STORAGE_KEY,
+      JSON.stringify({
+        language: "en",
+        theme: "dark",
+      }),
+    );
+
+    expect(loadUiPreferences()).toEqual({
+      language: "en",
+      theme: "dark",
+      octaveNotation: "traditional",
+    });
   });
 });
 

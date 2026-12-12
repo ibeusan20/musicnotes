@@ -142,11 +142,19 @@ export function parseBackupJson(text: string): ParsedBackup {
     throw new Error("Invalid UI preferences.");
   }
 
+  const octaveNotation =
+    ui.octaveNotation === undefined ? "traditional" : ui.octaveNotation;
+
+  if (octaveNotation !== "scientific" && octaveNotation !== "traditional") {
+    throw new Error("Invalid octave notation preference.");
+  }
+
   return {
     stored: decoded,
     ui: {
       language: ui.language,
       theme: ui.theme,
+      octaveNotation,
     },
   };
 }

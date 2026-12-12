@@ -7,6 +7,11 @@ import {
   ACCIDENTALS,
 } from "./music";
 
+import {
+  normalizeTraditionalNoteAnswer,
+  type OctaveNotation,
+} from "./octaveNotation";
+
 export type AnswerResult = "invalid" | "correct" | "incorrect";
 
 // Single source of truth for all valid names.
@@ -40,7 +45,23 @@ export function checkAnswer(
   raw: string,
   question: Question,
   mode: AnswerMode,
+  octaveNotation: OctaveNotation = "scientific",
 ): AnswerResult {
+  if (
+    mode === "letter-octave" &&
+    octaveNotation === "traditional"
+  ) {
+    const normalized = normalizeTraditionalNoteAnswer(raw);
+
+    if (normalized === null) {
+      return "invalid";
+    }
+
+    return normalized === expectedAnswer(question, mode)
+      ? "correct"
+      : "incorrect";
+  }
+
   const normalized = normalizeAnswer(raw, mode);
 
   if (normalized === null) {

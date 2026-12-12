@@ -33,6 +33,7 @@ function sampleData(): StoredData {
 const ui: UiPreferences = {
   language: "hr",
   theme: "dark",
+  octaveNotation: "traditional",
 };
 
 function sampleJson(): string {
@@ -115,5 +116,31 @@ describe("MusicNotes backup", () => {
 
     expect(JSON.parse(entries.get("musicnotes.v2")!).version).toBe(2);
     expect(JSON.parse(entries.get("musicnotes.ui.v1")!)).toEqual(ui);
+  });
+
+  it("imports older backups without octave notation", () => {
+    const oldBackup = JSON.parse(sampleJson());
+
+    delete oldBackup.ui.octaveNotation;
+
+    const restored = parseBackupJson(JSON.stringify(oldBackup));
+
+    expect(restored.ui).toEqual({
+      language: "hr",
+      theme: "dark",
+      octaveNotation: "traditional",
+    });
+
+    expect(restored.stored.profiles.notes.total.correct).toBe(24);
+  });
+
+  it("rejects invalid octave notation in backups", () => {
+    const backup = JSON.parse(sampleJson());
+
+    backup.ui.octaveNotation = "unsupported";
+
+    expect(() => parseBackupJson(JSON.stringify(backup))).toThrow(
+      "Invalid octave notation preference.",
+    );
   });
 });
