@@ -168,14 +168,20 @@ export default function App() {
   const isNotationHidden = settings.earTraining && canPlay && !isAnswered;
   const playCurrentQuestion = useCallback(() => {
     const events = practicePlaybackEvents(question);
+
     if (events.length === 0) return;
+
+    const preserveOctave =
+      settings.earTraining &&
+      question.kind === "note" &&
+      questionSettings.answerMode === "letter-octave";
 
     setAudioError(false);
 
-    void playEvents(events).catch(() => {
+    void playEvents(events, { preserveOctave }).catch(() => {
       setAudioError(true);
     });
-  }, [question]);
+  }, [question, settings.earTraining, questionSettings.answerMode]);
 
   // Persist quiz settings and all-time statistics.
   useEffect(() => {

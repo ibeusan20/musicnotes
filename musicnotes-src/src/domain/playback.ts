@@ -1,13 +1,64 @@
 import type { Question } from "./music";
 import type { PracticeQuestion } from "./exercises";
 import { buildScaleQuestion, soundingScaleNotes } from "./scales";
+import { midiNumber } from "./audio";
 
 export interface PlaybackEvent {
   notes: readonly Question[];
   start: number; // Seconds from playback start.
   duration: number; // Seconds.
 }
+// Preferred playback range: C4 to B5.
+const PLAYBACK_MIN_MIDI = 60;
+const PLAYBACK_MAX_MIDI = 83;
+const SEMITONES_PER_OCTAVE = 12;
 
+/**
+ * Find the smallest octave shift that moves the entire
+ * playback sequence into the preferred audible range.
+ *
+ * Preserve all relative pitches and musical relationships.
+ */
+export function playbackOctaveShift(
+  events: readonly PlaybackEvent[],
+  preserveOctave = false,
+): number {
+  if (preserveOctave) return 0;
+
+  const pitches = events.flatMap((event) =>
+    event.notes.map(midiNumber),
+  );
+
+  if (pitches.length === 0) return 0;
+
+  const lowest = Math.min(...pitches);
+  const highest = Math.max(...pitches);
+
+  const minShift = Math.ceil(
+    (PLAYBACK_MIN_MIDI - lowest) / SEMITONES_PER_OCTAVE,
+  );
+
+  const maxShift = Math.floor(
+    (PLAYBACK_MAX_MIDI - highest) / SEMITONES_PER_OCTAVE,
+  );
+
+  if (minShift <= maxShift) {
+    return Math.min(Math.max(0, minShift), maxShift);
+  }
+
+  // If the entire sequence cannot fit, center its range
+  // without altering the intervals between notes.
+  const targetCenter =
+    (PLAYBACK_MIN_MIDI + PLAYBACK_MAX_MIDI) / 2;
+
+  const sequenceCenter = (lowest + highest) / 2;
+
+  return (
+    Math.round(
+      (targetCenter - sequenceCenter) / SEMITONES_PER_OCTAVE,
+    ) || 0
+  );
+}
 export function practicePlaybackEvents(
   question: PracticeQuestion,
 ): PlaybackEvent[] {
