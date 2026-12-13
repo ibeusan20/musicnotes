@@ -1,5 +1,5 @@
 import { noteFrequency } from "../domain/audio";
-import type { PlaybackEvent } from "../domain/playback";
+import { playbackOctaveShift, type PlaybackEvent } from "../domain/playback";
 
 let audioContext: AudioContext | null = null;
 let isPlaying = false;
@@ -31,6 +31,7 @@ export function stopPlayback(): void {
  */
 export async function playEvents(
   events: readonly PlaybackEvent[],
+  { preserveOctave = false }: { preserveOctave?: boolean } = {},
 ): Promise<void> {
   if (isPlaying || events.length === 0) return;
 
@@ -56,6 +57,8 @@ export async function playEvents(
     if (playbackGeneration !== generation) return;
 
     const baseTime = context.currentTime + 0.03;
+    const octaveShift = playbackOctaveShift(events, preserveOctave);
+    const frequencyMultiplier = 2 ** octaveShift;
 
     for (const event of events) {
       const startTime = baseTime + event.start;
@@ -69,7 +72,10 @@ export async function playEvents(
         const gain = context.createGain();
 
         oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(noteFrequency(note), startTime);
+        oscillator.frequency.setValueAtTime(
+          noteFrequency(note) * frequencyMultiplier,
+          startTime,
+        );
 
         // Smooth attack and release to avoid audible clicks.
         gain.gain.setValueAtTime(0, startTime);

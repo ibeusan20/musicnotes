@@ -21,6 +21,15 @@ built with React, TypeScript, Vite and VexFlow.
 - Exam mode: 10, 20 or 50 questions with delayed feedback, percentage scoring and a detailed answer review.
 - JSON backup and restore for all practice settings, statistics, legacy statistics, language and theme preferences.
 - Printable A4 exam worksheets with 10, 20 or 50 questions, including music notation and blank answer lines.
+- Automatic octave-based audio normalization for improved audibility on small speakers and headphones, preserving melodic intervals and chord voicing.
+
+### Audio playback normalization
+
+Playback is automatically shifted by whole octaves toward the preferred C4–B5 range (approximately 262–988 Hz).
+
+The same octave shift is applied to the entire playback sequence, preserving musical relationships between notes.
+
+Written notation, expected answers and original note frequencies remain unchanged. Octave normalization is disabled when ear training requires octave identification.
 
 ## Local development
 
