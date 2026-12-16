@@ -1,28 +1,18 @@
-import {
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import MusicStaff from "./components/MusicStaff";
 import Scoreboard from "./components/Scoreboard";
 import SettingsPanel from "./components/SettingsPanel";
-import type { Clef, PracticeMode, Settings } from "./domain/music";
+import type { Clef, Settings } from "./domain/music";
 
-import {
-  practiceAnswerLabel,
-  checkPracticeAnswer,
-  practiceQuestionClef,
-} from "./domain/exercises";
+import { practiceAnswerLabel, practiceQuestionClef } from "./domain/exercises";
 
-import { generateQuestionForMode, questionSourceMode } from "./domain/mixed";
+import { questionSourceMode } from "./domain/mixed";
 
 import { INTERVALS } from "./domain/intervals";
-import { createPracticeState, practiceReducer } from "./domain/practice";
-import { loadStoredData, saveStoredData } from "./lib/storage";
 import ChordSymbol from "./components/ChordSymbol";
+
+import { usePracticeSession } from "./hooks/usePracticeSession";
 
 import { useQuestionAudio } from "./hooks/useQuestionAudio";
 
@@ -45,7 +35,7 @@ import {
 } from "./domain/exam";
 
 import BackupPanel from "./components/BackupPanel";
-import { persistImportedBackup, type ParsedBackup } from "./lib/backup";
+import type { ParsedBackup } from "./lib/backup";
 import PaperExamView from "./components/PaperExamView";
 import { createPaperExam, type PaperExam } from "./domain/paperExam";
 import type { OctaveNotation } from "./domain/octaveNotation";
@@ -58,16 +48,9 @@ const CLEF_LABELS: Record<Clef, TranslationKey> = {
 };
 
 export default function App() {
-  const [state, dispatch] = useReducer(practiceReducer, undefined, () => {
-    const saved = loadStoredData();
+  const practice = usePracticeSession();
 
-    return createPracticeState(
-      saved.mode,
-      saved.profiles,
-      saved.legacyTotal,
-      generateQuestionForMode(saved.mode, saved.profiles),
-    );
-  });
+  const { state } = practice;
 
   const [exam, setExam] = useState<ExamSession | null>(null);
 
@@ -157,15 +140,6 @@ export default function App() {
     isExamFinished,
   });
 
-  // Persist quiz settings and all-time statistics.
-  useEffect(() => {
-    saveStoredData({
-      mode: state.mode,
-      profiles: state.profiles,
-      legacyTotal: state.legacyTotal,
-    });
-  }, [state.mode, state.profiles, state.legacyTotal]);
-
   // Focus the input.
   useEffect(() => {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -229,27 +203,9 @@ export default function App() {
     );
   }
 
-  function createQuestion(
-    mode: PracticeMode,
-    nextSettings: Settings,
-    previous?: typeof state.question,
-  ) {
-    return generateQuestionForMode(
-      mode,
-      state.profiles,
-      nextSettings,
-      previous,
-    );
-  }
-
   function nextQuestion() {
-    const question = createQuestion(state.mode, settings, state.question);
+    practice.nextQuestion();
     clearInput();
-
-    dispatch({
-      type: "next",
-      question,
-    });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -283,12 +239,7 @@ export default function App() {
       return;
     }
 
-    const result = checkPracticeAnswer(
-      answer,
-      state.question,
-      questionSettings,
-      activeOctaveNotation,
-    );
+    const result = practice.submitAnswer(answer, activeOctaveNotation);
 
     if (result === "invalid") {
       setInputError(
@@ -302,22 +253,13 @@ export default function App() {
 
       return;
     }
-
-    dispatch({
-      type: "submit",
-      correct: result === "correct",
-    });
     setInputError(null);
   }
 
   function handleEarTrainingToggle(enabled: boolean) {
     if (exam !== null) return;
-    if (state.mode === "keys") return;
 
-    dispatch({
-      type: "set-ear-training",
-      enabled,
-    });
+    practice.toggleEarTraining(enabled);
   }
 
   function handleBackupImport(backup: ParsedBackup) {
@@ -325,71 +267,28 @@ export default function App() {
       throw new Error("Cannot import during an exam.");
     }
 
-    // Generate a new question from the imported profiles.
-    const nextQuestion = generateQuestionForMode(
-      backup.stored.mode,
-      backup.stored.profiles,
-    );
-
-    // Persist validated data before updating the interface.
-    persistImportedBackup(backup);
-
+    practice.restoreBackup(backup);
     clearInput();
-
-    dispatch({
-      type: "restore-data",
-      mode: backup.stored.mode,
-      profiles: backup.stored.profiles,
-      legacyTotal: backup.stored.legacyTotal,
-      question: nextQuestion,
-    });
-
     setUi(backup.ui);
   }
 
   function handleSettingsChange(nextSettings: Settings) {
     if (exam !== null) return;
+
     clearInput();
-
-    if (nextSettings.practiceMode !== state.mode) {
-      const mode = nextSettings.practiceMode;
-
-      dispatch({
-        type: "switch-mode",
-        mode,
-        question: generateQuestionForMode(mode, state.profiles),
-      });
-
-      return;
-    }
-
-    dispatch({
-      type: "change-settings",
-      settings: nextSettings,
-      question: createQuestion(state.mode, nextSettings, state.question),
-    });
+    practice.changeSettings(nextSettings);
   }
 
   function resetSession() {
     clearInput();
-
-    dispatch({
-      type: "reset-session",
-      question: createQuestion(state.mode, settings, state.question),
-    });
+    practice.resetSession();
   }
 
   function resetAll() {
-    if (!window.confirm(t("resetConfirm"))) {
-      return;
-    }
+    if (!window.confirm(t("resetConfirm"))) return;
 
     clearInput();
-
-    dispatch({
-      type: "reset-all",
-      question: createQuestion(state.mode, settings, state.question),
-    });
+    practice.resetAll();
   }
 
   if (paperExam !== null) {
