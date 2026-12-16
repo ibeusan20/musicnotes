@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useReducer,
   useRef,
   useState,
@@ -28,18 +27,11 @@ import { playEvents, stopPlayback } from "./lib/audio";
 import { practicePlaybackEvents } from "./domain/playback";
 import ChordSymbol from "./components/ChordSymbol";
 
-import {
-  loadUiPreferences,
-  resolveTheme,
-  saveUiPreferences,
-  type ThemeSetting,
-} from "./lib/uiPreferences";
-
-import {
-  translations,
-  type Language,
-  type Translate,
-  type TranslationKey,
+import type { ThemeSetting } from "./lib/uiPreferences";
+import { useUiPreferences } from "./hooks/useUiPreferences";
+import type {
+  Language,
+  TranslationKey,
 } from "./i18n/translations";
 
 import { version } from "../package.json";
@@ -104,7 +96,7 @@ export default function App() {
   const copy = PRACTICE_COPY[questionMode];
   const total = state.profiles[state.mode].total;
 
-  const [ui, setUi] = useState(loadUiPreferences);
+  const { ui, setUi, t } = useUiPreferences();
   const [answer, setAnswer] = useState("");
 
   const [inputError, setInputError] = useState<
@@ -121,7 +113,6 @@ export default function App() {
   const [audioError, setAudioError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const t: Translate = (key) => translations[ui.language][key];
   const activeOctaveNotation = exam?.octaveNotation ?? ui.octaveNotation;
 
   const notationHint =
@@ -182,37 +173,6 @@ export default function App() {
       legacyTotal: state.legacyTotal,
     });
   }, [state.mode, state.profiles, state.legacyTotal]);
-
-  // Persist UI settings and update document language.
-  useEffect(() => {
-    saveUiPreferences(ui);
-
-    document.documentElement.lang = ui.language;
-    document.title = translations[ui.language].documentTitle;
-  }, [ui]);
-
-  // Apply the selected theme and follow OS changes.
-  useLayoutEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const applyTheme = () => {
-      const theme = resolveTheme(ui.theme, media.matches);
-
-      document.documentElement.dataset.theme = theme;
-
-      document
-        .querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", theme === "dark" ? "#0b1220" : "#f5f7fb");
-    };
-
-    applyTheme();
-
-    media.addEventListener("change", applyTheme);
-
-    return () => {
-      media.removeEventListener("change", applyTheme);
-    };
-  }, [ui.theme]);
 
   // Focus the input.
   useEffect(() => {
