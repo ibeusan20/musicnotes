@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useReducer,
   useRef,
@@ -23,16 +22,13 @@ import { generateQuestionForMode, questionSourceMode } from "./domain/mixed";
 import { INTERVALS } from "./domain/intervals";
 import { createPracticeState, practiceReducer } from "./domain/practice";
 import { loadStoredData, saveStoredData } from "./lib/storage";
-import { playEvents, stopPlayback } from "./lib/audio";
-import { practicePlaybackEvents } from "./domain/playback";
 import ChordSymbol from "./components/ChordSymbol";
+
+import { useQuestionAudio } from "./hooks/useQuestionAudio";
 
 import type { ThemeSetting } from "./lib/uiPreferences";
 import { useUiPreferences } from "./hooks/useUiPreferences";
-import type {
-  Language,
-  TranslationKey,
-} from "./i18n/translations";
+import type { Language, TranslationKey } from "./i18n/translations";
 
 import { version } from "../package.json";
 import "./App.css";
@@ -110,7 +106,6 @@ export default function App() {
     | null
   >(null);
 
-  const [audioError, setAudioError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const activeOctaveNotation = exam?.octaveNotation ?? ui.octaveNotation;
@@ -146,24 +141,21 @@ export default function App() {
 
   const currentClef = practiceQuestionClef(question);
   const clefName = t(CLEF_LABELS[currentClef]);
-  const canPlay = !isExamFinished && question.kind !== "key-signature";
-  const isNotationHidden = settings.earTraining && canPlay && !isAnswered;
-  const playCurrentQuestion = useCallback(() => {
-    const events = practicePlaybackEvents(question);
 
-    if (events.length === 0) return;
-
-    const preserveOctave =
-      settings.earTraining &&
-      question.kind === "note" &&
-      questionSettings.answerMode === "letter-octave";
-
-    setAudioError(false);
-
-    void playEvents(events, { preserveOctave }).catch(() => {
-      setAudioError(true);
-    });
-  }, [question, settings.earTraining, questionSettings.answerMode]);
+  const {
+    canPlay,
+    isNotationHidden,
+    audioError,
+    playCurrentQuestion,
+    stopPlayback,
+    resetAudio,
+  } = useQuestionAudio({
+    question,
+    earTraining: settings.earTraining,
+    answerMode: questionSettings.answerMode,
+    isAnswered,
+    isExamFinished,
+  });
 
   // Persist quiz settings and all-time statistics.
   useEffect(() => {
@@ -181,56 +173,10 @@ export default function App() {
     }
   }, [question]);
 
-  // P plays the exercise when the user is not typing.
-
-  useEffect(() => {
-    if (!canPlay) return;
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (
-        event.key.toLowerCase() !== "p" ||
-        event.repeat ||
-        event.ctrlKey ||
-        event.metaKey
-      ) {
-        return;
-      }
-
-      const target = event.target;
-
-      const isTyping =
-        target instanceof HTMLElement &&
-        (target.isContentEditable ||
-          target.closest('input, textarea, select, [contenteditable="true"]'));
-
-      // Preserve P in answers (P53, Pov7...).
-      // After submitting, P plays even if the input remains focused.
-      // Alt+P always plays.
-      if (isTyping && !isAnswered && !event.altKey) {
-        return;
-      }
-
-      event.preventDefault();
-      playCurrentQuestion();
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [canPlay, isAnswered, playCurrentQuestion]);
-
-  // Stop audio when the component unmounts.
-  useEffect(() => {
-    return () => stopPlayback();
-  }, []);
-
   function clearInput() {
-    stopPlayback();
+    resetAudio();
     setAnswer("");
     setInputError(null);
-    setAudioError(false);
   }
 
   function startExam(length: ExamLength) {
