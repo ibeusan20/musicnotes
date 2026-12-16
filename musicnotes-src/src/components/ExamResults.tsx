@@ -7,7 +7,7 @@ import {
   type ExamSession,
 } from "../domain/exam";
 
-import { PRACTICE_COPY } from "../i18n/practicecopy";
+import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
 import type { Translate } from "../i18n/translations";
 
 interface Props {
@@ -75,6 +75,19 @@ export default function ExamResults({ exam, onExit, onRestart, t }: Props) {
           <h3>
             {t("examReview")} #{selectedIndex! + 1}
           </h3>
+
+          {selected.question.kind === "key-signature" && (
+            <p>
+              <strong>
+                {t(
+                  practiceQuestionTitle(
+                    selected.question,
+                    PRACTICE_COPY[selected.sourceMode].question,
+                  ),
+                )}
+              </strong>
+            </p>
+          )}
 
           <MusicStaff
             question={selected.question}

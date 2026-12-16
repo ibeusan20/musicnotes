@@ -1,6 +1,6 @@
 import MusicStaff from "./MusicStaff";
 import type { PaperExam } from "../domain/paperExam";
-import { PRACTICE_COPY } from "../i18n/practicecopy";
+import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
 import type { Translate, TranslationKey } from "../i18n/translations";
 
 interface Props {
@@ -12,17 +12,14 @@ interface Props {
 function questionTitle(paper: PaperExam, index: number): TranslationKey {
   const item = paper.questions[index];
 
-  if (item.question.kind === "key-signature") {
-    return item.question.value.quality === "major"
-      ? "keyQuestionMajor"
-      : "keyQuestionMinor";
-  }
-
   if (item.sourceMode === "notes" && paper.notesRequireOctave) {
     return "paperNoteWithOctave";
   }
 
-  return PRACTICE_COPY[item.sourceMode].question;
+  return practiceQuestionTitle(
+    item.question,
+    PRACTICE_COPY[item.sourceMode].question,
+  );
 }
 
 export default function PaperExamView({ paper, onClose, t }: Props) {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CLEFS, DEFAULT_SETTINGS } from "../src/domain/music";
 import { MAJOR_KEYS } from "../src/domain/scales";
+import { practiceQuestionTitle } from "../src/i18n/practicecopy";
+import { translations } from "../src/i18n/translations";
 
 import {
   checkKeyAnswer,
@@ -142,5 +144,65 @@ describe("Key signature recognition", () => {
 
       expect(current).not.toEqual(previous);
     }
+  });
+});
+
+describe("Unambiguous key signature recognition", () => {
+  it.each(MAJOR_KEYS)(
+    "distinguishes relative major and minor for %s",
+    (key) => {
+      const major = question(key, "major");
+      const minor = question(key, "minor");
+
+      const majorAnswer = keyAnswerLabel(major);
+      const minorAnswer = keyAnswerLabel(minor);
+
+      expect(checkKeyAnswer(majorAnswer, major)).toBe("correct");
+      expect(checkKeyAnswer(minorAnswer, minor)).toBe("correct");
+
+      expect(checkKeyAnswer(minorAnswer, major)).toBe("incorrect");
+      expect(checkKeyAnswer(majorAnswer, minor)).toBe("incorrect");
+    },
+  );
+
+  it.each(["major", "minor"] as const)(
+    "selects an explicit question title for %s",
+    (quality) => {
+      expect(
+        practiceQuestionTitle(
+          {
+            kind: "key-signature",
+            value: question("G", quality),
+          },
+          "keyQuestion",
+        ),
+      ).toBe(quality === "major" ? "keyQuestionMajor" : "keyQuestionMinor");
+    },
+  );
+
+  it.each(["hr", "en"] as const)(
+    "distinguishes major and minor prompts in %s",
+    (language) => {
+      const copy = translations[language];
+
+      expect(copy.keyQuestionMajor).not.toBe(copy.keyQuestionMinor);
+    },
+  );
+
+  it("preserves titles for other exercise types", () => {
+    expect(
+      practiceQuestionTitle(
+        {
+          kind: "note",
+          value: {
+            letter: "C",
+            octave: 4,
+            accidental: "none",
+            clef: "treble",
+          },
+        },
+        "question",
+      ),
+    ).toBe("question");
   });
 });

@@ -147,8 +147,8 @@ const hr = {
 
   keyPracticeLabel: "PREPOZNAJ TONALITET",
   keyQuestion: "Koji je ovo tonalitet?",
-  keyQuestionMajor: "Koji je durski tonalitet?",
-  keyQuestionMinor: "Koji je molski tonalitet?",
+  keyQuestionMajor: "Kojem durskom tonalitetu pripadaju ovi predznaci?",
+  keyQuestionMinor: "Kojem molskom tonalitetu pripadaju ovi predznaci?",
 
   keyLevel: "Vrsta tonaliteta",
   keyMajor: "Samo dur (15 tonaliteta)",
@@ -159,9 +159,9 @@ const hr = {
   invalidKey: "Upiši valjan durski ili molski tonalitet.",
   waitingKey: "Odredi tonalitet prema predznacima pa pritisni Enter.",
   keyHint:
-    "Isti predznaci pripadaju paralelnom duru i molu. Odgovori za vrstu tonaliteta koju pitanje traži.",
+    "Sami predznaci ne određuju jednoznačno tonalitet. Paralelni dur i mol imaju iste predznake. Odgovori za traženu vrstu tonaliteta.",
   staffInstructionKey:
-    "Na crtovlju su samo glazbeni ključ i predznaci. Prepoznaj traženi tonalitet.",
+    "Prepoznaj traženi durski ili molski tonalitet prema predznacima.",
 
   stats: "Statistika",
   session: "Trenutačna sesija",
@@ -404,8 +404,8 @@ const en: Record<keyof typeof hr, string> = {
 
   keyPracticeLabel: "IDENTIFY THE KEY",
   keyQuestion: "Which key is this?",
-  keyQuestionMajor: "Which major key is this?",
-  keyQuestionMinor: "Which minor key is this?",
+  keyQuestionMajor: "Kojem durskom tonalitetu pripadaju ovi predznaci?",
+  keyQuestionMinor: "Kojem molskom tonalitetu pripadaju ovi predznaci?",
 
   keyLevel: "Key type",
   keyMajor: "Major only (15 keys)",
@@ -416,9 +416,9 @@ const en: Record<keyof typeof hr, string> = {
   invalidKey: "Enter a valid major or minor key name.",
   waitingKey: "Identify the key signature and press Enter.",
   keyHint:
-    "Relative major and minor keys share the same key signature. Answer the key type requested by the question.",
+    "A key signature alone does not determine the tonality. Relative major and minor keys share the same key signature. Identify the requested key type.",
   staffInstructionKey:
-    "Only the clef and key signature are shown. Identify the requested key.",
+    "Identify the requested major or minor key from the key signature.",
 
   stats: "Statistics",
   session: "Current session",

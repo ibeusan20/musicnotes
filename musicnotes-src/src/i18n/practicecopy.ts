@@ -1,5 +1,6 @@
 import type { ExerciseMode } from "../domain/music";
 import type { TranslationKey } from "./translations";
+import type { PracticeQuestion } from "../domain/exercises";
 
 interface PracticeCopy {
   heading: TranslationKey;
@@ -72,3 +73,16 @@ export const PRACTICE_COPY = {
     invalid: "invalidKey",
   },
 } satisfies Record<ExerciseMode, PracticeCopy>;
+
+export function practiceQuestionTitle(
+  question: PracticeQuestion,
+  fallback: TranslationKey,
+): TranslationKey {
+  if (question.kind !== "key-signature") {
+    return fallback;
+  }
+
+  return question.value.quality === "major"
+    ? "keyQuestionMajor"
+    : "keyQuestionMinor";
+}

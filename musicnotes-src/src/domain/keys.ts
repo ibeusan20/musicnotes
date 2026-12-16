@@ -6,7 +6,6 @@ import {
 } from "./music";
 
 import { MAJOR_KEYS, buildScaleQuestion, type MajorKey } from "./scales";
-
 import type { AnswerResult } from "./quiz";
 
 export type KeyQuality = Exclude<KeyLevel, "mixed">;

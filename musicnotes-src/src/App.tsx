@@ -44,7 +44,7 @@ import {
 
 import { version } from "../package.json";
 import "./App.css";
-import { PRACTICE_COPY } from "./i18n/practicecopy";
+import { PRACTICE_COPY, practiceQuestionTitle } from "./i18n/practicecopy";
 
 import ExamPanel from "./components/ExamPanel";
 import ExamResults from "./components/ExamResults";
@@ -140,16 +140,7 @@ export default function App() {
     questionSettings,
     activeOctaveNotation,
   );
-
-  const questionTitle =
-    question.kind === "key-signature"
-      ? t(
-          question.value.quality === "major"
-            ? "keyQuestionMajor"
-            : "keyQuestionMinor",
-        )
-      : t(copy.question);
-
+  const questionTitle = t(practiceQuestionTitle(question, copy.question));
   const displayedAnswer =
     state.question.kind === "chord" ? (
       <ChordSymbol code={correctAnswer} />
