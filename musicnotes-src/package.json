@@ -1,7 +1,7 @@
 {
   "name": "musicnotes",
   "private": true,
-  "version": "1.12.8",
+  "version": "1.12.9",
   "author": "Ivan Beusan",
   "license": "UNLICENSED",
   "type": "module",
