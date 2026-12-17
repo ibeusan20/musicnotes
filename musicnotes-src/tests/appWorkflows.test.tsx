@@ -1,0 +1,567 @@
+// @vitest-environment jsdom
+import { StrictMode } from "react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import {
+  practiceAnswerLabel,
+  type PracticeQuestion,
+} from "../src/domain/exercises";
+import { questionSourceMode } from "../src/domain/mixed";
+import { createDefaultProfiles } from "../src/domain/practice";
+import { translations } from "../src/i18n/translations";
+import { playEvents, stopPlayback } from "../src/lib/audio";
+import { serializeBackup } from "../src/lib/backup";
+import {
+  loadStoredData,
+  saveStoredData,
+  STORAGE_KEY,
+} from "../src/lib/storage";
+import { loadUiPreferences, saveUiPreferences } from "../src/lib/uiPreferences";
+
+vi.mock("../src/components/MusicStaff", () => ({
+  default: ({ question }: { question: PracticeQuestion }) => (
+    <div data-testid="staff" data-question={JSON.stringify(question)} />
+  ),
+}));
+
+vi.mock("../src/lib/audio", () => ({
+  playEvents: vi.fn(async () => {}),
+  stopPlayback: vi.fn(),
+}));
+
+const copy = translations.hr;
+const button = (name: string) => screen.getByRole("button", { name });
+const input = () => screen.getByLabelText(copy.yourAnswer) as HTMLInputElement;
+const modeSelect = () =>
+  screen.getAllByLabelText(copy.practiceMode)[0] as HTMLSelectElement;
+
+const currentQuestion = (): PracticeQuestion =>
+  JSON.parse(screen.getByTestId("staff").getAttribute("data-question")!);
+
+function currentAnswer() {
+  const { mode, profiles } = loadStoredData();
+  const question = currentQuestion();
+
+  return practiceAnswerLabel(
+    question,
+    profiles[questionSourceMode(mode, question)].settings,
+    loadUiPreferences().octaveNotation,
+  );
+}
+
+function submit(value: string, label: string = copy.check) {
+  fireEvent.change(input(), { target: { value } });
+  fireEvent.click(button(label));
+}
+
+function startExam() {
+  fireEvent.change(screen.getByLabelText(copy.examLength), {
+    target: { value: "10" },
+  });
+
+  fireEvent.click(button(copy.examStart));
+}
+
+function mount() {
+  return render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+beforeEach(() => {
+  localStorage.clear();
+
+  saveUiPreferences({
+    language: "hr",
+    theme: "system",
+    octaveNotation: "traditional",
+  });
+
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query === "(hover: hover) and (pointer: fine)",
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  );
+
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("App workflows", () => {
+  it("validates, scores once, advances and persists practice", () => {
+    mount();
+
+    const question = currentQuestion();
+
+    submit("?");
+
+    expect(screen.getByRole("alert").textContent).toBe(copy.invalidLetter);
+
+    expect(currentQuestion()).toEqual(question);
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(0);
+
+    submit(currentAnswer());
+
+    expect(screen.getByRole("status").textContent).toContain(
+      copy.correctFeedback,
+    );
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+
+    fireEvent.click(button(copy.next));
+
+    expect(input().value).toBe("");
+    expect(currentQuestion()).not.toEqual(question);
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+  });
+
+  it("keeps settings and totals separate when switching exercise modes", () => {
+    mount();
+    submit(currentAnswer());
+
+    fireEvent.change(modeSelect(), {
+      target: { value: "intervals" },
+    });
+
+    expect(currentQuestion().kind).toBe("interval");
+    expect(loadStoredData().profiles.intervals.total.correct).toBe(0);
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+
+    fireEvent.change(modeSelect(), {
+      target: { value: "notes" },
+    });
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+  });
+
+  it("uses the source settings but scores mixed practice independently", () => {
+    const profiles = createDefaultProfiles();
+
+    profiles.mixed.settings.mixedModes = ["notes"];
+    profiles.notes.settings.answerMode = "letter-octave";
+
+    saveStoredData({
+      mode: "mixed",
+      profiles,
+      legacyTotal: null,
+    });
+
+    mount();
+
+    expect(currentQuestion().sourceMode).toBe("notes");
+
+    submit(currentAnswer());
+
+    expect(loadStoredData().profiles.mixed.total.correct).toBe(1);
+    expect(loadStoredData().profiles.notes.total.correct).toBe(0);
+  });
+
+  it("resets the session without deleting totals and confirms clearing totals", () => {
+    mount();
+    submit(currentAnswer());
+
+    fireEvent.click(button(copy.resetSession));
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+
+    vi.mocked(window.confirm).mockReturnValueOnce(false);
+
+    fireEvent.click(button(copy.resetAll));
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+
+    fireEvent.click(button(copy.resetAll));
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(0);
+  });
+
+  it("preserves a practice question and excludes exam answers from statistics", () => {
+    mount();
+
+    const question = currentQuestion();
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    startExam();
+
+    expect(modeSelect().disabled).toBe(true);
+
+    submit("?", copy.examSubmit);
+
+    expect(screen.getByRole("alert").textContent).toBe(copy.invalidLetter);
+
+    for (let i = 0; i < 10; i++) {
+      submit(currentAnswer(), copy.examSubmit);
+    }
+
+    expect(
+      screen.getByRole("heading", {
+        name: copy.examResults,
+      }),
+    ).toBeTruthy();
+
+    expect(screen.getByText("100%")).toBeTruthy();
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
+
+    fireEvent.click(button(copy.examExit));
+
+    expect(modeSelect().disabled).toBe(false);
+    expect(currentQuestion()).toEqual(question);
+  });
+
+  it("honors exam cancellation and allows restarting a completed exam", () => {
+    mount();
+    startExam();
+
+    vi.mocked(window.confirm).mockReturnValueOnce(false);
+
+    fireEvent.click(button(copy.examCancel));
+
+    expect(modeSelect().disabled).toBe(true);
+
+    fireEvent.click(button(copy.examCancel));
+
+    expect(modeSelect().disabled).toBe(false);
+
+    startExam();
+
+    for (let i = 0; i < 10; i++) {
+      submit(currentAnswer(), copy.examSubmit);
+    }
+
+    fireEvent.click(button(copy.examRetry));
+
+    expect(modeSelect().disabled).toBe(true);
+
+    expect(
+      screen.queryByRole("heading", {
+        name: copy.examResults,
+      }),
+    ).toBeNull();
+
+    expect(screen.getByText(/1 \/ 10/)).toBeTruthy();
+  });
+
+  it("opens and closes a paper exam without changing practice", () => {
+    mount();
+
+    const question = currentQuestion();
+
+    fireEvent.change(input(), {
+      target: { value: "C" },
+    });
+
+    const data = localStorage.getItem(STORAGE_KEY);
+
+    fireEvent.change(screen.getByLabelText(copy.examLength), {
+      target: { value: "10" },
+    });
+
+    fireEvent.click(button(copy.paperPrepare));
+
+    expect(screen.getAllByTestId("staff")).toHaveLength(10);
+
+    fireEvent.click(button(copy.paperClose));
+
+    expect(currentQuestion()).toEqual(question);
+    expect(input().value).toBe("C");
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(data);
+  });
+
+  it("reserves P for answers and plays with Alt+P or after submission", () => {
+    mount();
+
+    fireEvent.keyDown(input(), {
+      key: "p",
+    });
+
+    expect(playEvents).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input(), {
+      key: "p",
+      altKey: true,
+    });
+
+    expect(playEvents).toHaveBeenCalledTimes(1);
+
+    submit(currentAnswer());
+
+    fireEvent.keyDown(input(), {
+      key: "p",
+    });
+
+    expect(playEvents).toHaveBeenCalledTimes(2);
+
+    vi.mocked(stopPlayback).mockClear();
+
+    fireEvent.click(button(copy.next));
+
+    expect(stopPlayback).toHaveBeenCalled();
+  });
+
+  it("preserves octave during ear training when an octave answer is required", () => {
+    const profiles = createDefaultProfiles();
+
+    profiles.notes.settings.earTraining = true;
+    profiles.notes.settings.answerMode = "letter-octave";
+
+    saveStoredData({
+      mode: "notes",
+      profiles,
+      legacyTotal: null,
+    });
+
+    mount();
+
+    expect(screen.getByText(copy.earTrainingPrompt)).toBeTruthy();
+
+    fireEvent.click(button(copy.play));
+
+    expect(playEvents).toHaveBeenCalledWith(expect.any(Array), {
+      preserveOctave: true,
+    });
+
+    submit(currentAnswer());
+
+    expect(screen.queryByText(copy.earTrainingPrompt)).toBeNull();
+  });
+
+  it("reports audio failure and disables playback for key signatures", async () => {
+    vi.mocked(playEvents).mockRejectedValueOnce(new Error("unsupported"));
+
+    mount();
+
+    fireEvent.click(button(copy.play));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      copy.audioError,
+    );
+
+    fireEvent.change(modeSelect(), {
+      target: { value: "keys" },
+    });
+
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    expect(
+      screen.queryByRole("button", {
+        name: copy.play,
+      }),
+    ).toBeNull();
+
+    vi.mocked(playEvents).mockClear();
+
+    fireEvent.keyDown(input(), {
+      key: "p",
+      altKey: true,
+    });
+
+    expect(playEvents).not.toHaveBeenCalled();
+  });
+
+  it.each(["traditional", "scientific"] as const)(
+    "validates the %s octave format in practice and exams",
+    (octaveNotation) => {
+      const profiles = createDefaultProfiles();
+
+      profiles.notes.settings.answerMode = "letter-octave";
+
+      saveStoredData({
+        mode: "notes",
+        profiles,
+        legacyTotal: null,
+      });
+
+      saveUiPreferences({
+        language: "hr",
+        theme: "system",
+        octaveNotation,
+      });
+
+      mount();
+
+      const invalid =
+        octaveNotation === "traditional"
+          ? copy.invalidOctaveTraditional
+          : copy.invalidOctave;
+
+      submit("?");
+
+      expect(screen.getByRole("alert").textContent).toBe(invalid);
+
+      submit(currentAnswer());
+
+      expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+
+      startExam();
+
+      submit("?", copy.examSubmit);
+
+      expect(screen.getByRole("alert").textContent).toBe(invalid);
+
+      submit(currentAnswer(), copy.examSubmit);
+
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.getByText(/2 \/ 10/)).toBeTruthy();
+
+      expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+    },
+  );
+
+  it("retains the requested key type in exam prompts and review", () => {
+    const profiles = createDefaultProfiles();
+
+    profiles.keys.settings.keyLevel = "minor";
+
+    saveStoredData({
+      mode: "keys",
+      profiles,
+      legacyTotal: null,
+    });
+
+    mount();
+    startExam();
+
+    for (let i = 0; i < 10; i++) {
+      expect(
+        screen.getByRole("heading", {
+          name: copy.keyQuestionMinor,
+        }),
+      ).toBeTruthy();
+
+      submit(currentAnswer(), copy.examSubmit);
+    }
+
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: /PREPOZNAJ TONALITET/,
+      })[0],
+    );
+
+    expect(screen.getByText(copy.keyQuestionMinor)).toBeTruthy();
+  });
+
+  it("removes audio keyboard listeners when unmounted", () => {
+    const { unmount } = mount();
+
+    fireEvent.keyDown(input(), {
+      key: "p",
+      altKey: true,
+      ctrlKey: true,
+    });
+
+    fireEvent.keyDown(input(), {
+      key: "p",
+      altKey: true,
+      repeat: true,
+    });
+
+    expect(playEvents).not.toHaveBeenCalled();
+
+    unmount();
+
+    fireEvent.keyDown(window, {
+      key: "p",
+      altKey: true,
+    });
+
+    expect(playEvents).not.toHaveBeenCalled();
+    expect(stopPlayback).toHaveBeenCalled();
+  });
+
+  it("persists UI preferences and applies language and theme", () => {
+    mount();
+
+    fireEvent.change(screen.getByLabelText(copy.appearance), {
+      target: { value: "dark" },
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.octaveNotation), {
+      target: { value: "scientific" },
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.language), {
+      target: { value: "en" },
+    });
+
+    expect(loadUiPreferences()).toEqual({
+      language: "en",
+      theme: "dark",
+      octaveNotation: "scientific",
+    });
+
+    expect(document.documentElement.lang).toBe("en");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.title).toBe(translations.en.documentTitle);
+
+    expect(
+      screen.getByRole("button", {
+        name: translations.en.check,
+      }),
+    ).toBeTruthy();
+  });
+
+  it("restores validated backup data and UI preferences", async () => {
+    mount();
+
+    const profiles = createDefaultProfiles();
+
+    profiles.intervals.total = {
+      correct: 7,
+      incorrect: 0,
+      bestStreak: 7,
+    };
+
+    const json = serializeBackup(
+      {
+        mode: "intervals",
+        profiles,
+        legacyTotal: null,
+      },
+      {
+        language: "en",
+        theme: "dark",
+        octaveNotation: "scientific",
+      },
+    );
+
+    const file = new File([json], "backup.json", {
+      type: "application/json",
+    });
+
+    Object.defineProperty(file, "text", {
+      value: async () => json,
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.backupImport), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() => expect(loadStoredData().mode).toBe("intervals"));
+
+    expect(loadStoredData().profiles.intervals.total.correct).toBe(7);
+
+    expect(loadUiPreferences().language).toBe("en");
+    expect(currentQuestion().kind).toBe("interval");
+  });
+});
