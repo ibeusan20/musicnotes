@@ -49,6 +49,20 @@ npm test
 npm run build
 ```
 
+## Application architecture
+
+- `src/App.tsx` coordinates the application workflows and composes the UI.
+- `src/hooks/usePracticeSession.ts` owns the practice reducer, practice settings, statistics, persistence, and backup restoration.
+- `src/hooks/useExamSession.ts` manages online and printable exam sessions independently of practice statistics.
+- `src/hooks/useQuestionAudio.ts` manages playback state, audio errors, and keyboard shortcuts.
+- `src/hooks/useUiPreferences.ts` manages language, theme, octave notation, and their persistence.
+- `src/components/` holds UI presentation; `src/domain/` retains music theory and pure application rules; `src/lib/` manages browser integrations.
+
+The existing domain tests run in Vitest's default environment. The
+`tests/appWorkflows.test.tsx` integration tests use jsdom and React Testing
+Library to exercise the application through its controls. Staff rendering
+and the Web Audio engine are mocked at their boundaries.
+
 ## CI/CD Pipeline
 
 Deployment is automated using **GitHub Actions** and follows a cross-repository CI/CD workflow.
