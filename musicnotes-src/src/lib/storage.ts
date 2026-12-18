@@ -9,7 +9,7 @@ import {
 import { createDefaultProfiles, type ModeProfiles } from "../domain/practice";
 import { emptyTotal, type TotalStats } from "../domain/statistics";
 
-const OLD_KEY = "musicnotes.v1";
+export const LEGACY_STORAGE_KEY = "musicnotes.v1";
 export const STORAGE_KEY = "musicnotes.v2";
 
 export interface StoredData {
@@ -188,7 +188,7 @@ export function loadStoredData(): StoredData {
     }
 
     // One-time migration from the old shared statistics.
-    const old = localStorage.getItem(OLD_KEY);
+    const old = localStorage.getItem(LEGACY_STORAGE_KEY);
 
     if (!old) return fallback;
 

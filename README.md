@@ -84,6 +84,20 @@ On every push to `main` (or manual trigger):
 
 **Workflow:** [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
 
+## Privacy
+
+MusicNotes operates entirely in the browser and does
+not require user accounts or use visitor analytics,
+advertising or tracking cookies.
+
+Practice statistics and preferences are stored locally
+to allow users to continue practising between visits.
+
+Users can clear their saved MusicNotes data through
+the privacy policy.
+
+[Privacy Policy](https://ivanbeusan.from.hr/musicnotes/#privacy)
+
 ## License
 
 Copyright © 2026 Ivan Beusan. All rights reserved.

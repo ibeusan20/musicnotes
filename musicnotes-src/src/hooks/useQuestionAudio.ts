@@ -46,6 +46,8 @@ export function useQuestionAudio({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (
+        event.defaultPrevented ||
+        document.querySelector("dialog[open]") ||
         event.key.toLowerCase() !== "p" ||
         event.repeat ||
         event.ctrlKey ||

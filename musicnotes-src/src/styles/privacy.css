@@ -1,0 +1,133 @@
+.privacy-link {
+    color: var(--accent);
+    text-underline-offset: 0.18em;
+}
+
+.privacy-dialog {
+    width: min(760px, calc(100% - 32px));
+    max-height: 85vh;
+    max-height: 85dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 0.95rem;
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+}
+
+.privacy-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+body:has(.privacy-dialog[open]) {
+    overflow: hidden;
+}
+
+.privacy-dialog::backdrop {
+    background: rgb(0 0 0 / 0.62);
+}
+
+.privacy-header,
+.privacy-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    flex-shrink: 0;
+}
+
+.privacy-header {
+    border-bottom: 1px solid var(--border);
+}
+
+.privacy-header h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.privacy-close {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-size: 1.65rem;
+    border-radius: 8px;
+}
+
+.privacy-close:hover {
+    background: var(--surface);
+}
+
+.privacy-content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 20px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.privacy-date {
+    margin-top: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.privacy-content h3 {
+    margin: 1.4rem 0 0.6rem;
+    font-size: 1.05rem;
+}
+
+.privacy-content p {
+    margin: 0.6rem 0;
+}
+
+.privacy-content a {
+    color: var(--accent);
+    text-underline-offset: 0.18em;
+}
+
+.privacy-content ul {
+    padding-left: 1.4rem;
+}
+
+.privacy-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+}
+
+.privacy-actions [role="alert"] {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--danger-text);
+}
+
+@media (max-width: 480px) {
+    .privacy-dialog {
+        width: calc(100% - 16px);
+        max-height: 94vh;
+        max-height: 94dvh;
+    }
+
+    .privacy-header,
+    .privacy-content,
+    .privacy-actions {
+        padding: 12px;
+    }
+}
+
+@media print {
+    .privacy-dialog {
+        display: none !important;
+    }
+}
