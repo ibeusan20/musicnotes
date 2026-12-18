@@ -19,8 +19,20 @@ import { PRACTICE_COPY } from "./i18n/practicecopy";
 import type { ParsedBackup } from "./lib/backup";
 import { version } from "../package.json";
 import "./App.css";
+import PrivacyPolicy from "./components/PrivacyPolicy";
 
 export default function App() {
+  const [resetKey, setResetKey] = useState(0);
+
+  return (
+    <MusicNotes
+      key={resetKey}
+      onReset={() => setResetKey((previous) => previous + 1)}
+    />
+  );
+}
+
+function MusicNotes({ onReset }: { onReset: () => void }) {
   const practice = usePracticeSession();
   const { state, settings, total } = practice;
 
@@ -334,6 +346,8 @@ export default function App() {
         <span>{t("footer")}</span>
         <span>-</span>
         <span>{t("storageNotice")}</span>
+        <span>-</span>
+        <PrivacyPolicy language={ui.language} onReset={onReset} />
         <span>-</span>
         <span>© 2026 Ivan Beusan</span>
       </footer>

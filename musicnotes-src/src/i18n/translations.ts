@@ -6,7 +6,7 @@ const hr = {
     "Vježbaj prepoznavanje nota, intervala, ljestvica, modusa, akorada i tonaliteta.",
   appTag: "Vježbanje glazbene teorije",
   footer: "MusicNotes - vježbanje glazbene notacije (rad u tijeku)",
-  storageNotice: "Statistika se sprema lokalno.",
+  storageNotice: "Statistika i postavke spremaju se lokalno.",
 
   language: "Jezik",
   appearance: "Tema",
@@ -261,7 +261,7 @@ const en: Record<keyof typeof hr, string> = {
     "Practise recognizing notes, intervals, scales, modes, chords and keys.",
   appTag: "Music theory practice",
   footer: "MusicNotes — music notation practice (work in progress)",
-  storageNotice: "Statistics are stored in this browser.",
+  storageNotice: "Statistics and settings are stored in this browser.",
 
   language: "Language",
   appearance: "Theme",

@@ -6,6 +6,8 @@ import {
   render,
   screen,
   waitFor,
+  act,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -24,6 +26,7 @@ import {
   STORAGE_KEY,
 } from "../src/lib/storage";
 import { loadUiPreferences, saveUiPreferences } from "../src/lib/uiPreferences";
+import { privacyCopy } from "../src/i18n/privacy";
 
 vi.mock("../src/components/MusicStaff", () => ({
   default: ({ question }: { question: PracticeQuestion }) => (
@@ -563,5 +566,244 @@ describe("App workflows", () => {
 
     expect(loadUiPreferences().language).toBe("en");
     expect(currentQuestion().kind).toBe("interval");
+  });
+});
+
+describe("Privacy policy", () => {
+  const policy = privacyCopy.hr;
+
+  const proto = HTMLDialogElement.prototype;
+
+  const originalShowModal = Object.getOwnPropertyDescriptor(proto, "showModal");
+
+  const originalClose = Object.getOwnPropertyDescriptor(proto, "close");
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/");
+
+    vi.spyOn(navigator, "language", "get").mockReturnValue("hr-HR");
+
+    Object.defineProperty(proto, "showModal", {
+      configurable: true,
+
+      value(this: HTMLDialogElement) {
+        this.setAttribute("open", "");
+      },
+    });
+
+    Object.defineProperty(proto, "close", {
+      configurable: true,
+
+      value(this: HTMLDialogElement) {
+        this.removeAttribute("open");
+        this.dispatchEvent(new Event("close"));
+      },
+    });
+  });
+
+  afterEach(() => {
+    if (originalShowModal) {
+      Object.defineProperty(proto, "showModal", originalShowModal);
+    } else {
+      Reflect.deleteProperty(proto, "showModal");
+    }
+
+    if (originalClose) {
+      Object.defineProperty(proto, "close", originalClose);
+    } else {
+      Reflect.deleteProperty(proto, "close");
+    }
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  function openPrivacy() {
+    act(() => {
+      window.history.replaceState(null, "", "/#privacy");
+
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+
+    return screen.getByRole("dialog", {
+      name: policy.title,
+    });
+  }
+
+  it("links to a shareable policy and opens it without resetting practice", async () => {
+    mount();
+
+    submit(currentAnswer());
+
+    const question = currentQuestion();
+
+    const link = screen.getByRole("link", {
+      name: policy.title,
+    });
+
+    expect(link.getAttribute("href")).toBe("#privacy");
+
+    expect(link.getAttribute("aria-haspopup")).toBe("dialog");
+
+    fireEvent.click(link);
+
+    const dialog = await screen.findByRole("dialog", {
+      name: policy.title,
+    });
+
+    expect(dialog.hasAttribute("open")).toBe(true);
+
+    expect(document.activeElement).toBe(
+      within(dialog).getByRole("heading", {
+        name: policy.title,
+      }),
+    );
+
+    expect(currentQuestion()).toEqual(question);
+
+    fireEvent.click(
+      within(dialog).getAllByRole("button", {
+        name: policy.close,
+      })[1],
+    );
+
+    expect(dialog.hasAttribute("open")).toBe(false);
+
+    expect(window.location.hash).toBe("");
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+  });
+
+  it("opens a direct link on initial page load", () => {
+    window.history.replaceState(null, "", "/#privacy");
+
+    mount();
+
+    expect(
+      screen.getByRole("dialog", {
+        name: policy.title,
+      }),
+    ).toBeTruthy();
+  });
+
+  it("renders the English policy with the selected language", () => {
+    saveUiPreferences({
+      language: "en",
+      theme: "system",
+      octaveNotation: "traditional",
+    });
+
+    mount();
+
+    act(() => {
+      window.history.replaceState(null, "", "/#privacy");
+
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+
+    const dialog = screen.getByRole("dialog", {
+      name: privacyCopy.en.title,
+    });
+
+    expect(dialog.getAttribute("lang")).toBe("en");
+
+    expect(
+      within(dialog).getByRole("heading", {
+        name: "3. Hosting and technical data",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("does not play notes while reading the privacy policy", () => {
+    mount();
+
+    openPrivacy();
+
+    fireEvent.keyDown(window, {
+      key: "p",
+      altKey: true,
+    });
+
+    expect(playEvents).not.toHaveBeenCalled();
+  });
+
+  it("preserves data if clearing is cancelled", () => {
+    mount();
+
+    submit(currentAnswer());
+
+    const dialog = openPrivacy();
+
+    vi.mocked(window.confirm).mockReturnValueOnce(false);
+
+    fireEvent.click(
+      within(dialog).getByRole("button", {
+        name: policy.clear,
+      }),
+    );
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+
+    expect(dialog.hasAttribute("open")).toBe(true);
+  });
+
+  it("clears only MusicNotes history and resets the running app", () => {
+    localStorage.setItem("musicnotes.v1", "legacy");
+    localStorage.setItem("unrelated", "keep");
+
+    mount();
+
+    submit(currentAnswer());
+
+    fireEvent.change(screen.getByLabelText(copy.appearance), {
+      target: { value: "dark" },
+    });
+
+    const dialog = openPrivacy();
+
+    fireEvent.click(
+      within(dialog).getByRole("button", {
+        name: policy.clear,
+      }),
+    );
+
+    expect(localStorage.getItem("musicnotes.v1")).toBeNull();
+
+    expect(localStorage.getItem("unrelated")).toBe("keep");
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(0);
+
+    expect(loadUiPreferences().theme).toBe("system");
+
+    expect(window.location.hash).toBe("");
+
+    expect(
+      screen.queryByRole("dialog", {
+        name: policy.title,
+      }),
+    ).toBeNull();
+  });
+
+  it("reports a storage error without resetting the running app", () => {
+    mount();
+
+    submit(currentAnswer());
+
+    const dialog = openPrivacy();
+
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+
+    fireEvent.click(
+      within(dialog).getByRole("button", {
+        name: policy.clear,
+      }),
+    );
+
+    expect(within(dialog).getByRole("alert").textContent).toBe(
+      policy.clearError,
+    );
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
   });
 });
