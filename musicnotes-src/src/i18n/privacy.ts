@@ -3,10 +3,7 @@ import type { Language } from "./translations";
 interface PrivacySection {
   title: string;
   paragraphs: readonly string[];
-  links?: readonly {
-    label: string;
-    href: string;
-  }[];
+  links?: readonly { label: string; href: string }[];
 }
 
 interface PrivacyContent {
@@ -19,259 +16,157 @@ interface PrivacyContent {
   sections: readonly PrivacySection[];
 }
 
-const CONTACT = "https://ivanbeusan.from.hr/";
+// Maintainer references (not displayed in the application):
+// GDPR, Articles 5, 6, 12, 13, 21, 28 and 44–49:
+// https://eur-lex.europa.eu/eli/reg/2016/679/oj
+// AZOP – privacy notices:
+// https://azop.hr/informiranje-ispitanika-o-obradi-njegovih-osobnih-podataka-politika-privatnosti/
+// EDPB – transparency guidelines:
+// https://www.edpb.europa.eu/system/files/2023-09/wp260rev01_en.pdf
+// Croatian Electronic Communications Act, Article 43(4):
+// https://narodne-novine.nn.hr/clanci/sluzbeni/2022_07_76_1116.html
+// Local storage: musicnotes.v2, musicnotes.ui.v1, legacy musicnotes.v1.
+// The exemption from consent applies only to storage strictly necessary
+// for a service explicitly requested by the user.
+// GitHub Pages – security IP logs:
+// https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+// Formspree – safeguards and submission retention:
+// https://formspree.io/security/
+// https://help.formspree.io/articles/account-management/account-limits
 
+const CONTACT = "https://ivanbeusan.from.hr/";
 const GITHUB_PRIVACY =
   "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
-
-const GITHUB_PAGES =
-  "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages";
-
 const FORMSPREE_PRIVACY = "https://formspree.io/legal/privacy-policy/";
-
-const FORMSPREE_SECURITY = "https://formspree.io/security/";
-
 const AZOP = "https://azop.hr/zahtjev-za-utvrdivanje-povrede-prava/";
 
-export const PRIVACY_UPDATED = "2026-12-17";
+export const PRIVACY_UPDATED = "2026-12-19";
 
 export const privacyCopy: Record<Language, PrivacyContent> = {
   hr: {
     title: "Politika privatnosti",
-    updated: "Zadnja izmjena: 17. prosinca 2026.",
+    updated: "Zadnja izmjena: 19. prosinca 2026.",
     close: "Zatvori",
     clear: "Obriši lokalne podatke",
-
     clearConfirm:
-      "Datoteke sigurnosnih kopija neće se obrisati. Zatvori ostale kartice MusicNotesa prije brisanja. Obrisati spremljene postavke i statistiku te ponovno pokrenuti aplikaciju? Trenutačna vježba ili ispit bit će prekinuti.",
-
+      "Zatvorite ostale kartice MusicNotesa. Obrisati spremljene postavke i statistiku te prekinuti trenutačnu vježbu ili ispit? Izvezene kopije ostaju sačuvane.",
     clearError:
-      "Nije bilo moguće obrisati sve lokalne podatke. Provjeri postavke preglednika.",
-
+      "Nije bilo moguće obrisati sve lokalne podatke. Provjerite postavke preglednika.",
     sections: [
       {
         title: "1. Voditelj obrade i kontakt",
-
         paragraphs: [
-          "Voditelj obrade je Ivan Beusan, Hrvatska. Za pitanja o privatnosti i ostvarivanje prava možete koristiti kontaktni obrazac na osobnoj stranici (gumb Kontakt).",
-
-          "Ova politika odnosi se na MusicNotes. Osobna i druge povezane stranice imaju vlastite informacije o privatnosti.",
+          "Voditelj obrade je Ivan Beusan, Hrvatska. Za pitanja o privatnosti ili ostvarivanje prava koristite kontaktni obrazac na osobnoj stranici (gumb Kontakt). Ova politika odnosi se na MusicNotes.",
         ],
-
-        links: [
-          {
-            label: "Kontakt – osobna stranica",
-            href: CONTACT,
-          },
-        ],
+        links: [{ label: "Kontakt", href: CONTACT }],
       },
-
       {
         title: "2. Lokalna obrada i pohrana",
-
         paragraphs: [
-          "MusicNotes radi bez registracije i korisničkog računa. Odgovori, statistika, postavke i sadržaj sigurnosnih kopija obrađuju se u vašem pregledniku, ne šalju se voditelju obrade. Aplikacija sama ne postavlja kolačiće niti koristi analitiku posjeta ili oglašavanje. Zvuk se generira lokalno, bez pristupa mikrofonu.",
-
-          "Aplikacija automatski čuva napredak i postavke u localStorageu radi nastavka vježbanja između posjeta. Koristi musicnotes.v2 (postavke i ukupna statistika vježbanja), musicnotes.ui.v1 (jezik, tema i notacija oktava) te, ako postoji, musicnotes.v1 (obnova podataka prethodne verzije).",
-
-          "Pohrana služi funkcionalnosti pamćenja napretka i postavki, a ne identifikaciji ili praćenju korisnika. Za pohranu nužnu za zatraženu funkcionalnost primjenjuje se iznimka iz članka 43. stavka 4. Zakona o elektroničkim komunikacijama. Ako lokalni zapisi predstavljaju osobne podatke, pravna osnova njihove obrade jest legitimni interes pružanja te funkcionalnosti (čl. 6. st. 1. t. (f) GDPR-a).",
-
-          "Lokalni zapisi nemaju automatski rok isteka. Gumb Obriši lokalne podatke briše ranije spremljene MusicNotes postavke i statistiku te vraća aplikaciju na zadano stanje. Aplikacija zatim može ponovno spremiti zadane podatke. Možete ih obrisati i u pregledniku; brisanje svih podataka iste domene može utjecati na ostale projekte na toj domeni.",
-
-          "Trenutačna sesija i rezultati ispita nisu trajno spremljeni. Izvezene JSON sigurnosne kopije i ispisani ispiti ostaju pod vašom kontrolom. Uvezene datoteke obrađuju se lokalno i ne šalju se na poslužitelj.",
+          "MusicNotes ne zahtijeva registraciju, ne postavlja kolačiće i ne koristi analitiku posjeta ni oglašavanje. Odgovori, statistika, postavke i sigurnosne kopije obrađuju se u pregledniku i ne šalju se na poslužitelj. Zvuk se generira lokalno, bez pristupa mikrofonu.",
+          "Napredak i postavke automatski se spremaju u lokalnu pohranu preglednika (localStorage) radi nastavka vježbanja, a ne praćenja korisnika. Ako ti zapisi predstavljaju osobne podatke, osnova obrade je legitimni interes za pružanje te funkcionalnosti.",
+          "Podaci nemaju automatski rok isteka. Možete ih obrisati gumbom Obriši lokalne podatke ili u pregledniku. Nakon brisanja aplikacija može ponovno spremiti zadane podatke.",
+          "Trenutačna sesija i rezultati ispita ne spremaju se trajno. Izvezene kopije i ispisi ostaju pod vašom kontrolom.",
         ],
       },
-
       {
         title: "3. Hosting i tehnički podaci",
-
         paragraphs: [
-          "Aplikacija se isporučuje putem GitHub Pagesa (GitHub, Inc. odnosno GitHub B.V.). Pri posjetu pružatelj hostinga obrađuje tehničke podatke potrebne za isporuku i sigurnost stranice, uključujući IP adresu. MusicNotes ne vodi vlastitu evidenciju IP adresa posjetitelja.",
-
-          "Pravna osnova za korištenje hostinga je legitimni interes za dostupnu i sigurnu aplikaciju (čl. 6. st. 1. t. (f) GDPR-a). GitHub određuje rokove čuvanja za svoju obradu prema svrsi i pravnim obvezama; njegova dokumentacija ne navodi konkretan rok za sigurnosne IP zapise Pagesa.",
-
-          "GitHub može obrađivati podatke izvan Europskog gospodarskog prostora (EGP), uključujući SAD. U svojoj politici navodi standardne ugovorne klauzule i sudjelovanje u EU–US Data Privacy Frameworku kada je primjenjivo. Informacije o zaštitnim mjerama i ostvarivanju prava dostupne su u njegovoj politici.",
+          "GitHub Pages isporučuje aplikaciju i bilježi IP adrese radi sigurnosti. MusicNotes ne vodi vlastite zapise IP adresa. Osnova je legitimni interes za sigurnu i dostupnu aplikaciju.",
+          "GitHub određuje rokove čuvanja prema svrsi obrade i pravnim obvezama (točan rok za IP zapise nije objavljen). Podaci se mogu obrađivati izvan Europskog gospodarskog prostora (EGP), uključujući SAD. GitHub navodi odluku EU-a o primjerenosti (EU–US Data Privacy Framework) i standardne ugovorne klauzule kao mehanizme prijenosa kada su primjenjivi.",
         ],
-
         links: [
-          {
-            label: "GitHub Pages",
-            href: GITHUB_PAGES,
-          },
-          {
-            label: "GitHub – politika privatnosti",
-            href: GITHUB_PRIVACY,
-          },
+          { label: "GitHub – politika privatnosti", href: GITHUB_PRIVACY },
         ],
       },
-
       {
         title: "4. Kontaktni obrazac",
-
         paragraphs: [
-          "Kontaktni obrazac na osobnoj stranici nije potreban za korištenje MusicNotesa. Ako ga dobrovoljno koristite, podaci koje unesete (ime, e-mail adresa i poruka) obrađuju se radi odgovora na upit ili ostvarivanja prava. Za odgovor je potrebna valjana kontaktna adresa.",
-
-          "Pravna osnova je legitimni interes odgovaranja na upite, odnosno ispunjavanje pravnih obveza pri ostvarivanju prava iz GDPR-a (čl. 6. st. 1. t. (f) odnosno (c)). Primatelji su voditelj obrade, Formspree, Inc., koji prosljeđuje i pohranjuje upite, te pružatelji e-pošte potrebni za komunikaciju.",
-
-          "Formspree može obrađivati podatke u SAD-u i drugim državama izvan EGP-a. Formspree navodi da kao izvršitelj obrade koristi standardne ugovorne klauzule (SCC). Informacije o primjenjivim zaštitnim mjerama, uključujući način dobivanja njihove kopije, možete zatražiti putem kontaktnog obrasca.",
-
-          "Upiti se čuvaju dok je potrebno radi njihova rješavanja i dokazivanja postupanja, ili dulje ako to zahtijevaju pravne obveze ili pravni zahtjevi. Formspree čuva zapise obrazaca dok se ne obrišu. Nemojte slati osjetljive podatke koji nisu potrebni za upit.",
+          "Uporaba obrasca je dobrovoljna. Ime, e-mail i poruka obrađuju se radi odgovora na upit (legitimni interes) ili ostvarivanja prava (pravna obveza). Za odgovor je potrebna valjana kontaktna adresa.",
+          "Podatke primaju voditelj obrade, Formspree i pružatelji e-pošte. Formspree može obrađivati podatke izvan EGP-a, uključujući SAD, te navodi standardne ugovorne klauzule kao zaštitnu mjeru.",
+          "Upiti se čuvaju do njihova rješavanja, a dulje samo radi dokazivanja postupanja, pravnih obveza ili pravnih zahtjeva. Zapisi u Formspreeju ostaju do brisanja.",
         ],
-
         links: [
           {
             label: "Formspree – politika privatnosti",
             href: FORMSPREE_PRIVACY,
           },
-          {
-            label: "Formspree – sigurnost i zaštitne mjere",
-            href: FORMSPREE_SECURITY,
-          },
         ],
       },
-
       {
         title: "5. Vaša prava",
-
         paragraphs: [
-          "Kada je primjenjivo, imate pravo na pristup, ispravak, brisanje, ograničenje obrade, prenosivost podataka i prigovor obradi koja se temelji na legitimnom interesu. Zahtjevi se rješavaju bez nepotrebnog odgađanja i u pravilu u roku od mjesec dana.",
-
-          "Možete podnijeti pritužbu Agenciji za zaštitu osobnih podataka (AZOP) ili drugom nadležnom nadzornom tijelu. Statistika vježbi ne služi automatiziranom odlučivanju s pravnim ili slično značajnim učincima.",
+          "Kada je primjenjivo, imate pravo na pristup, ispravak, brisanje, ograničenje obrade i prenosivost podataka.",
+          "Imate pravo prigovoriti obradi koja se temelji na legitimnom interesu.",
+          "Putem kontakta možete ostvariti prava i zatražiti kopiju primjenjivih zaštitnih mjera za međunarodne prijenose. Odgovor se pruža u pravilu u roku od mjesec dana. Imate pravo na pritužbu AZOP-u ili drugom nadležnom nadzornom tijelu. MusicNotes ne donosi automatizirane odluke s pravnim ili slično značajnim učincima.",
         ],
-
-        links: [
-          {
-            label: "AZOP – podnošenje pritužbe",
-            href: AZOP,
-          },
-        ],
+        links: [{ label: "AZOP – podnošenje pritužbe", href: AZOP }],
       },
-
       {
         title: "6. Izmjene politike",
-
         paragraphs: [
-          "Politika se ažurira kada se promijene funkcionalnosti ili obrada podataka. Datum zadnje izmjene naveden je na vrhu.",
+          "Politika se ažurira kada se promijene funkcionalnosti ili obrada podataka.",
         ],
       },
     ],
   },
-
   en: {
     title: "Privacy policy",
-    updated: "Last updated: 17 December 2026.",
+    updated: "Last updated: 19 December 2026.",
     close: "Close",
     clear: "Clear local data",
-
     clearConfirm:
-      "Backup files will not be deleted. Close other MusicNotes tabs before clearing data. Delete saved settings and statistics and restart the application? Your current practice or exam will be interrupted.",
-
+      "Close other MusicNotes tabs. Delete saved settings and statistics and interrupt your current practice or exam? Exported backups are not deleted.",
     clearError: "Could not delete all local data. Check your browser settings.",
-
     sections: [
       {
         title: "1. Data controller and contact",
-
         paragraphs: [
-          "The data controller is Ivan Beusan, Croatia. For privacy enquiries and to exercise your rights, use the contact form on the personal website (Contact button).",
-
-          "This policy applies to MusicNotes. The personal website and other linked sites have their own privacy information.",
+          "The data controller is Ivan Beusan, Croatia. For privacy enquiries or to exercise your rights, use the contact form on the personal website (Contact button). This policy applies to MusicNotes.",
         ],
-
-        links: [
-          {
-            label: "Contact – personal website",
-            href: CONTACT,
-          },
-        ],
+        links: [{ label: "Contact", href: CONTACT }],
       },
-
       {
         title: "2. Local processing and storage",
-
         paragraphs: [
-          "MusicNotes works without registration or a user account. Answers, statistics, settings and backup contents are processed in your browser and are not sent to the controller. The application itself does not set cookies or use visitor analytics or advertising. Audio is generated locally without microphone access.",
-
-          "The application automatically saves progress and preferences in localStorage so that you can continue practising between visits. It uses musicnotes.v2 (practice settings and all-time statistics), musicnotes.ui.v1 (language, theme and octave notation) and, if present, musicnotes.v1 (restoring data from an earlier version).",
-
-          "Storage is used to remember progress and preferences, not to identify or track users. Storage necessary for the requested functionality is covered by the exception in Article 43(4) of the Croatian Electronic Communications Act. Where local records constitute personal data, the legal basis is the legitimate interest in providing that functionality (Article 6(1)(f) GDPR).",
-
-          "Local records have no automatic expiry. The Clear local data button deletes previously saved MusicNotes preferences and statistics and restores the default state. The application may then save default data again. You can also clear the records in your browser; clearing all data for the same origin may affect other projects on that domain.",
-
-          "Current sessions and exam results are not stored persistently. Exported JSON backups and printed exams remain under your control. Imported files are processed locally and are not uploaded to a server.",
+          "MusicNotes requires no registration, sets no cookies and uses no visitor analytics or advertising. Answers, statistics, settings and backups are processed in your browser and are not sent to a server. Audio is generated locally without microphone access.",
+          "Progress and preferences are saved automatically in browser storage (localStorage) to resume practice, not to track users. Where these records constitute personal data, the legal basis is the legitimate interest in providing that functionality.",
+          "Data has no automatic expiry. You can delete it using Clear local data or through your browser. The application may save default data again after clearing.",
+          "Current sessions and exam results are not stored persistently. Exported backups and printouts remain under your control.",
         ],
       },
-
       {
         title: "3. Hosting and technical data",
-
         paragraphs: [
-          "The application is delivered through GitHub Pages (GitHub, Inc. or GitHub B.V.). When you visit, the hosting provider processes technical data needed to deliver and secure the site, including your IP address. MusicNotes does not maintain its own visitor IP address logs.",
-
-          "The legal basis for using hosting is the legitimate interest in providing an available and secure application (Article 6(1)(f) GDPR). GitHub determines retention periods for its processing according to purpose and legal obligations; its documentation does not specify a particular retention period for Pages security IP logs.",
-
-          "GitHub may process data outside the European Economic Area (EEA), including in the United States. Its statement describes standard contractual clauses and participation in the EU–US Data Privacy Framework where applicable. Information about safeguards and exercising your rights is available in its statement.",
+          "GitHub Pages delivers the application and logs IP addresses for security. MusicNotes keeps no IP address logs of its own. The legal basis is the legitimate interest in providing a secure and available application.",
+          "GitHub determines retention according to processing purposes and legal obligations (no specific period is published for IP logs). Data may be processed outside the European Economic Area (EEA), including in the US. GitHub identifies the EU adequacy decision (EU–US Data Privacy Framework) and standard contractual clauses as transfer mechanisms where applicable.",
         ],
-
-        links: [
-          {
-            label: "GitHub Pages",
-            href: GITHUB_PAGES,
-          },
-          {
-            label: "GitHub – privacy statement",
-            href: GITHUB_PRIVACY,
-          },
-        ],
+        links: [{ label: "GitHub – privacy statement", href: GITHUB_PRIVACY }],
       },
-
       {
         title: "4. Contact form",
-
         paragraphs: [
-          "The contact form on the personal website is not required to use MusicNotes. If you voluntarily use it, the data you provide (name, email address and message) is processed to respond to your enquiry or handle a rights request. A valid contact address is required for a response.",
-
-          "The legal basis is the legitimate interest in responding to enquiries, or compliance with legal obligations when handling GDPR rights requests (Article 6(1)(f) or (c)). Recipients are the controller, Formspree, Inc., which forwards and stores submissions, and email providers needed for communication.",
-
-          "Formspree may process data in the United States and other countries outside the EEA. Formspree states that it uses standard contractual clauses (SCCs) as a data processor. Information on applicable safeguards, including how to obtain a copy, may be requested through the contact form.",
-
-          "Enquiries are retained as long as needed to resolve them and document their handling, or longer where required for legal obligations or legal claims. Formspree retains form submissions until they are deleted. Please do not send sensitive information that is not needed for your enquiry.",
+          "Using the form is voluntary. Your name, email and message are processed to respond to enquiries (legitimate interest) or handle rights requests (legal obligation). A valid contact address is required for a response.",
+          "Recipients are the controller, Formspree and email providers. Formspree may process data outside the EEA, including in the US, and states that it uses standard contractual clauses as a safeguard.",
+          "Enquiries are kept until resolved, and longer only to document their handling or meet legal obligations or claims. Formspree submissions remain stored until deleted.",
         ],
-
         links: [
-          {
-            label: "Formspree – privacy policy",
-            href: FORMSPREE_PRIVACY,
-          },
-          {
-            label: "Formspree – security and safeguards",
-            href: FORMSPREE_SECURITY,
-          },
+          { label: "Formspree – privacy policy", href: FORMSPREE_PRIVACY },
         ],
       },
-
       {
         title: "5. Your rights",
-
         paragraphs: [
-          "Where applicable, you have the right to access, rectification, erasure, restriction, data portability and objection to processing based on legitimate interests. Requests are handled without undue delay, normally within one month.",
-
-          "You may lodge a complaint with the Croatian Personal Data Protection Agency (AZOP) or another competent supervisory authority. Practice statistics are not used for automated decision-making with legal or similarly significant effects.",
+          "Where applicable, you have the right to access, rectification, erasure, restriction and data portability.",
+          "You have the right to object to processing based on legitimate interests.",
+          "Submit requests or ask for a copy of applicable international transfer safeguards through the contact form. Responses are normally provided within one month. You may lodge a complaint with AZOP, the Croatian data protection authority, or another competent supervisory authority. MusicNotes does not make automated decisions with legal or similarly significant effects.",
         ],
-
-        links: [
-          {
-            label: "AZOP – lodge a complaint",
-            href: AZOP,
-          },
-        ],
+        links: [{ label: "AZOP – lodge a complaint", href: AZOP }],
       },
-
       {
         title: "6. Changes to this policy",
-
         paragraphs: [
-          "This policy is updated when application functionality or data processing changes. The date of the latest update is shown at the top.",
+          "This policy is updated when application functionality or data processing changes.",
         ],
       },
     ],
