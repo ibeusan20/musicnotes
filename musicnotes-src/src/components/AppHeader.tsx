@@ -1,6 +1,7 @@
 import type { Settings } from "../domain/music";
 import type { Language, Translate } from "../i18n/translations";
 import type { ThemeSetting, UiPreferences } from "../lib/uiPreferences";
+import brandIcon from "../assets/branding/icon-192.png";
 
 interface Props {
   settings: Settings;
@@ -30,7 +31,16 @@ export default function AppHeader({
           {t("back")}
         </a>
 
-        <h1>MusicNotes {version}</h1>
+        <h1>
+          <img
+            className="brand-icon"
+            src={brandIcon}
+            alt=""
+            width={40}
+            height={40}
+          />
+          MusicNotes {version}
+        </h1>
         {/* <p>{t("subtitle")}</p> */}
       </div>
 

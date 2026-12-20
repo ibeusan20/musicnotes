@@ -30,11 +30,18 @@
 .home-link:hover {
     color: var(--text);
 }
-
 .app-header h1 {
     margin: 14px 0 6px;
-    font-size: clamp(1.5 rem, 3vw, 2rem);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(1.5rem, 3vw, 2rem);
     letter-spacing: -0.045em;
+}
+
+.brand-icon {
+    display: block;
+    flex-shrink: 0;
 }
 
 .app-header p {
