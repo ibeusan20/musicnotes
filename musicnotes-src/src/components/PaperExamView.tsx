@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useLayoutEffect } from "react";
 import MusicStaff from "./MusicStaff";
 import type { PaperExam } from "../domain/paperExam";
 import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
@@ -25,6 +25,10 @@ function questionTitle(paper: PaperExam, index: number): TranslationKey {
 
 export default function PaperExamView({ paper, onClose, t }: Props) {
   const [showAnswerKey, setShowAnswerKey] = useState(false);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
     <div className="paper-exam-preview">
