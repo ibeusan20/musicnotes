@@ -1,6 +1,6 @@
 import type { ExerciseMode, PracticeMode } from "./music";
 import { generateQuestionForMode, questionSourceMode } from "./mixed";
-import type { PracticeQuestion } from "./exercises";
+import { practiceAnswerLabel, type PracticeQuestion } from "./exercises";
 import type { ModeProfiles } from "./practice";
 import { EXAM_LENGTHS, type ExamLength } from "./exam";
 import type { OctaveNotation } from "./octaveNotation";
@@ -14,6 +14,7 @@ export interface PaperExam {
   mode: PracticeMode;
   length: ExamLength;
   questions: readonly PaperQuestion[];
+  answerKey: readonly string[];
   notesRequireOctave: boolean;
   octaveNotation: OctaveNotation;
 }
@@ -29,7 +30,6 @@ export function createPaperExam(
   length: ExamLength,
   octaveNotation: OctaveNotation = "scientific",
 ): PaperExam {
-
   if (!EXAM_LENGTHS.includes(length)) {
     throw new Error("Unsupported exam length.");
   }
@@ -57,6 +57,13 @@ export function createPaperExam(
     mode,
     length,
     questions,
+    answerKey: questions.map(({ question, sourceMode }) =>
+      practiceAnswerLabel(
+        question,
+        profiles[sourceMode].settings,
+        octaveNotation,
+      ),
+    ),
     notesRequireOctave: profiles.notes.settings.answerMode === "letter-octave",
     octaveNotation,
   };

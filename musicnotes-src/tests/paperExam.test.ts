@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { createDefaultProfiles } from "../src/domain/practice";
 import { createPaperExam } from "../src/domain/paperExam";
 import { PRACTICE_MODES, EXERCISE_MODES } from "../src/domain/music";
+import {
+  checkPracticeAnswer,
+  practiceAnswerLabel,
+} from "../src/domain/exercises";
 
 describe("Printable exams", () => {
   it.each([10, 20, 50] as const)("generates exactly %i questions", (length) => {
@@ -11,6 +15,7 @@ describe("Printable exams", () => {
 
     expect(paper.length).toBe(length);
     expect(paper.questions).toHaveLength(length);
+    expect(paper.answerKey).toHaveLength(length);
   });
 
   it("supports all existing practice modes", () => {
@@ -100,4 +105,48 @@ describe("Printable exams", () => {
     expect(paper.notesRequireOctave).toBe(true);
     expect(paper.questions).toHaveLength(10);
   });
+
+  it.each(PRACTICE_MODES)(
+    "generates correct ordered answers for %s",
+    (mode) => {
+      const profiles = createDefaultProfiles();
+      profiles.notes.settings.answerMode = "letter-octave";
+      profiles.mixed.settings.mixedModes = [...EXERCISE_MODES];
+
+      const paper = createPaperExam(mode, profiles, 20, "traditional");
+
+      expect(paper.answerKey).toHaveLength(paper.questions.length);
+
+      paper.questions.forEach(({ question, sourceMode }, index) => {
+        const settings = profiles[sourceMode].settings;
+        const answer = paper.answerKey[index];
+
+        expect(answer).toBe(
+          practiceAnswerLabel(question, settings, "traditional"),
+        );
+
+        expect(
+          checkPracticeAnswer(answer, question, settings, "traditional"),
+        ).toBe("correct");
+      });
+    },
+  );
+
+  it.each(["scientific", "traditional"] as const)(
+    "preserves %s note answers when settings change",
+    (octaveNotation) => {
+      const profiles = createDefaultProfiles();
+      profiles.notes.settings.answerMode = "letter-octave";
+
+      const paper = createPaperExam("notes", profiles, 10, octaveNotation);
+
+      const expected = paper.questions.map(({ question }) =>
+        practiceAnswerLabel(question, profiles.notes.settings, octaveNotation),
+      );
+
+      profiles.notes.settings.answerMode = "letter";
+
+      expect(paper.answerKey).toEqual(expected);
+    },
+  );
 });
