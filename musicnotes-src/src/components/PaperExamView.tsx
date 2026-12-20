@@ -1,3 +1,4 @@
+import { useState, useLayoutEffect } from "react";
 import MusicStaff from "./MusicStaff";
 import type { PaperExam } from "../domain/paperExam";
 import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
@@ -23,12 +24,20 @@ function questionTitle(paper: PaperExam, index: number): TranslationKey {
 }
 
 export default function PaperExamView({ paper, onClose, t }: Props) {
+  const [showAnswerKey, setShowAnswerKey] = useState(false);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
     <div className="paper-exam-preview">
       <div className="paper-toolbar">
         <div>
-          <strong>{t("paperPreviewTitle")}</strong>
-          <p>{t("paperPreviewHelp")}</p>
+          <strong>
+            {t(showAnswerKey ? "paperAnswerKeyTitle" : "paperPreviewTitle")}
+          </strong>
+          <p>{t(showAnswerKey ? "paperAnswerKeyHelp" : "paperPreviewHelp")}</p>
         </div>
 
         <div className="paper-toolbar-actions">
@@ -38,27 +47,41 @@ export default function PaperExamView({ paper, onClose, t }: Props) {
 
           <button
             type="button"
+            className="button secondary"
+            onClick={() => setShowAnswerKey((previous) => !previous)}>
+            {t(showAnswerKey ? "paperShowExam" : "paperShowAnswerKey")}
+          </button>
+
+          <button
+            type="button"
             className="button primary"
             onClick={() => window.print()}>
-            {t("paperPrint")}
+            {t(showAnswerKey ? "paperPrintAnswerKey" : "paperPrint")}
           </button>
         </div>
       </div>
 
       <article className="paper-sheet">
         <header className="paper-sheet-header">
-          <h1>MusicNotes — {t("examTitle")}</h1>
+          <h1>
+            MusicNotes —{" "}
+            {t(showAnswerKey ? "paperAnswerKeyTitle" : "examTitle")}
+          </h1>
 
           <p>
             {t("paperQuestionsCount")}: {paper.length}
           </p>
 
-          <div className="paper-student-fields">
-            <span>{t("paperStudent")}: ____________________</span>
-            <span>{t("paperDate")}: ______________</span>
-          </div>
+          {!showAnswerKey && (
+            <>
+              <div className="paper-student-fields">
+                <span>{t("paperStudent")}: ____________________</span>
+                <span>{t("paperDate")}: ______________</span>
+              </div>
 
-          <p className="paper-instructions">{t("paperInstructions")}</p>
+              <p className="paper-instructions">{t("paperInstructions")}</p>
+            </>
+          )}
 
           {paper.notesRequireOctave &&
             paper.questions.some((item) => item.sourceMode === "notes") && (
@@ -73,34 +96,44 @@ export default function PaperExamView({ paper, onClose, t }: Props) {
             )}
         </header>
 
-        <ol className="paper-question-list">
-          {paper.questions.map((item, index) => (
-            <li
-              key={index}
-              className={
-                "paper-question" +
-                (item.question.kind === "scale" ? " paper-question--scale" : "")
-              }>
-              <div className="paper-question-heading">
-                <strong>
-                  {index + 1}. {t(questionTitle(paper, index))}
-                </strong>
+        {showAnswerKey ? (
+          <ol className="paper-answer-key-list">
+            {paper.answerKey.map((answer, index) => (
+              <li key={index}>{answer}</li>
+            ))}
+          </ol>
+        ) : (
+          <ol className="paper-question-list">
+            {paper.questions.map((item, index) => (
+              <li
+                key={index}
+                className={
+                  "paper-question" +
+                  (item.question.kind === "scale"
+                    ? " paper-question--scale"
+                    : "")
+                }>
+                <div className="paper-question-heading">
+                  <strong>
+                    {index + 1}. {t(questionTitle(paper, index))}
+                  </strong>
 
-                <small>{t(PRACTICE_COPY[item.sourceMode].heading)}</small>
-              </div>
+                  <small>{t(PRACTICE_COPY[item.sourceMode].heading)}</small>
+                </div>
 
-              <MusicStaff
-                question={item.question}
-                ariaLabel={t(PRACTICE_COPY[item.sourceMode].instruction)}
-              />
+                <MusicStaff
+                  question={item.question}
+                  ariaLabel={t(PRACTICE_COPY[item.sourceMode].instruction)}
+                />
 
-              <div className="paper-answer-line">
-                <span>{t("paperAnswer")}:</span>
-                <span aria-hidden="true" />
-              </div>
-            </li>
-          ))}
-        </ol>
+                <div className="paper-answer-line">
+                  <span>{t("paperAnswer")}:</span>
+                  <span aria-hidden="true" />
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
       </article>
     </div>
   );

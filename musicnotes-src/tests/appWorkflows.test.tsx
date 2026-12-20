@@ -594,6 +594,81 @@ describe("App workflows", () => {
       settings.compareDocumentPosition(exam) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
+
+  it("prints a separate answer key for the same worksheet", () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    mount();
+
+    const practiceQuestion = currentQuestion();
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const settings = loadStoredData().profiles.notes.settings;
+    const octaveNotation = loadUiPreferences().octaveNotation;
+
+    fireEvent.change(screen.getByLabelText(copy.examLength), {
+      target: { value: "10" },
+    });
+
+    fireEvent.click(button(copy.paperPrepare));
+
+    const readQuestions = () =>
+      screen
+        .getAllByTestId("staff")
+        .map(
+          (staff) =>
+            JSON.parse(
+              staff.getAttribute("data-question")!,
+            ) as PracticeQuestion,
+        );
+
+    const questions = readQuestions();
+
+    const expected = questions.map((question) =>
+      practiceAnswerLabel(question, settings, octaveNotation),
+    );
+
+    expect(
+      screen.queryByRole("heading", {
+        name: `MusicNotes — ${copy.paperAnswerKeyTitle}`,
+      }),
+    ).toBeNull();
+
+    fireEvent.click(button(copy.paperShowAnswerKey));
+
+    expect(screen.queryAllByTestId("staff")).toHaveLength(0);
+
+    expect(
+      screen.getByRole("heading", {
+        name: `MusicNotes — ${copy.paperAnswerKeyTitle}`,
+      }),
+    ).toBeTruthy();
+
+    expect(
+      within(screen.getByRole("list"))
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(expected);
+
+    fireEvent.click(button(copy.paperPrintAnswerKey));
+    expect(print).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(button(copy.paperShowExam));
+
+    expect(readQuestions()).toEqual(questions);
+
+    expect(
+      screen.queryByRole("button", {
+        name: copy.paperPrintAnswerKey,
+      }),
+    ).toBeNull();
+
+    fireEvent.click(button(copy.paperPrint));
+    expect(print).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(button(copy.paperClose));
+
+    expect(currentQuestion()).toEqual(practiceQuestion);
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(stored);
+  });
 });
 
 describe("Privacy policy", () => {
