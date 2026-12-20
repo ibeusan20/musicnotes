@@ -249,6 +249,12 @@ const hr = {
   invalidOctaveTraditional:
     "Upiši valjanu tradicionalnu oznaku, npr. cis1, C ili 1C. Velika i mala slova su važna.",
   paperOctaveNotation: "Sustav označavanja oktava",
+
+  paperAnswerKeyTitle: "Rješenja ispita",
+  paperAnswerKeyHelp: "Provjeri rješenja ili ih ispiši odvojeno od ispita.",
+  paperShowAnswerKey: "Prikaži rješenja",
+  paperShowExam: "Prikaži ispit",
+  paperPrintAnswerKey: "Ispiši rješenja",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -505,6 +511,13 @@ const en: Record<keyof typeof hr, string> = {
   invalidOctaveTraditional:
     "Enter a valid traditional pitch name, e.g. cis1, C or 1C. Letter case matters.",
   paperOctaveNotation: "Octave notation system",
+
+  paperAnswerKeyTitle: "Exam answer key",
+  paperAnswerKeyHelp:
+    "Review the answers or print them separately from the exam.",
+  paperShowAnswerKey: "View answer key",
+  paperShowExam: "View exam",
+  paperPrintAnswerKey: "Print answer key",
 };
 
 export type Language = "hr" | "en";
