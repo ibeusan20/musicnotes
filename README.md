@@ -23,6 +23,7 @@ built with React, TypeScript, Vite and VexFlow.
 - Printable A4 exam worksheets with 10, 20 or 50 questions, including music notation and blank answer lines.
 - Automatic octave-based audio normalization for improved audibility on small speakers and headphones, preserving melodic intervals and chord voicing.
 - Key signature recognition: 15 major and 15 relative minor keys, with explicit major/minor prompts to avoid ambiguity.
+- Printable A4 exam worksheets with 10, 20 or 50 questions, including music notation, blank answer lines and a separate answer key.
 
 ### Audio playback normalization
 
