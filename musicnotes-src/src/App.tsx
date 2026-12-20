@@ -273,14 +273,6 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                     t={t}
                   />
 
-                  <ExamPanel
-                    exam={null}
-                    onStart={startExam}
-                    onCancel={cancelExam}
-                    onPrint={preparePaperExam}
-                    t={t}
-                  />
-
                   <SettingsPanel
                     settings={settings}
                     onChange={handleSettingsChange}
@@ -292,6 +284,14 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                         octaveNotation,
                       }))
                     }
+                    t={t}
+                  />
+
+                  <ExamPanel
+                    exam={null}
+                    onStart={startExam}
+                    onCancel={cancelExam}
+                    onPrint={preparePaperExam}
                     t={t}
                   />
 

@@ -583,6 +583,17 @@ describe("App workflows", () => {
     expect(logo?.getAttribute("alt")).toBe("");
     expect(within(heading).queryByRole("img")).toBeNull();
   });
+
+  it("renders settings before the exam panel", () => {
+    mount();
+
+    const settings = screen.getByRole("heading", { name: copy.settings });
+    const exam = screen.getByRole("heading", { name: copy.examTitle });
+
+    expect(
+      settings.compareDocumentPosition(exam) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });
 
 describe("Privacy policy", () => {
