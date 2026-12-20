@@ -27,6 +27,8 @@ import {
 } from "../src/lib/storage";
 import { loadUiPreferences, saveUiPreferences } from "../src/lib/uiPreferences";
 import { privacyCopy } from "../src/i18n/privacy";
+import brandIcon from "../src/assets/branding/icon-192.png";
+import { version } from "../package.json";
 
 vi.mock("../src/components/MusicStaff", () => ({
   default: ({ question }: { question: PracticeQuestion }) => (
@@ -566,6 +568,20 @@ describe("App workflows", () => {
 
     expect(loadUiPreferences().language).toBe("en");
     expect(currentQuestion().kind).toBe("interval");
+  });
+  it("renders the MusicNotes brand without duplicating its accessible name", () => {
+    mount();
+
+    const heading = screen.getByRole("heading", {
+      level: 1,
+      name: `MusicNotes ${version}`,
+    });
+
+    const logo = heading.querySelector("img");
+
+    expect(logo?.getAttribute("src")).toBe(brandIcon);
+    expect(logo?.getAttribute("alt")).toBe("");
+    expect(within(heading).queryByRole("img")).toBeNull();
   });
 });
 
