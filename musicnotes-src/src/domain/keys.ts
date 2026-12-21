@@ -5,7 +5,13 @@ import {
   type Settings,
 } from "./music";
 
-import { MAJOR_KEYS, buildScaleQuestion, type MajorKey } from "./scales";
+import {
+  MAJOR_KEYS,
+  allowedMajorKeys,
+  buildScaleQuestion,
+  type MajorKey,
+} from "./scales";
+
 import type { AnswerResult } from "./quiz";
 
 export type KeyQuality = Exclude<KeyLevel, "mixed">;
@@ -31,7 +37,7 @@ export function generateKeySignatureQuestion(
   const clefs = selectedClefs(settings.clef);
   const qualities = allowedQualities(settings.keyLevel);
 
-  const pool = MAJOR_KEYS.flatMap((keySignature) =>
+  const pool = allowedMajorKeys(settings).flatMap((keySignature) =>
     qualities.flatMap((quality) =>
       clefs.map((clef) => ({
         keySignature,
@@ -50,7 +56,11 @@ export function generateKeySignatureQuestion(
       )
     : pool;
 
-  return candidates[Math.floor(Math.random() * candidates.length)];
+  // With zero sharps, zero flats, one quality and one clef,
+  // the previous question may be the only available question.
+  const choices = candidates.length > 0 ? candidates : pool;
+
+  return choices[Math.floor(Math.random() * choices.length)];
 }
 
 /**

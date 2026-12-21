@@ -28,6 +28,9 @@ export type AccidentalLevel = "off" | "single" | "double";
 export type ScaleLevel = "basic" | "all";
 export type ChordLevel = "basic" | "triads" | "sevenths" | "all";
 export type KeyLevel = "major" | "minor" | "mixed";
+export const KEY_SIGNATURE_LIMITS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+export type KeySignatureLimit =
+  (typeof KEY_SIGNATURE_LIMITS)[number];
 
 export const ACCIDENTALS = [
   "none",
@@ -52,6 +55,8 @@ export interface Settings {
   keyLevel: KeyLevel;
   earTraining: boolean;
   mixedModes: readonly ExerciseMode[];
+  maxSharps: KeySignatureLimit;
+  maxFlats: KeySignatureLimit;
 }
 
 export interface Question {
@@ -73,6 +78,8 @@ export const DEFAULT_SETTINGS: Settings = {
   keyLevel: "mixed",
   earTraining: false,
   mixedModes: [...EXERCISE_MODES],
+  maxSharps: 7,
+  maxFlats: 7,
 };
 
 export const CLEF_NAMES: Record<Clef, string> = {
