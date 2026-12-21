@@ -669,6 +669,76 @@ describe("App workflows", () => {
     expect(currentQuestion()).toEqual(practiceQuestion);
     expect(localStorage.getItem(STORAGE_KEY)).toBe(stored);
   });
+
+  it("changes and persists independent key signature limits", () => {
+    mount();
+
+    expect(screen.queryByLabelText(copy.maxSharps)).toBeNull();
+
+    fireEvent.change(modeSelect(), {
+      target: { value: "keys" },
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.keyLevel), {
+      target: { value: "major" },
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.maxSharps), {
+      target: { value: "0" },
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.maxFlats), {
+      target: { value: "0" },
+    });
+
+    expect(currentQuestion()).toEqual({
+      kind: "key-signature",
+      value: {
+        keySignature: "C",
+        quality: "major",
+        clef: "treble",
+      },
+    });
+
+    submit("C-dur");
+    fireEvent.click(button(copy.nextQuestion));
+
+    expect(currentAnswer()).toBe("C-dur");
+
+    fireEvent.change(modeSelect(), {
+      target: { value: "scales" },
+    });
+
+    expect(
+      (screen.getByLabelText(copy.maxSharps) as HTMLSelectElement).value,
+    ).toBe("7");
+
+    fireEvent.change(screen.getByLabelText(copy.maxFlats), {
+      target: { value: "2" },
+    });
+
+    fireEvent.change(modeSelect(), {
+      target: { value: "modes" },
+    });
+
+    expect(
+      (screen.getByLabelText(copy.maxFlats) as HTMLSelectElement).value,
+    ).toBe("7");
+
+    fireEvent.change(modeSelect(), {
+      target: { value: "keys" },
+    });
+
+    expect(
+      (screen.getByLabelText(copy.maxFlats) as HTMLSelectElement).value,
+    ).toBe("0");
+
+    const { profiles } = loadStoredData();
+
+    expect(profiles.keys.settings.maxSharps).toBe(0);
+    expect(profiles.scales.settings.maxFlats).toBe(2);
+    expect(profiles.keys.total.correct).toBe(1);
+  });
 });
 
 describe("Privacy policy", () => {
