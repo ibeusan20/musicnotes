@@ -4,6 +4,7 @@ import {
   type PracticeMode,
   type Settings,
   EXERCISE_MODES,
+  KEY_SIGNATURE_LIMITS,
 } from "../domain/music";
 
 import { createDefaultProfiles, type ModeProfiles } from "../domain/practice";
@@ -101,6 +102,18 @@ function parseSettings(value: unknown, mode: PracticeMode): Settings {
       value.keyLevel,
       VALID_SETTINGS.keyLevel,
       fallback.keyLevel,
+    ),
+
+    maxSharps: parseOption(
+      value.maxSharps,
+      VALID_SETTINGS.maxSharps,
+      fallback.maxSharps,
+    ),
+
+    maxFlats: parseOption(
+      value.maxFlats,
+      VALID_SETTINGS.maxFlats,
+      fallback.maxFlats,
     ),
 
     mixedModes: (() => {
@@ -229,20 +242,21 @@ const VALID_SETTINGS = {
   scaleLevel: ["basic", "all"],
   chordLevel: ["basic", "triads", "sevenths", "all"],
   keyLevel: ["major", "minor", "mixed"],
+  maxSharps: KEY_SIGNATURE_LIMITS,
+  maxFlats: KEY_SIGNATURE_LIMITS,
 } as const satisfies {
-  [
-    K in Exclude<keyof Settings, "practiceMode" | "earTraining" | "mixedModes">
-  ]: readonly Settings[K][];
+  [K in Exclude<
+    keyof Settings,
+    "practiceMode" | "earTraining" | "mixedModes"
+  >]: readonly Settings[K][];
 };
 
-function parseOption<T extends string>(
+function parseOption<T extends string | number>(
   value: unknown,
   allowed: readonly T[],
   fallback: T,
 ): T {
-  return typeof value === "string" && allowed.some((option) => option === value)
-    ? (value as T)
-    : fallback;
+  return allowed.find((option) => option === value) ?? fallback;
 }
 
 export function saveStoredData(data: StoredData): void {

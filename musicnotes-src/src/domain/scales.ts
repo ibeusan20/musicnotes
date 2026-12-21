@@ -33,6 +33,18 @@ export const MAJOR_KEYS = [
 
 export type MajorKey = (typeof MAJOR_KEYS)[number];
 
+const NATURAL_KEY_INDEX = MAJOR_KEYS.indexOf("C");
+
+/** Select key signatures within the given limits along the circle of fifths. */
+export function allowedMajorKeys(
+  settings: Pick<Settings, "maxSharps" | "maxFlats">,
+): readonly MajorKey[] {
+  return MAJOR_KEYS.slice(
+    NATURAL_KEY_INDEX - settings.maxFlats,
+    NATURAL_KEY_INDEX + settings.maxSharps + 1,
+  );
+}
+
 export const SCALE_TYPES = [
   "major",
   "minor-natural",
@@ -97,7 +109,7 @@ const BOTTOM: Record<Clef, number> = {
 };
 
 function signatureAlteration(key: MajorKey, letter: Letter): number {
-  const fifths = MAJOR_KEYS.indexOf(key) - 7;
+  const fifths = MAJOR_KEYS.indexOf(key) - NATURAL_KEY_INDEX;
 
   const order = fifths >= 0 ? SHARPS : FLATS;
   const position = order.indexOf(letter);
@@ -223,7 +235,7 @@ export function generateScaleQuestion(
   previous?: ScaleQuestion,
 ): ScaleQuestion {
   const clefs = selectedClefs(settings.clef);
-  const pool = MAJOR_KEYS.flatMap((keySignature) =>
+  const pool = allowedMajorKeys(settings).flatMap((keySignature) =>
     allowedTypes(settings).flatMap((type) =>
       clefs.map((clef) => buildScaleQuestion(keySignature, type, clef)),
     ),

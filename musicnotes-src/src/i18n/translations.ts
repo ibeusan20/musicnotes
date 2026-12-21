@@ -150,11 +150,6 @@ const hr = {
   keyQuestionMajor: "Kojem durskom tonalitetu pripadaju ovi predznaci?",
   keyQuestionMinor: "Kojem molskom tonalitetu pripadaju ovi predznaci?",
 
-  keyLevel: "Vrsta tonaliteta",
-  keyMajor: "Samo dur (15 tonaliteta)",
-  keyMinor: "Samo mol (15 tonaliteta)",
-  keyMixed: "Dur i mol (30 tonaliteta)",
-
   placeholderKey: "Npr. A-dur ili fis-mol",
   invalidKey: "Upiši valjan durski ili molski tonalitet.",
   waitingKey: "Odredi tonalitet prema predznacima pa pritisni Enter.",
@@ -255,6 +250,14 @@ const hr = {
   paperShowAnswerKey: "Prikaži rješenja",
   paperShowExam: "Prikaži ispit",
   paperPrintAnswerKey: "Ispiši rješenja",
+
+  keyLevel: "Vrsta tonaliteta",
+  keyMajor: "Samo dur",
+  keyMinor: "Samo mol",
+  keyMixed: "Dur i mol",
+
+  maxSharps: "Najviše povisilica u predznaku",
+  maxFlats: "Najviše snizilica u predznaku",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -413,11 +416,6 @@ const en: Record<keyof typeof hr, string> = {
   keyQuestionMajor: "Kojem durskom tonalitetu pripadaju ovi predznaci?",
   keyQuestionMinor: "Kojem molskom tonalitetu pripadaju ovi predznaci?",
 
-  keyLevel: "Key type",
-  keyMajor: "Major only (15 keys)",
-  keyMinor: "Minor only (15 keys)",
-  keyMixed: "Major and minor (30 keys)",
-
   placeholderKey: "E.g. A-dur or fis-mol",
   invalidKey: "Enter a valid major or minor key name.",
   waitingKey: "Identify the key signature and press Enter.",
@@ -518,6 +516,14 @@ const en: Record<keyof typeof hr, string> = {
   paperShowAnswerKey: "View answer key",
   paperShowExam: "View exam",
   paperPrintAnswerKey: "Print answer key",
+
+  keyLevel: "Key type",
+  keyMajor: "Major only",
+  keyMinor: "Minor only",
+  keyMixed: "Major and minor",
+
+  maxSharps: "Maximum sharps in key signature",
+  maxFlats: "Maximum flats in key signature",
 };
 
 export type Language = "hr" | "en";

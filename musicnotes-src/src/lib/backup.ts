@@ -51,6 +51,14 @@ function isValidSettings(raw: unknown, normalized: Settings): boolean {
   return keys.every((key) => {
     const value = raw[key];
 
+    // Older backups did not contain these additive settings.
+    if (
+      (key === "maxSharps" || key === "maxFlats") &&
+      !Object.hasOwn(raw, key)
+    ) {
+      return true;
+    }
+
     if (key === "mixedModes") {
       return (
         Array.isArray(value) &&

@@ -1,4 +1,9 @@
-import type { Settings } from "../domain/music";
+import {
+  KEY_SIGNATURE_LIMITS,
+  type KeySignatureLimit,
+  type Settings,
+} from "../domain/music";
+
 import type { Translate } from "../i18n/translations";
 import type { OctaveNotation } from "../domain/octaveNotation";
 import MixedModeSelector from "./MixedModeSelector";
@@ -25,6 +30,8 @@ export default function SettingsPanel({
   const isChordMode = settings.practiceMode === "chords";
   const isKeyMode = settings.practiceMode === "keys";
   const isMixedMode = settings.practiceMode === "mixed";
+  const usesKeySignatures =
+    isKeyMode || isScaleMode || settings.practiceMode === "modes";
 
   return (
     <section className="panel">
@@ -201,6 +208,28 @@ export default function SettingsPanel({
             </select>
           </label>
         )}
+
+        {usesKeySignatures &&
+          (["maxSharps", "maxFlats"] as const).map((field) => (
+            <label className="field" key={field}>
+              <span>{t(field)}</span>
+
+              <select
+                value={settings[field]}
+                onChange={(event) =>
+                  onChange({
+                    ...settings,
+                    [field]: Number(event.target.value) as KeySignatureLimit,
+                  })
+                }>
+                {KEY_SIGNATURE_LIMITS.map((limit) => (
+                  <option key={limit} value={limit}>
+                    {limit}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
 
         {settings.practiceMode === "notes" && (
           <>
