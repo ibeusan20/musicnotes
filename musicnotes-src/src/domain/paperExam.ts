@@ -1,8 +1,11 @@
 import type { ExerciseMode, PracticeMode } from "./music";
-import { generateQuestionForMode, questionSourceMode } from "./mixed";
 import { practiceAnswerLabel, type PracticeQuestion } from "./exercises";
 import type { ModeProfiles } from "./practice";
-import { EXAM_LENGTHS, type ExamLength } from "./exam";
+import {
+  createExamQuestionPlan,
+  generateExamQuestion,
+  type ExamLength,
+} from "./exam";
 import type { OctaveNotation } from "./octaveNotation";
 
 export interface PaperQuestion {
@@ -30,25 +33,15 @@ export function createPaperExam(
   length: ExamLength,
   octaveNotation: OctaveNotation = "scientific",
 ): PaperExam {
-  if (!EXAM_LENGTHS.includes(length)) {
-    throw new Error("Unsupported exam length.");
-  }
+  const questionModes = createExamQuestionPlan(mode, profiles, length);
 
   const questions: PaperQuestion[] = [];
   let previous: PracticeQuestion | undefined;
 
-  for (let index = 0; index < length; index++) {
-    const question = generateQuestionForMode(
-      mode,
-      profiles,
-      profiles[mode].settings,
-      previous,
-    );
+  for (const sourceMode of questionModes) {
+    const question = generateExamQuestion(mode, sourceMode, profiles, previous);
 
-    questions.push({
-      question,
-      sourceMode: questionSourceMode(mode, question),
-    });
+    questions.push({ question, sourceMode });
 
     previous = question;
   }
