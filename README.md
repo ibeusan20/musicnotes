@@ -25,6 +25,7 @@ built with React, TypeScript, Vite and VexFlow.
 - Key signature recognition: 15 major and 15 relative minor keys, with explicit major/minor prompts to avoid ambiguity.
 - Printable A4 exam worksheets with 10, 20 or 50 questions, including music notation, blank answer lines and a separate answer key.
 - Independent limits of 0–7 sharps and flats in key signatures for keys, scales and modes (also used in mixed practice and exams).
+- Balanced question allocation across selected exercise types in online and printable mixed exams, with randomized question order.
 
 ### Audio playback normalization
 

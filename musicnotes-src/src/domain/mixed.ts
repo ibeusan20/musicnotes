@@ -30,6 +30,17 @@ export function questionSourceMode(
   return question.sourceMode;
 }
 
+/** Valid, unique source modes, with the existing all-modes fallback. */
+export function enabledMixedModes(
+  settings: Settings,
+): readonly ExerciseMode[] {
+  const enabled = EXERCISE_MODES.filter((mode) =>
+    settings.mixedModes.includes(mode),
+  );
+
+  return enabled.length > 0 ? enabled : EXERCISE_MODES;
+}
+
 /**
  * Selects one enabled exercise mode with equal probability.
  * Existing generators retain responsibility for music theory.
@@ -39,17 +50,18 @@ export function generateMixedQuestion(
   profiles: ModeProfiles,
   previous?: PracticeQuestion,
 ): PracticeQuestion {
-  // Defensively ignore unsupported values.
-  const enabled = EXERCISE_MODES.filter((mode) =>
-    settings.mixedModes.includes(mode),
-  );
+  const modes = enabledMixedModes(settings);
+  const sourceMode = modes[Math.floor(Math.random() * modes.length)];
 
-  // Keep the generator functional even with invalid settings.
-  const modes = enabled.length > 0 ? enabled : EXERCISE_MODES;
+  return generateMixedQuestionForMode(sourceMode, profiles, previous);
+}
 
-  const sourceMode: ExerciseMode =
-    modes[Math.floor(Math.random() * modes.length)];
-
+/** Generate a mixed question from a specific source mode. */
+export function generateMixedQuestionForMode(
+  sourceMode: ExerciseMode,
+  profiles: ModeProfiles,
+  previous?: PracticeQuestion,
+): PracticeQuestion {
   const sourceSettings: Settings = {
     ...profiles[sourceMode].settings,
     practiceMode: sourceMode,
