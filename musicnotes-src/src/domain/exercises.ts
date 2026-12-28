@@ -9,9 +9,11 @@ import {
 
 import {
   checkIntervalAnswer,
+  formatIntervalCode,
   generateIntervalQuestion,
   identifyInterval,
   type IntervalQuestion,
+  type IntervalNotation,
 } from "./intervals";
 
 import {
@@ -134,11 +136,22 @@ export function practiceAnswerLabel(
   }
 }
 
+export function formatPracticeAnswer(
+  question: PracticeQuestion,
+  answer: string,
+  intervalNotation: IntervalNotation,
+): string {
+  return question.kind === "interval"
+    ? formatIntervalCode(answer, intervalNotation)
+    : answer;
+}
+
 export function checkPracticeAnswer(
   answer: string,
   question: PracticeQuestion,
   settings: Settings,
   octaveNotation: OctaveNotation = "scientific",
+  intervalNotation: IntervalNotation = "croatian",
 ): AnswerResult {
   switch (question.kind) {
     case "note":
@@ -150,7 +163,7 @@ export function checkPracticeAnswer(
       );
 
     case "interval":
-      return checkIntervalAnswer(answer, question.value);
+      return checkIntervalAnswer(answer, question.value, intervalNotation);
 
     case "scale":
       return checkScaleAnswer(answer, question.value, settings);

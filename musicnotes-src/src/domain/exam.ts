@@ -16,6 +16,7 @@ import {
 import type { ModeProfiles } from "./practice";
 import type { AnswerResult } from "./quiz";
 import type { OctaveNotation } from "./octaveNotation";
+import type { IntervalNotation } from "./intervals";
 
 export const EXAM_LENGTHS = [10, 20, 50] as const;
 export type ExamLength = (typeof EXAM_LENGTHS)[number];
@@ -73,8 +74,9 @@ export function createExamQuestionPlan(
   }
 
   const modes = shuffle(enabledMixedModes(profiles.mixed.settings));
-  const plan = Array.from({ length }, (_, index) =>
-    modes[index % modes.length],
+  const plan = Array.from(
+    { length },
+    (_, index) => modes[index % modes.length],
   );
 
   return shuffle(plan);
@@ -132,6 +134,7 @@ export function startExamSession(
 export function submitExamAnswer(
   session: ExamSession,
   rawAnswer: string,
+  intervalNotation: IntervalNotation = "croatian",
 ): ExamSubmission {
   if (!session.current) {
     return { result: "invalid", session };
@@ -146,6 +149,7 @@ export function submitExamAnswer(
     question,
     settings,
     session.octaveNotation,
+    intervalNotation,
   );
 
   if (result === "invalid") {
@@ -175,13 +179,13 @@ export function submitExamAnswer(
       ...session,
       answers,
       current: finished
-  ? null
-  : generateExamQuestion(
-      session.mode,
-      session.questionModes[answers.length],
-      session.profiles,
-      question,
-    ),
+        ? null
+        : generateExamQuestion(
+            session.mode,
+            session.questionModes[answers.length],
+            session.profiles,
+            question,
+          ),
     },
   };
 }
