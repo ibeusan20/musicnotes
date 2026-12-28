@@ -1,4 +1,4 @@
-import type { FormEventHandler, RefObject } from "react";
+import { useRef, type FormEventHandler, type RefObject } from "react";
 import MusicStaff from "./MusicStaff";
 import ChordSymbol from "./ChordSymbol";
 import {
@@ -48,6 +48,7 @@ interface Props {
     onAnswerChange: (answer: string) => void;
     handleSubmit: FormEventHandler<HTMLFormElement>;
     nextQuestion: () => void;
+    revealAnswer: () => void;
   };
 
   t: Translate;
@@ -75,7 +76,10 @@ export default function PracticePanel({
     onAnswerChange,
     handleSubmit,
     nextQuestion,
+    revealAnswer,
   } = form;
+
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
 
   const copy = PRACTICE_COPY[questionMode];
 
@@ -182,7 +186,10 @@ export default function PracticePanel({
       <form className="answer-form" onSubmit={handleSubmit}>
         <label htmlFor="note-answer">{t("yourAnswer")}</label>
 
-        <div className="answer-row">
+        <div
+          className={
+            isExamActive ? "answer-row" : "answer-row answer-row--practice"
+          }>
           <input
             id="note-answer"
             ref={inputRef}
@@ -215,7 +222,10 @@ export default function PracticePanel({
             }}
           />
 
-          <button className="button primary" type="submit">
+          <button
+            ref={submitButtonRef}
+            className="button primary"
+            type="submit">
             {t(
               isExamActive
                 ? "examSubmit"
@@ -226,6 +236,19 @@ export default function PracticePanel({
                   : "check",
             )}
           </button>
+
+          {!isExamActive && (
+            <button
+              type="button"
+              className="button secondary"
+              disabled={isAnswered}
+              onClick={() => {
+                revealAnswer();
+                submitButtonRef.current?.focus({ preventScroll: true });
+              }}>
+              {t("dontKnow")}
+            </button>
+          )}
         </div>
 
         {inputError && (
