@@ -35,6 +35,7 @@ interface Props {
   isExamActive: boolean;
   isAnswered: boolean;
   intervalNotation: IntervalNotation;
+  isReviewActive: boolean;
 
   audio: {
     canPlay: boolean;
@@ -65,6 +66,7 @@ export default function PracticePanel({
   intervalNotation,
   lastCorrect,
   isExamActive,
+  isReviewActive,
   isAnswered,
   audio,
   form,
@@ -124,7 +126,9 @@ export default function PracticePanel({
           <span className="eyebrow">
             {isExamActive && <>{t("examTitle")} - </>}
 
-            {!isExamActive && mode === "mixed" && (
+            {isReviewActive && <>{t("reviewTitle")} - </>}
+
+            {!isExamActive && !isReviewActive && mode === "mixed" && (
               <>{t("mixedPracticeLabel")} - </>
             )}
 

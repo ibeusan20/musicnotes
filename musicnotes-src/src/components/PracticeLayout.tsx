@@ -35,6 +35,8 @@ interface Props {
   backup: ReactNode;
   reset: ReactNode;
   examActive: boolean;
+  reviewActive: boolean;
+  review: ReactNode;
 }
 
 export default function PracticeLayout({
@@ -45,17 +47,21 @@ export default function PracticeLayout({
   backup,
   reset,
   examActive,
+  reviewActive,
+  review,
 }: Props) {
   const layout = useSyncExternalStore(subscribe, getLayout);
+
+  const focused = examActive || reviewActive;
 
   return (
     <div
       className={`main-grid main-grid--${layout}${
-        examActive ? " main-grid--exam" : ""
+        focused ? " main-grid--focused" : ""
       }`}>
       {practice}
 
-      {!examActive && layout !== "compact" && (
+      {!focused && layout !== "compact" && (
         <div className="panel-column secondary-column">
           {layout === "wide" && statistics}
           {settings}
@@ -64,11 +70,17 @@ export default function PracticeLayout({
       )}
 
       <div className="panel-column primary-tools">
-        {!examActive && layout !== "wide" && statistics}
-        {!examActive && layout === "compact" && settings}
-        {exam}
-        {!examActive && layout !== "medium" && backup}
-        {!examActive && reset}
+        {!focused && layout !== "wide" && statistics}
+
+        {!focused && layout === "compact" && settings}
+
+        {!examActive && review}
+
+        {!reviewActive && exam}
+
+        {!focused && layout !== "medium" && backup}
+
+        {!focused && reset}
       </div>
     </div>
   );

@@ -22,6 +22,8 @@ import "./App.css";
 import PrivacyPolicy from "./components/PrivacyPolicy";
 import PracticeLayout from "./components/PracticeLayout";
 import type { TranslationKey } from "./i18n/translations";
+import MistakeReviewPanel from "./components/MistakeReviewPanel";
+import { mistakeSettings } from "./domain/mistakes";
 
 export default function App() {
   const [resetKey, setResetKey] = useState(0);
@@ -43,22 +45,28 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   const { exam, paperExam } = exams;
   const isExamActive = exam !== null && exam.current !== null;
   const isExamFinished = exam !== null && exam.current === null;
-  const question = exam?.current ?? state.question;
+
+  const review = state.review;
+  const isReviewActive = review !== null;
+
+  const question = exam?.current ?? review?.current.question ?? state.question;
+
   const questionMode = questionSourceMode(
-    isExamActive ? exam.mode : state.mode,
+    isExamActive ? exam.mode : (review?.current.originMode ?? state.mode),
     question,
   );
 
-  const questionSettings = (isExamActive ? exam.profiles : state.profiles)[
-    questionMode
-  ].settings;
+  const questionSettings = review
+    ? mistakeSettings(review.current)
+    : (isExamActive ? exam.profiles : state.profiles)[questionMode].settings;
 
   const copy = PRACTICE_COPY[questionMode];
 
   const [answer, setAnswer] = useState("");
   const [backupStatus, setBackupStatus] = useState<TranslationKey | null>(null);
 
-  const activeOctaveNotation = exam?.octaveNotation ?? ui.octaveNotation;
+  const activeOctaveNotation =
+    exam?.octaveNotation ?? review?.current.octaveNotation ?? ui.octaveNotation;
 
   const invalidAnswerKey =
     question.kind === "note" && questionSettings.answerMode === "letter-octave"
@@ -73,11 +81,12 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
 
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const isAnswered = !isExamActive && state.phase === "answered";
+  const isAnswered =
+    !isExamActive && (review?.phase ?? state.phase) === "answered";
 
   const audio = useQuestionAudio({
     question,
-    earTraining: settings.earTraining,
+    earTraining: review?.current.earTraining ?? settings.earTraining,
     answerMode: questionSettings.answerMode,
     isAnswered,
     isExamFinished,
@@ -90,7 +99,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
         preventScroll: true,
       });
     }
-  }, [question]);
+  }, [question, isReviewActive]);
 
   function clearInput() {
     audio.resetAudio();
@@ -98,12 +107,30 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     setInputError(null);
   }
 
+  function startReview() {
+    if (exam !== null || state.mistakes.length === 0) return;
+
+    clearInput();
+    practice.startReview();
+
+    window.scrollTo(0, 0);
+  }
+
+  function stopReview() {
+    clearInput();
+    practice.stopReview();
+  }
+
   function startExam(length: ExamLength) {
+    if (isReviewActive) return;
+
     clearInput();
     exams.start(length);
   }
 
   function preparePaperExam(length: ExamLength) {
+    if (isReviewActive) return;
+
     if (exams.preparePaper(length)) {
       audio.stopPlayback();
     }
@@ -128,6 +155,16 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   function nextQuestion() {
     practice.nextQuestion();
     clearInput();
+
+    // A one-item review may repeat the exact same question object.
+    if (
+      isReviewActive &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      inputRef.current?.focus({
+        preventScroll: true,
+      });
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -171,20 +208,21 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   function handleRevealAnswer() {
     if (exam !== null || isAnswered) return;
 
-    practice.revealAnswer();
+    practice.revealAnswer(activeOctaveNotation);
+
     setAnswer("");
     setInputError(null);
   }
 
   function handleEarTrainingToggle(enabled: boolean) {
-    if (exam !== null) return;
+    if (exam !== null || isReviewActive) return;
 
     practice.toggleEarTraining(enabled);
   }
 
   function handleBackupImport(backup: ParsedBackup) {
-    if (exam !== null) {
-      throw new Error("Cannot import during an exam.");
+    if (exam !== null || isReviewActive) {
+      throw new Error("Cannot import during an exam or review.");
     }
 
     practice.restoreBackup(backup);
@@ -193,8 +231,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   }
 
   function handleSettingsChange(nextSettings: Settings) {
-    if (exam !== null) return;
-
+    if (exam !== null || isReviewActive) return;
     clearInput();
     practice.changeSettings(nextSettings);
   }
@@ -226,7 +263,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     <div className="app-shell">
       <AppHeader
         settings={settings}
-        examLocked={exam !== null}
+        examLocked={exam !== null || isReviewActive}
         ui={ui}
         version={version}
         onSettingsChange={handleSettingsChange}
@@ -267,6 +304,16 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
         ) : (
           <PracticeLayout
             examActive={isExamActive}
+            reviewActive={isReviewActive}
+            review={
+              <MistakeReviewPanel
+                pending={state.mistakes.length}
+                review={review}
+                onStart={startReview}
+                onStop={stopReview}
+                t={t}
+              />
+            }
             practice={
               <PracticePanel
                 intervalNotation={intervalNotation}
@@ -275,7 +322,8 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                 questionSettings={questionSettings}
                 activeOctaveNotation={activeOctaveNotation}
                 mode={state.mode}
-                lastCorrect={state.lastCorrect}
+                lastCorrect={review ? review.lastCorrect : state.lastCorrect}
+                isReviewActive={isReviewActive}
                 isExamActive={isExamActive}
                 isAnswered={isAnswered}
                 audio={audio}
@@ -332,6 +380,9 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                   mode: state.mode,
                   profiles: state.profiles,
                   legacyTotal: state.legacyTotal,
+                  ...(state.mistakes.length > 0
+                    ? { mistakes: state.mistakes }
+                    : {}),
                 }}
                 ui={ui}
                 onImport={handleBackupImport}

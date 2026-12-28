@@ -1,12 +1,14 @@
 /* Exam mode */
 
-.exam-panel {
+.exam-panel,
+.review-panel {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
 .exam-panel h2,
+.review-panel h2,
 .exam-results h2 {
     margin: 0;
     font-size: 1.2rem;

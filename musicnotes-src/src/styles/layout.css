@@ -150,16 +150,16 @@
 }
 
 .main-grid--compact,
-.main-grid--medium.main-grid--exam {
+.main-grid--medium.main-grid--focused {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
 }
 
-.main-grid--wide.main-grid--exam {
+.main-grid--wide.main-grid--focused {
     grid-template-rows: auto;
 }
 
-.main-grid--wide.main-grid--exam>.primary-tools {
+.main-grid--wide.main-grid--focused>.primary-tools {
     grid-area: 1 / 2;
 }
 

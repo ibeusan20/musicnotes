@@ -31,6 +31,8 @@ import { privacyCopy } from "../src/i18n/privacy";
 import brandIcon from "../src/assets/branding/icon-192.png";
 import { version } from "../package.json";
 import { PRACTICE_MODES } from "../src/domain/music";
+import { createMistake } from "../src/domain/mistakes";
+import { DEFAULT_SETTINGS } from "../src/domain/music";
 
 vi.mock("../src/components/MusicStaff", () => ({
   default: ({ question }: { question: PracticeQuestion }) => (
@@ -799,10 +801,11 @@ describe("App workflows", () => {
     expect(headings(".secondary-column")).toEqual([copy.stats, copy.settings]);
 
     expect(headings(".primary-tools")).toEqual([
-      copy.examTitle,
-      copy.backupTitle,
-      copy.reset,
-    ]);
+  copy.reviewTitle,
+  copy.examTitle,
+  copy.backupTitle,
+  copy.reset,
+]);
 
     const question = currentQuestion();
     const answerInput = input();
@@ -829,11 +832,11 @@ describe("App workflows", () => {
     resize(1100);
 
     expect(headings(".primary-tools")).toEqual([
-      copy.stats,
-      copy.examTitle,
-      copy.reset,
-    ]);
-
+  copy.stats,
+  copy.reviewTitle,
+  copy.examTitle,
+  copy.reset,
+]);
     expect(headings(".secondary-column")).toEqual([
       copy.settings,
       copy.backupTitle,
@@ -846,12 +849,13 @@ describe("App workflows", () => {
     expect(grid.querySelector(".secondary-column")).toBeNull();
 
     expect(headings(".primary-tools")).toEqual([
-      copy.stats,
-      copy.settings,
-      copy.examTitle,
-      copy.backupTitle,
-      copy.reset,
-    ]);
+  copy.stats,
+  copy.settings,
+  copy.reviewTitle,
+  copy.examTitle,
+  copy.backupTitle,
+  copy.reset,
+]);
 
     expect(screen.getByText(copy.backupInvalid)).toBeTruthy();
 
@@ -879,7 +883,7 @@ describe("App workflows", () => {
     for (const width of [1100, 760, 1280]) {
       resize(width);
 
-      expect(grid.classList.contains("main-grid--exam")).toBe(true);
+      expect(grid.classList.contains("main-grid--focused")).toBe(true);
 
       expect(grid.querySelectorAll(".panel")).toHaveLength(2);
 
@@ -1397,6 +1401,10 @@ describe("Privacy policy", () => {
     mount();
 
     submit(currentAnswer());
+    fireEvent.click(button(copy.next));
+fireEvent.click(button(copy.dontKnow));
+
+expect(loadStoredData().mistakes).toHaveLength(1);
 
     fireEvent.change(screen.getByLabelText(copy.appearance), {
       target: { value: "dark" },
@@ -1415,6 +1423,7 @@ describe("Privacy policy", () => {
     expect(localStorage.getItem("unrelated")).toBe("keep");
 
     expect(loadStoredData().profiles.notes.total.correct).toBe(0);
+    expect(loadStoredData().mistakes ?? []).toHaveLength(0);
 
     expect(loadUiPreferences().theme).toBe("system");
 
@@ -1449,5 +1458,271 @@ describe("Privacy policy", () => {
     );
 
     expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+  });
+});
+
+describe("Mistake review workflows", () => {
+  beforeEach(() => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  });
+
+  it("records a valid incorrect answer but not a correct answer", () => {
+    mount();
+
+    const question = currentQuestion();
+    const correct = currentAnswer();
+
+    submit(correct.toLowerCase() === "c" ? "D" : "C");
+
+    expect(loadStoredData().mistakes?.[0].question).toEqual(
+      question,
+    );
+
+    fireEvent.click(button(copy.next));
+    submit(currentAnswer());
+
+    expect(loadStoredData().mistakes).toHaveLength(1);
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+    expect(loadStoredData().profiles.notes.total.incorrect).toBe(1);
+  });
+
+  it("persists revealed mistakes and reviews them with the original context without changing regular statistics", () => {
+    const profiles = createDefaultProfiles();
+
+    profiles.notes.settings.answerMode = "letter-octave";
+
+    saveStoredData({
+      mode: "notes",
+      profiles,
+      legacyTotal: null,
+    });
+
+    const first = mount();
+
+    expect(
+      (button(copy.reviewStart) as HTMLButtonElement).disabled,
+    ).toBe(true);
+
+    const question = currentQuestion();
+    const expected = currentAnswer();
+
+    submit("not-a-note");
+
+    expect(loadStoredData().mistakes ?? []).toHaveLength(0);
+
+    fireEvent.click(button(copy.dontKnow));
+
+    expect(loadStoredData().mistakes).toHaveLength(1);
+    expect(loadStoredData().profiles.notes.total.incorrect).toBe(1);
+
+    // Reopen the app with another mode and a different octave preference.
+    fireEvent.change(modeSelect(), {
+      target: { value: "chords" },
+    });
+
+    first.unmount();
+
+    saveUiPreferences({
+      ...loadUiPreferences(),
+      octaveNotation: "scientific",
+    });
+
+    mount();
+
+    const original = currentQuestion();
+    const totals = loadStoredData().profiles;
+
+    fireEvent.click(button(copy.reviewStart));
+
+    expect(currentQuestion()).toEqual(question);
+
+    expect(input().placeholder).toBe(
+      copy.placeholderOctaveTraditional,
+    );
+
+    expect(modeSelect().disabled).toBe(true);
+
+    expect(
+      screen.queryByRole("button", {
+        name: copy.examStart,
+      }),
+    ).toBeNull();
+
+    submit("not-a-note");
+
+    expect(loadStoredData().mistakes).toHaveLength(1);
+
+    fireEvent.click(button(copy.dontKnow));
+
+    expect(loadStoredData().mistakes).toHaveLength(1);
+    expect(loadStoredData().profiles).toEqual(totals);
+
+    fireEvent.click(button(copy.next));
+
+    expect(currentQuestion()).toEqual(question);
+
+    submit(expected);
+
+    expect(loadStoredData().mistakes ?? []).toHaveLength(0);
+    expect(screen.getByText(copy.reviewComplete)).toBeTruthy();
+    expect(loadStoredData().profiles).toEqual(totals);
+
+    fireEvent.click(button(copy.reviewStop));
+
+    expect(currentQuestion()).toEqual(original);
+    expect(modeSelect().disabled).toBe(false);
+
+    expect(
+      (button(copy.reviewStart) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
+  it("does not collect exam answers and keeps review unavailable during exams", () => {
+    mount();
+    startExam();
+
+    const expected = currentAnswer();
+
+    submit(
+      expected.toLowerCase() === "c" ? "D" : "C",
+      copy.examSubmit,
+    );
+
+    expect(loadStoredData().mistakes ?? []).toHaveLength(0);
+
+    expect(
+      screen.queryByRole("button", {
+        name: copy.reviewStart,
+      }),
+    ).toBeNull();
+
+    expect(loadStoredData().profiles.notes.total.incorrect).toBe(0);
+  });
+
+  it("reviews mixed intervals with the current language and preserves the originating mode", () => {
+    const profiles = createDefaultProfiles();
+
+    profiles.mixed.settings.mixedModes = ["intervals"];
+
+    saveStoredData({
+      mode: "mixed",
+      profiles,
+      legacyTotal: null,
+    });
+
+    mount();
+
+    const question = currentQuestion();
+    const answer = currentAnswer();
+
+    fireEvent.click(button(copy.dontKnow));
+
+    expect(loadStoredData().mistakes?.[0].originMode).toBe("mixed");
+
+    expect(
+      loadStoredData().mistakes?.[0].question.sourceMode,
+    ).toBe("intervals");
+
+    fireEvent.click(button(copy.reviewStart));
+
+    fireEvent.change(screen.getByLabelText(copy.language), {
+      target: { value: "en" },
+    });
+
+    const en = translations.en;
+
+    expect(currentQuestion()).toEqual(question);
+
+    submit(
+      formatPracticeAnswer(question, answer, "international"),
+      en.check,
+    );
+
+    expect(loadStoredData().mistakes ?? []).toHaveLength(0);
+    expect(loadStoredData().profiles.mixed.total.incorrect).toBe(1);
+    expect(loadStoredData().profiles.mixed.total.correct).toBe(0);
+  });
+
+  it("restores mistakes from a backup and clears them when restoring an older backup", async () => {
+    const question: PracticeQuestion = {
+      kind: "note",
+      value: {
+        letter: "C",
+        octave: 4,
+        clef: "treble",
+        accidental: "none",
+      },
+    };
+
+    const mistake = createMistake(
+      "notes",
+      question,
+      DEFAULT_SETTINGS,
+      "traditional",
+      false,
+    );
+
+    const profiles = createDefaultProfiles();
+
+    const json = serializeBackup(
+      {
+        mode: "notes",
+        profiles,
+        legacyTotal: null,
+        mistakes: [mistake],
+      },
+      loadUiPreferences(),
+    );
+
+    mount();
+
+    const file = new File([json], "backup.json", {
+      type: "application/json",
+    });
+
+    Object.defineProperty(file, "text", {
+      value: async () => json,
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.backupImport), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() =>
+      expect(loadStoredData().mistakes).toEqual([mistake]),
+    );
+
+    expect(
+      (button(copy.reviewStart) as HTMLButtonElement).disabled,
+    ).toBe(false);
+
+    const olderJson = serializeBackup(
+      {
+        mode: "notes",
+        profiles,
+        legacyTotal: null,
+      },
+      loadUiPreferences(),
+    );
+
+    const olderFile = new File([olderJson], "old-backup.json", {
+      type: "application/json",
+    });
+
+    Object.defineProperty(olderFile, "text", {
+      value: async () => olderJson,
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.backupImport), {
+      target: { files: [olderFile] },
+    });
+
+    await waitFor(() =>
+      expect(loadStoredData().mistakes ?? []).toHaveLength(0),
+    );
+
+    expect(
+      (button(copy.reviewStart) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 });

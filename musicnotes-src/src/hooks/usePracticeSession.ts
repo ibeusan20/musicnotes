@@ -7,6 +7,7 @@ import { createPracticeState, practiceReducer } from "../domain/practice";
 import { loadStoredData, saveStoredData } from "../lib/storage";
 import { persistImportedBackup, type ParsedBackup } from "../lib/backup";
 import type { IntervalNotation } from "../domain/intervals";
+import { mistakeSettings } from "../domain/mistakes";
 
 export function usePracticeSession() {
   const [state, dispatch] = useReducer(practiceReducer, undefined, () => {
@@ -17,6 +18,7 @@ export function usePracticeSession() {
       saved.profiles,
       saved.legacyTotal,
       generateQuestionForMode(saved.mode, saved.profiles),
+      saved.mistakes,
     );
   });
 
@@ -28,8 +30,9 @@ export function usePracticeSession() {
       mode: state.mode,
       profiles: state.profiles,
       legacyTotal: state.legacyTotal,
+      ...(state.mistakes.length > 0 ? { mistakes: state.mistakes } : {}),
     });
-  }, [state.mode, state.profiles, state.legacyTotal]);
+  }, [state.mode, state.profiles, state.legacyTotal, state.mistakes]);
 
   function createQuestion(nextSettings = settings) {
     return generateQuestionForMode(
@@ -41,6 +44,11 @@ export function usePracticeSession() {
   }
 
   function nextQuestion() {
+    if (state.review) {
+      dispatch({ type: "next-review" });
+      return;
+    }
+
     dispatch({
       type: "next",
       question: createQuestion(),
@@ -52,13 +60,19 @@ export function usePracticeSession() {
     octaveNotation: OctaveNotation,
     intervalNotation: IntervalNotation,
   ) {
-    const sourceMode = questionSourceMode(state.mode, state.question);
+    const mistake = state.review?.current;
+
+    const question = mistake?.question ?? state.question;
+
+    const questionSettings = mistake
+      ? mistakeSettings(mistake)
+      : state.profiles[questionSourceMode(state.mode, question)].settings;
 
     const result = checkPracticeAnswer(
       answer,
-      state.question,
-      state.profiles[sourceMode].settings,
-      octaveNotation,
+      question,
+      questionSettings,
+      mistake?.octaveNotation ?? octaveNotation,
       intervalNotation,
     );
 
@@ -66,14 +80,27 @@ export function usePracticeSession() {
       dispatch({
         type: "submit",
         correct: result === "correct",
+        octaveNotation,
       });
     }
 
     return result;
   }
 
-  function revealAnswer() {
-    dispatch({ type: "submit", correct: false });
+  function revealAnswer(octaveNotation: OctaveNotation) {
+    dispatch({
+      type: "submit",
+      correct: false,
+      octaveNotation,
+    });
+  }
+
+  function startReview() {
+    dispatch({ type: "start-review" });
+  }
+
+  function stopReview() {
+    dispatch({ type: "stop-review" });
   }
 
   function toggleEarTraining(enabled: boolean) {
@@ -147,5 +174,7 @@ export function usePracticeSession() {
     resetSession,
     resetAll,
     restoreBackup,
+    startReview,
+    stopReview,
   };
 }

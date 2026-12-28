@@ -6,7 +6,7 @@ const hr = {
     "Vježbaj prepoznavanje nota, intervala, ljestvica, modusa, akorada i tonaliteta.",
   appTag: "Vježbanje glazbene teorije",
   footer: "MusicNotes - vježbanje glazbene notacije (rad u tijeku)",
-  storageNotice: "Statistika i postavke spremaju se lokalno.",
+  storageNotice: "Statistika, postavke i pogreške spremaju se lokalno.",
 
   language: "Jezik",
   appearance: "Tema",
@@ -179,9 +179,9 @@ const hr = {
 
   reset: "Resetiranje",
   resetSession: "Resetiraj sesiju",
-  resetAll: "Obriši statistiku ovog načina",
+  resetAll: "Obriši statistiku i pogreške ovog načina",
   resetConfirm:
-    "Obrisati ukupnu statistiku trenutačnog načina vježbanja? Ova radnja ne može se poništiti.",
+    "Obrisati ukupnu statistiku i spremljene pogreške trenutačnog načina vježbanja? Ova radnja ne može se poništiti.",
 
   modeMixed: "Mješovito vježbanje",
   modeMixedShort: "Mješovito",
@@ -189,6 +189,17 @@ const hr = {
   mixedModesLabel: "Uključene vrste vježbi",
   mixedModesHelp:
     "Svaka vrsta ima jednaku vjerojatnost odabira. Koriste se postavke iz pojedinačnih načina vježbanja. Promjena odabira započinje novu sesiju.",
+
+  reviewTitle: "Ponavljanje pogrešaka",
+  reviewPending: "Pitanja za ponavljanje",
+  reviewStart: "Započni ponavljanje",
+  reviewStop: "Završi ponavljanje",
+  reviewEmpty: "Trenutačno nema pogrešaka za ponavljanje.",
+  reviewHelp: "Ponovi pitanja na koja si prethodno pogrešno odgovorio.",
+  reviewLimit:
+    "Čuva se najviše {limit} različitih pitanja; najstarija se zamjenjuju.",
+  reviewSeparate: "Rezultati ponavljanja ne utječu na redovnu statistiku.",
+  reviewComplete: "Sve su pogreške uspješno ponovljene.",
 
   examTitle: "NAČIN ISPITA",
   examHelp:
@@ -212,11 +223,11 @@ const hr = {
 
   backupTitle: "Sigurnosna kopija",
   backupHelp:
-    "Izvezi postavke i ukupnu statistiku u JSON datoteku ili ih vrati iz prethodne kopije. Trenutačna sesija i ispiti nisu uključeni.",
+    "Izvezi postavke, ukupnu statistiku i pogreške u JSON datoteku ili ih vrati iz prethodne kopije. Trenutačna sesija i ispiti nisu uključeni.",
   backupExport: "Izvezi podatke",
   backupImport: "Uvezi JSON datoteku",
   backupReplaceConfirm:
-    "Uvoz će zamijeniti sve trenutačne postavke i ukupnu statistiku podacima iz datoteke. Želiš li nastaviti?",
+    "Uvoz će zamijeniti sve trenutačne postavke, ukupnu statistiku i pogreške podacima iz datoteke. Želiš li nastaviti?",
   backupImported: "Podaci su uspješno uvezeni.",
   backupInvalid:
     "Datoteka nije valjana ili nije podržana MusicNotes sigurnosna kopija.",
@@ -272,7 +283,8 @@ const en: Record<keyof typeof hr, string> = {
     "Practise recognizing notes, intervals, scales, modes, chords and keys.",
   appTag: "Music theory practice",
   footer: "MusicNotes — music notation practice (work in progress)",
-  storageNotice: "Statistics and settings are stored in this browser.",
+  storageNotice:
+    "Statistics, settings and mistakes are stored in this browser.",
 
   language: "Language",
   appearance: "Theme",
@@ -360,7 +372,8 @@ const en: Record<keyof typeof hr, string> = {
   intervalAll: "All (27 intervals)",
 
   placeholderInterval: "E.g. P5, m3 or M3",
-  invalidInterval: "Enter a valid interval code, e.g. P5, d5 or A4. M and m are distinct.",
+  invalidInterval:
+    "Enter a valid interval code, e.g. P5, d5 or A4. M and m are distinct.",
   waitingInterval: "Enter the interval code and press Enter.",
   intervalHint:
     "Read notes from left to right. P = perfect, m = minor, M = major, d = diminished, A = augmented.",
@@ -448,9 +461,9 @@ const en: Record<keyof typeof hr, string> = {
 
   reset: "Reset",
   resetSession: "Reset session",
-  resetAll: "Clear this mode's statistics",
+  resetAll: "Clear this mode's statistics and mistakes",
   resetConfirm:
-    "Clear the all-time statistics for the current practice mode? This action cannot be undone.",
+    "Clear the all-time statistics and saved mistakes for the current practice mode? This action cannot be undone.",
 
   modeMixed: "Mixed practice",
   modeMixedShort: "Mixed",
@@ -458,6 +471,17 @@ const en: Record<keyof typeof hr, string> = {
   mixedModesLabel: "Included exercise types",
   mixedModesHelp:
     "Each type has an equal chance of being selected. Settings are inherited from individual practice modes. Changing the selection starts a new session.",
+
+  reviewTitle: "Mistake review",
+  reviewPending: "Questions awaiting review",
+  reviewStart: "Start review",
+  reviewStop: "End review",
+  reviewEmpty: "There are no mistakes to review yet.",
+  reviewHelp: "Practise questions you previously answered incorrectly.",
+  reviewLimit:
+    "Up to {limit} distinct questions are kept; the oldest are replaced.",
+  reviewSeparate: "Review results do not affect regular practice statistics.",
+  reviewComplete: "All pending mistakes have been reviewed successfully.",
 
   examTitle: "EXAM MODE",
   examHelp:
@@ -480,11 +504,11 @@ const en: Record<keyof typeof hr, string> = {
 
   backupTitle: "Backup",
   backupHelp:
-    "Export your settings and all-time statistics to JSON, or restore a previous backup. Current sessions and exams are not included.",
+    "Export your settings, all-time statistics and mistakes to JSON, or restore a previous backup. Current sessions and exams are not included.",
   backupExport: "Export data",
   backupImport: "Import JSON file",
   backupReplaceConfirm:
-    "Importing will replace all current settings and all-time statistics with the data from this file. Continue?",
+    "Importing will replace all current settings, all-time statistics and mistakes with the data from this file. Continue?",
   backupImported: "Data imported successfully.",
   backupInvalid: "Invalid file or unsupported MusicNotes backup.",
   backupTooLarge: "File is too large (maximum 1 MiB).",
