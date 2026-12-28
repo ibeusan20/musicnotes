@@ -12,6 +12,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import {
+  formatPracticeAnswer,
   practiceAnswerLabel,
   type PracticeQuestion,
 } from "../src/domain/exercises";
@@ -44,7 +45,10 @@ vi.mock("../src/lib/audio", () => ({
 
 const copy = translations.hr;
 const button = (name: string) => screen.getByRole("button", { name });
-const input = () => screen.getByLabelText(copy.yourAnswer) as HTMLInputElement;
+const input = () =>
+  screen.getByLabelText(
+    translations[loadUiPreferences().language].yourAnswer,
+  ) as HTMLInputElement;
 const modeSelect = () =>
   screen.getAllByLabelText(copy.practiceMode)[0] as HTMLSelectElement;
 
@@ -1026,6 +1030,186 @@ describe("App workflows", () => {
     fireEvent.click(button(en.examCancel));
 
     expect(button(en.dontKnow)).toBeTruthy();
+  });
+
+  it.each(["intervals", "mixed"] as const)(
+    "uses international interval notation in %s without changing practice state",
+    (mode) => {
+      const profiles = createDefaultProfiles();
+      profiles.mixed.settings.mixedModes = ["intervals"];
+
+      saveStoredData({ mode, profiles, legacyTotal: null });
+      mount();
+
+      const question = currentQuestion();
+      const canonical = currentAnswer();
+      const expected = formatPracticeAnswer(
+        question,
+        canonical,
+        "international",
+      );
+      const en = translations.en;
+
+      fireEvent.change(input(), { target: { value: "M3" } });
+
+      fireEvent.change(screen.getByLabelText(copy.language), {
+        target: { value: "en" },
+      });
+
+      expect(input().value).toBe("");
+      expect(currentQuestion()).toEqual(question);
+      expect(input().placeholder).toBe(en.placeholderInterval);
+      expect(screen.getByText(en.intervalHint)).toBeTruthy();
+
+      submit("P3", en.check);
+
+      expect(screen.getByRole("alert").textContent).toBe(en.invalidInterval);
+
+      expect(loadStoredData().profiles[mode].total.incorrect).toBe(0);
+
+      submit(expected, en.check);
+
+      expect(screen.getByRole("status").textContent).toContain(
+        `${en.answerIs} ${expected}.`,
+      );
+
+      expect(screen.getByRole("status").textContent).toContain(
+        en.correctFeedback,
+      );
+
+      expect(loadStoredData().profiles[mode].total.correct).toBe(1);
+
+      fireEvent.change(screen.getByLabelText(en.language), {
+        target: { value: "hr" },
+      });
+
+      expect(screen.getByRole("status").textContent).toContain(
+        `${copy.answerIs} ${canonical}.`,
+      );
+
+      expect(currentQuestion()).toEqual(question);
+
+      expect(loadStoredData().profiles[mode].total.correct).toBe(1);
+    },
+  );
+
+  it("uses the current notation to score and review a mixed exam", () => {
+    const profiles = createDefaultProfiles();
+    profiles.mixed.settings.mixedModes = ["notes", "intervals"];
+
+    saveStoredData({ mode: "mixed", profiles, legacyTotal: null });
+    mount();
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    startExam();
+
+    const en = translations.en;
+
+    fireEvent.change(screen.getByLabelText(copy.language), {
+      target: { value: "en" },
+    });
+
+    let firstInterval: {
+      index: number;
+      canonical: string;
+      international: string;
+    } | null = null;
+
+    for (let index = 0; index < 10; index++) {
+      const question = currentQuestion();
+      const canonical = currentAnswer();
+      const expected = formatPracticeAnswer(
+        question,
+        canonical,
+        "international",
+      );
+
+      if (question.kind === "interval" && firstInterval === null) {
+        firstInterval = {
+          index,
+          canonical,
+          international: expected,
+        };
+      }
+
+      submit(expected, en.examSubmit);
+    }
+
+    expect(screen.getByText("100%")).toBeTruthy();
+    expect(firstInterval).not.toBeNull();
+
+    const list = screen.getByRole("list");
+
+    fireEvent.click(within(list).getAllByRole("button")[firstInterval!.index]);
+
+    expect(
+      screen.getByText(en.examCorrectAnswer + ":").parentElement?.textContent,
+    ).toBe(`${en.examCorrectAnswer}: ${firstInterval!.international}`);
+
+    fireEvent.change(screen.getByLabelText(en.language), {
+      target: { value: "hr" },
+    });
+
+    expect(
+      screen.getByText(copy.examCorrectAnswer + ":").parentElement?.textContent,
+    ).toBe(`${copy.examCorrectAnswer}: ${firstInterval!.canonical}`);
+
+    expect(screen.getByText("100%")).toBeTruthy();
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
+  });
+
+  it("localizes a mixed printable answer key without changing the saved practice", () => {
+    const profiles = createDefaultProfiles();
+    profiles.mixed.settings.mixedModes = ["notes", "intervals"];
+
+    saveStoredData({ mode: "mixed", profiles, legacyTotal: null });
+    mount();
+
+    const en = translations.en;
+
+    fireEvent.change(screen.getByLabelText(copy.language), {
+      target: { value: "en" },
+    });
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const question = currentQuestion();
+
+    fireEvent.click(button(en.paperPrepare));
+
+    const questions = screen
+      .getAllByTestId("staff")
+      .map(
+        (staff) =>
+          JSON.parse(staff.getAttribute("data-question")!) as PracticeQuestion,
+      );
+
+    const expected = questions.map((item) =>
+      formatPracticeAnswer(
+        item,
+        practiceAnswerLabel(
+          item,
+          profiles[questionSourceMode("mixed", item)].settings,
+          loadUiPreferences().octaveNotation,
+        ),
+        "international",
+      ),
+    );
+
+    expect(questions.some((item) => item.kind === "interval")).toBe(true);
+
+    fireEvent.click(button(en.paperShowAnswerKey));
+
+    expect(
+      within(screen.getByRole("list"))
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(expected);
+
+    fireEvent.click(button(en.paperClose));
+
+    expect(currentQuestion()).toEqual(question);
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
   });
 });
 

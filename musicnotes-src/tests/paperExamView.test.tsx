@@ -36,7 +36,14 @@ describe("Printable exam layout", () => {
     "uses the compact layout for %s",
     (mode) => {
       const paper = createPaperExam(mode, createDefaultProfiles(), 10);
-      render(<PaperExamView paper={paper} onClose={() => {}} t={t} />);
+      render(
+        <PaperExamView
+          paper={paper}
+          intervalNotation="croatian"
+          onClose={() => {}}
+          t={t}
+        />,
+      );
 
       const list = screen.getByRole("list");
       expect(list.classList.contains("paper-question-list--compact")).toBe(
@@ -54,7 +61,14 @@ describe("Printable exam layout", () => {
     "preserves full-width long notation and question order in %s",
     (mode) => {
       const paper = createPaperExam(mode, createDefaultProfiles(), 10);
-      render(<PaperExamView paper={paper} onClose={() => {}} t={t} />);
+      render(
+        <PaperExamView
+          paper={paper}
+          intervalNotation="croatian"
+          onClose={() => {}}
+          t={t}
+        />,
+      );
 
       const list = screen.getByRole("list");
       const items = within(list).getAllByRole("listitem");
@@ -79,7 +93,14 @@ describe("Printable exam layout", () => {
     const profiles = createDefaultProfiles();
     profiles.mixed.settings.mixedModes = ["notes", "keys"];
     const paper = createPaperExam("mixed", profiles, 10);
-    render(<PaperExamView paper={paper} onClose={() => {}} t={t} />);
+    render(
+      <PaperExamView
+        paper={paper}
+        intervalNotation="croatian"
+        onClose={() => {}}
+        t={t}
+      />,
+    );
 
     expect(
       screen
@@ -90,7 +111,14 @@ describe("Printable exam layout", () => {
 
   it("keeps the answer key separate and in the original order", () => {
     const paper = createPaperExam("mixed", createDefaultProfiles(), 50);
-    render(<PaperExamView paper={paper} onClose={() => {}} t={t} />);
+    render(
+      <PaperExamView
+        paper={paper}
+        intervalNotation="croatian"
+        onClose={() => {}}
+        t={t}
+      />,
+    );
     fireEvent.click(
       screen.getByRole("button", { name: t("paperShowAnswerKey") }),
     );
