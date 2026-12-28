@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import type { ChangeEvent } from "react";
 import type { StoredData } from "../lib/storage";
 import type { UiPreferences } from "../lib/uiPreferences";
 
@@ -15,11 +15,19 @@ interface Props {
   data: StoredData;
   ui: UiPreferences;
   onImport: (backup: ParsedBackup) => void;
+  status: TranslationKey | null;
+  onStatusChange: (status: TranslationKey | null) => void;
   t: Translate;
 }
 
-export default function BackupPanel({ data, ui, onImport, t }: Props) {
-  const [status, setStatus] = useState<TranslationKey | null>(null);
+export default function BackupPanel({
+  data,
+  ui,
+  onImport,
+  status,
+  onStatusChange,
+  t,
+}: Props) {
 
   function handleExport() {
     const json = serializeBackup(data, ui);
@@ -39,7 +47,7 @@ export default function BackupPanel({ data, ui, onImport, t }: Props) {
 
     // Keep the object URL alive until the browser starts downloading.
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
-    setStatus(null);
+    onStatusChange(null);
   }
 
   async function handleImport(event: ChangeEvent<HTMLInputElement>) {
@@ -50,10 +58,10 @@ export default function BackupPanel({ data, ui, onImport, t }: Props) {
 
     if (!file) return;
 
-    setStatus(null);
+    onStatusChange(null);
 
     if (file.size > MAX_BACKUP_SIZE) {
-      setStatus("backupTooLarge");
+      onStatusChange("backupTooLarge");
       return;
     }
 
@@ -62,7 +70,7 @@ export default function BackupPanel({ data, ui, onImport, t }: Props) {
     try {
       parsed = parseBackupJson(await file.text());
     } catch {
-      setStatus("backupInvalid");
+      onStatusChange("backupInvalid");
       return;
     }
 
@@ -72,9 +80,9 @@ export default function BackupPanel({ data, ui, onImport, t }: Props) {
 
     try {
       onImport(parsed);
-      setStatus("backupImported");
+      onStatusChange("backupImported");
     } catch {
-      setStatus("backupStorageError");
+      onStatusChange("backupStorageError");
     }
   }
 

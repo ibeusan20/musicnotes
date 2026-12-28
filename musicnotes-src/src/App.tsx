@@ -20,6 +20,8 @@ import type { ParsedBackup } from "./lib/backup";
 import { version } from "../package.json";
 import "./App.css";
 import PrivacyPolicy from "./components/PrivacyPolicy";
+import PracticeLayout from "./components/PracticeLayout";
+import type { TranslationKey } from "./i18n/translations";
 
 export default function App() {
   const [resetKey, setResetKey] = useState(0);
@@ -35,19 +37,12 @@ export default function App() {
 function MusicNotes({ onReset }: { onReset: () => void }) {
   const practice = usePracticeSession();
   const { state, settings, total } = practice;
-
   const { ui, setUi, t } = useUiPreferences();
-
   const exams = useExamSession(state.mode, state.profiles, ui.octaveNotation);
-
   const { exam, paperExam } = exams;
-
   const isExamActive = exam !== null && exam.current !== null;
-
   const isExamFinished = exam !== null && exam.current === null;
-
   const question = exam?.current ?? state.question;
-
   const questionMode = questionSourceMode(
     isExamActive ? exam.mode : state.mode,
     question,
@@ -60,6 +55,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   const copy = PRACTICE_COPY[questionMode];
 
   const [answer, setAnswer] = useState("");
+  const [backupStatus, setBackupStatus] = useState<TranslationKey | null>(null);
 
   const activeOctaveNotation = exam?.octaveNotation ?? ui.octaveNotation;
 
@@ -238,105 +234,101 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
             t={t}
           />
         ) : (
-          <div className="main-grid">
-            <PracticePanel
-              question={question}
-              questionMode={questionMode}
-              questionSettings={questionSettings}
-              activeOctaveNotation={activeOctaveNotation}
-              mode={state.mode}
-              lastCorrect={state.lastCorrect}
-              isExamActive={isExamActive}
-              isAnswered={isAnswered}
-              audio={audio}
-              form={{
-                answer,
-                inputError,
-                inputRef,
-                onAnswerChange: (value) => {
-                  setAnswer(value);
-                  setInputError(null);
-                },
-                handleSubmit,
-                nextQuestion,
-              }}
-              t={t}
-            />
+          <PracticeLayout
+            examActive={isExamActive}
+            practice={
+              <PracticePanel
+                question={question}
+                questionMode={questionMode}
+                questionSettings={questionSettings}
+                activeOctaveNotation={activeOctaveNotation}
+                mode={state.mode}
+                lastCorrect={state.lastCorrect}
+                isExamActive={isExamActive}
+                isAnswered={isAnswered}
+                audio={audio}
+                form={{
+                  answer,
+                  inputError,
+                  inputRef,
+                  onAnswerChange: (value) => {
+                    setAnswer(value);
+                    setInputError(null);
+                  },
+                  handleSubmit,
+                  nextQuestion,
+                }}
+                t={t}
+              />
+            }
+            statistics={
+              <Scoreboard
+                session={state.session}
+                total={total}
+                legacyTotal={state.legacyTotal}
+                t={t}
+              />
+            }
+            settings={
+              <SettingsPanel
+                settings={settings}
+                onChange={handleSettingsChange}
+                onToggleEarTraining={handleEarTrainingToggle}
+                octaveNotation={ui.octaveNotation}
+                onOctaveNotationChange={(octaveNotation: OctaveNotation) =>
+                  setUi((previous) => ({
+                    ...previous,
+                    octaveNotation,
+                  }))
+                }
+                t={t}
+              />
+            }
+            exam={
+              <ExamPanel
+                exam={exam}
+                onStart={startExam}
+                onCancel={cancelExam}
+                onPrint={preparePaperExam}
+                t={t}
+              />
+            }
+            backup={
+              <BackupPanel
+                data={{
+                  mode: state.mode,
+                  profiles: state.profiles,
+                  legacyTotal: state.legacyTotal,
+                }}
+                ui={ui}
+                onImport={handleBackupImport}
+                status={backupStatus}
+                onStatusChange={setBackupStatus}
+                t={t}
+              />
+            }
+            reset={
+              <section className="panel reset-panel">
+                <h2>{t("reset")}</h2>
 
-            <div className="sidebar">
-              {exam === null ? (
-                <>
-                  <Scoreboard
-                    session={state.session}
-                    total={total}
-                    legacyTotal={state.legacyTotal}
-                    t={t}
-                  />
+                <div className="reset-actions">
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={resetSession}>
+                    {t("resetSession")}
+                  </button>
 
-                  <SettingsPanel
-                    settings={settings}
-                    onChange={handleSettingsChange}
-                    onToggleEarTraining={handleEarTrainingToggle}
-                    octaveNotation={ui.octaveNotation}
-                    onOctaveNotationChange={(octaveNotation: OctaveNotation) =>
-                      setUi((previous) => ({
-                        ...previous,
-                        octaveNotation,
-                      }))
-                    }
-                    t={t}
-                  />
-
-                  <ExamPanel
-                    exam={null}
-                    onStart={startExam}
-                    onCancel={cancelExam}
-                    onPrint={preparePaperExam}
-                    t={t}
-                  />
-
-                  <BackupPanel
-                    data={{
-                      mode: state.mode,
-                      profiles: state.profiles,
-                      legacyTotal: state.legacyTotal,
-                    }}
-                    ui={ui}
-                    onImport={handleBackupImport}
-                    t={t}
-                  />
-
-                  <section className="panel reset-panel">
-                    <h2>{t("reset")}</h2>
-
-                    <div className="reset-actions">
-                      <button
-                        type="button"
-                        className="button secondary"
-                        onClick={resetSession}>
-                        {t("resetSession")}
-                      </button>
-
-                      <button
-                        type="button"
-                        className="button danger"
-                        onClick={resetAll}>
-                        {t("resetAll")}
-                      </button>
-                    </div>
-                  </section>
-                </>
-              ) : (
-                <ExamPanel
-                  exam={exam}
-                  onStart={startExam}
-                  onCancel={cancelExam}
-                  onPrint={preparePaperExam}
-                  t={t}
-                />
-              )}
-            </div>
-          </div>
+                  <button
+                    type="button"
+                    className="button danger"
+                    onClick={resetAll}>
+                    {t("resetAll")}
+                  </button>
+                </div>
+              </section>
+            }
+          />
         )}
       </main>
 
