@@ -25,6 +25,9 @@ function questionTitle(paper: PaperExam, index: number): TranslationKey {
 
 export default function PaperExamView({ paper, onClose, t }: Props) {
   const [showAnswerKey, setShowAnswerKey] = useState(false);
+  const hasLongNotation = paper.questions.some(
+    ({ question }) => question.kind === "scale",
+  );
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -103,7 +106,12 @@ export default function PaperExamView({ paper, onClose, t }: Props) {
             ))}
           </ol>
         ) : (
-          <ol className="paper-question-list">
+          <ol
+            className={
+              hasLongNotation
+                ? "paper-question-list"
+                : "paper-question-list paper-question-list--compact"
+            }>
             {paper.questions.map((item, index) => (
               <li
                 key={index}
@@ -117,12 +125,11 @@ export default function PaperExamView({ paper, onClose, t }: Props) {
                   <strong>
                     {index + 1}. {t(questionTitle(paper, index))}
                   </strong>
-
-                  <small>{t(PRACTICE_COPY[item.sourceMode].heading)}</small>
                 </div>
 
                 <MusicStaff
                   question={item.question}
+                  variant="paper"
                   ariaLabel={t(PRACTICE_COPY[item.sourceMode].instruction)}
                 />
 

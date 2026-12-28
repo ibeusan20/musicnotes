@@ -20,7 +20,7 @@ built with React, TypeScript, Vite and VexFlow.
 - Mixed practice: combine selected exercise types in one session, using their individual settings and separate mixed-mode statistics
 - Exam mode: 10, 20 or 50 questions with delayed feedback, percentage scoring and a detailed answer review.
 - JSON backup and restore for all practice settings, statistics, legacy statistics, language and theme preferences.
-- Printable A4 exam worksheets with 10, 20 or 50 questions, including music notation and blank answer lines.
+- Printable A4 exam worksheets with 10, 20 or 50 questions, compact layouts, readable notation, answer lines and a separate answer key.
 - Automatic octave-based audio normalization for improved audibility on small speakers and headphones, preserving melodic intervals and chord voicing.
 - Key signature recognition: 15 major and 15 relative minor keys, with explicit major/minor prompts to avoid ambiguity.
 - Printable A4 exam worksheets with 10, 20 or 50 questions, including music notation, blank answer lines and a separate answer key.

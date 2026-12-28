@@ -16,11 +16,16 @@ import {
   type PracticeQuestion,
 } from "../domain/exercises";
 
-import { calculateStaffLayout, STAFF_HEIGHT } from "./staffLayout";
+import {
+  calculateStaffLayout,
+  STAFF_HEIGHT,
+  type StaffVariant,
+} from "./staffLayout";
 
 interface Props {
   question: PracticeQuestion;
   ariaLabel: string;
+  variant?: StaffVariant;
 }
 
 const ACCIDENTAL_SYMBOLS: Record<Exclude<AccidentalType, "none">, string> = {
@@ -31,7 +36,11 @@ const ACCIDENTAL_SYMBOLS: Record<Exclude<AccidentalType, "none">, string> = {
   "double-flat": "bb",
 };
 
-export default function MusicStaff({ question, ariaLabel }: Props) {
+export default function MusicStaff({
+  question,
+  ariaLabel,
+  variant = "interactive",
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isScale = question.kind === "scale";
@@ -59,7 +68,11 @@ export default function MusicStaff({ question, ariaLabel }: Props) {
     function draw() {
       if (!container) return;
 
-      const layout = calculateStaffLayout(question.kind, container.clientWidth);
+      const layout = calculateStaffLayout(
+        question.kind,
+        container.clientWidth,
+        variant,
+      );
 
       if (!layout) return;
 
@@ -159,16 +172,17 @@ export default function MusicStaff({ question, ariaLabel }: Props) {
       voice.draw(context, stave);
     }
 
-    const observer = new ResizeObserver(draw);
+    // Paper SVGs have fixed drawing dimensions; CSS handles their sizing.
+    const observer = variant === "paper" ? null : new ResizeObserver(draw);
 
-    observer.observe(container);
+    observer?.observe(container);
     draw();
 
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       container.replaceChildren();
     };
-  }, [question]);
+  }, [question, variant]);
 
   return (
     <div
@@ -178,7 +192,9 @@ export default function MusicStaff({ question, ariaLabel }: Props) {
       <div
         ref={containerRef}
         className="staff-canvas"
-        style={isDense ? undefined : { height: STAFF_HEIGHT }}
+        style={
+          isDense || variant === "paper" ? undefined : { height: STAFF_HEIGHT }
+        }
       />
     </div>
   );

@@ -65,3 +65,25 @@ describe("Responsive staff layout", () => {
     expect(STAFF_HEIGHT).toBe(185);
   });
 });
+
+describe("Paper staff layout", () => {
+  it.each([
+    ["note", 330, STAFF_SCALE, false],
+    ["interval", 330, STAFF_SCALE, false],
+    ["chord", 330, STAFF_SCALE, false],
+    ["key-signature", 330, 1, true],
+    ["scale", 660, 1, true],
+  ] as const)(
+    "keeps %s notation independent of the screen width",
+    (kind, rendererWidth, contextScale, fitToContainer) => {
+      for (const width of [0, 280, 390, 768, 1920]) {
+        expect(calculateStaffLayout(kind, width, "paper")).toEqual({
+          rendererWidth,
+          logicalWidth: rendererWidth / contextScale,
+          contextScale,
+          fitToContainer,
+        });
+      }
+    },
+  );
+});
