@@ -9,6 +9,19 @@ import {
   type TotalStats,
 } from "./statistics";
 
+import { questionSourceMode } from "./mixed";
+import type { OctaveNotation } from "./octaveNotation";
+
+import {
+  createMistake,
+  rememberMistake,
+  startMistakeReview,
+  submitMistakeReview,
+  nextMistakeReview,
+  type Mistake,
+  type MistakeReview,
+} from "./mistakes";
+
 export interface ModeProfile {
   settings: Settings;
   total: TotalStats;
@@ -45,10 +58,19 @@ export interface PracticeState {
   session: SessionStats;
   phase: "asking" | "answered";
   lastCorrect: boolean | null;
+  mistakes: Mistake[];
+  review: MistakeReview | null;
 }
 
 export type PracticeAction =
-  | { type: "submit"; correct: boolean }
+  | {
+      type: "submit";
+      correct: boolean;
+      octaveNotation?: OctaveNotation;
+    }
+  | { type: "start-review" }
+  | { type: "stop-review" }
+  | { type: "next-review" }
   | { type: "next"; question: PracticeQuestion }
   | {
       type: "change-settings";
@@ -69,6 +91,7 @@ export type PracticeAction =
       profiles: ModeProfiles;
       legacyTotal: TotalStats | null;
       question: PracticeQuestion;
+      mistakes?: Mistake[];
     };
 
 export function createPracticeState(
@@ -76,12 +99,15 @@ export function createPracticeState(
   profiles: ModeProfiles,
   legacyTotal: TotalStats | null,
   question: PracticeQuestion,
+  mistakes: Mistake[] = [],
 ): PracticeState {
   return {
     mode,
     profiles,
     legacyTotal,
     question,
+    mistakes,
+    review: null,
     session: emptySession(),
     phase: "asking",
     lastCorrect: null,
@@ -105,8 +131,47 @@ export function practiceReducer(
   state: PracticeState,
   action: PracticeAction,
 ): PracticeState {
+  if (
+    state.review &&
+    !["submit", "next-review", "stop-review", "restore-data"].includes(
+      action.type,
+    )
+  ) {
+    return state;
+  }
   switch (action.type) {
+    case "start-review":
+      return state.review
+        ? state
+        : {
+            ...state,
+            review: startMistakeReview(state.mistakes),
+          };
+
+    case "stop-review":
+      return {
+        ...state,
+        review: null,
+      };
+
+    case "next-review":
+      return state.review
+        ? {
+            ...state,
+            review: nextMistakeReview(state.mistakes, state.review),
+          }
+        : state;
+
     case "submit": {
+      if (state.review) {
+        if (state.review.phase !== "asking") return state;
+
+        return {
+          ...state,
+          ...submitMistakeReview(state.mistakes, state.review, action.correct),
+        };
+      }
+
       // One question may only be scored once.
       if (state.phase !== "asking") return state;
 
@@ -118,8 +183,24 @@ export function practiceReducer(
         action.correct,
       );
 
+      const sourceMode = questionSourceMode(state.mode, state.question);
+
+      const mistakes = action.correct
+        ? state.mistakes
+        : rememberMistake(
+            state.mistakes,
+            createMistake(
+              state.mode,
+              state.question,
+              state.profiles[sourceMode].settings,
+              action.octaveNotation ?? "scientific",
+              current.settings.earTraining,
+            ),
+          );
+
       return {
         ...state,
+        mistakes,
         session: updated.session,
         profiles: {
           ...state.profiles,
@@ -194,6 +275,9 @@ export function practiceReducer(
       return restart(
         {
           ...state,
+          mistakes: state.mistakes.filter(
+            (mistake) => mistake.originMode !== state.mode,
+          ),
           profiles: {
             ...state.profiles,
             [state.mode]: {
@@ -211,6 +295,7 @@ export function practiceReducer(
         action.profiles,
         action.legacyTotal,
         action.question,
+        action.mistakes,
       );
   }
 }

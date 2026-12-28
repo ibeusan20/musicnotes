@@ -5,8 +5,8 @@ import {
 } from "../domain/music";
 
 import { decodeStoredDataV2, STORAGE_KEY, type StoredData } from "./storage";
-
 import { UI_STORAGE_KEY, type UiPreferences } from "./uiPreferences";
+import { decodeMistakes } from "./mistakeStorage";
 
 const BACKUP_FORMAT = "musicnotes-backup";
 const BACKUP_VERSION = 1;
@@ -125,6 +125,7 @@ export function parseBackupJson(text: string): ParsedBackup {
 
   if (
     !decoded ||
+    decodeMistakes(storage.mistakes, true) === null ||
     storage.mode !== decoded.mode ||
     (storage.legacyTotal !== null && !isValidTotal(storage.legacyTotal))
   ) {

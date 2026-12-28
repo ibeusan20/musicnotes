@@ -9,6 +9,8 @@ import {
 
 import { createDefaultProfiles, type ModeProfiles } from "../domain/practice";
 import { emptyTotal, type TotalStats } from "../domain/statistics";
+import type { Mistake } from "../domain/mistakes";
+import { decodeMistakes } from "./mistakeStorage";
 
 export const LEGACY_STORAGE_KEY = "musicnotes.v1";
 export const STORAGE_KEY = "musicnotes.v2";
@@ -17,6 +19,9 @@ export interface StoredData {
   mode: PracticeMode;
   profiles: ModeProfiles;
   legacyTotal: TotalStats | null;
+
+  // Absent in older data and when the review list is empty.
+  mistakes?: Mistake[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -162,7 +167,10 @@ export function decodeStoredDataV2(value: unknown): StoredData | null {
     }
   }
 
+  const mistakes = decodeMistakes(value.mistakes) ?? [];
+
   return {
+    ...(mistakes.length > 0 ? { mistakes } : {}),
     mode: validMode(value.mode) ? value.mode : "notes",
     profiles,
     legacyTotal:
