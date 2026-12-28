@@ -3,11 +3,14 @@ import MusicStaff from "./MusicStaff";
 import type { PaperExam } from "../domain/paperExam";
 import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
 import type { Translate, TranslationKey } from "../i18n/translations";
+import { formatPracticeAnswer } from "../domain/exercises";
+import type { IntervalNotation } from "../domain/intervals";
 
 interface Props {
   paper: PaperExam;
   onClose: () => void;
   t: Translate;
+  intervalNotation: IntervalNotation;
 }
 
 function questionTitle(paper: PaperExam, index: number): TranslationKey {
@@ -23,7 +26,12 @@ function questionTitle(paper: PaperExam, index: number): TranslationKey {
   );
 }
 
-export default function PaperExamView({ paper, onClose, t }: Props) {
+export default function PaperExamView({
+  paper,
+  intervalNotation,
+  onClose,
+  t,
+}: Props) {
   const [showAnswerKey, setShowAnswerKey] = useState(false);
   const hasLongNotation = paper.questions.some(
     ({ question }) => question.kind === "scale",
@@ -102,7 +110,13 @@ export default function PaperExamView({ paper, onClose, t }: Props) {
         {showAnswerKey ? (
           <ol className="paper-answer-key-list">
             {paper.answerKey.map((answer, index) => (
-              <li key={index}>{answer}</li>
+              <li key={index}>
+                {formatPracticeAnswer(
+                  paper.questions[index].question,
+                  answer,
+                  intervalNotation,
+                )}
+              </li>
             ))}
           </ol>
         ) : (

@@ -16,6 +16,7 @@ import {
   generateIntervalQuestion,
   identifyInterval,
   type IntervalQuestion,
+  formatIntervalCode,
 } from "../src/domain/intervals";
 
 import { generatePracticeQuestion } from "../src/domain/exercises";
@@ -52,6 +53,10 @@ describe("Interval definitions", () => {
     expect(INTERVALS).toHaveLength(27);
 
     expect(new Set(INTERVALS.map((interval) => interval.code)).size).toBe(27);
+
+    expect(
+      new Set(INTERVALS.map((interval) => interval.internationalCode)).size,
+    ).toBe(27);
   });
 
   it("defines 15 common intervals", () => {
@@ -63,46 +68,58 @@ describe("Interval definitions", () => {
   });
 
   it.each([
-    ["č1", "C", 4, "none"],
-    ["pov1", "C", 4, "sharp"],
+    ["č1", "P1", "C", 4, "none"],
+    ["pov1", "A1", "C", 4, "sharp"],
 
-    ["sm2", "D", 4, "double-flat"],
-    ["m2", "D", 4, "flat"],
-    ["v2", "D", 4, "none"],
-    ["pov2", "D", 4, "sharp"],
+    ["sm2", "d2", "D", 4, "double-flat"],
+    ["m2", "m2", "D", 4, "flat"],
+    ["v2", "M2", "D", 4, "none"],
+    ["pov2", "A2", "D", 4, "sharp"],
 
-    ["sm3", "E", 4, "double-flat"],
-    ["m3", "E", 4, "flat"],
-    ["v3", "E", 4, "none"],
-    ["pov3", "E", 4, "sharp"],
+    ["sm3", "d3", "E", 4, "double-flat"],
+    ["m3", "m3", "E", 4, "flat"],
+    ["v3", "M3", "E", 4, "none"],
+    ["pov3", "A3", "E", 4, "sharp"],
 
-    ["sm4", "F", 4, "flat"],
-    ["č4", "F", 4, "none"],
-    ["pov4", "F", 4, "sharp"],
+    ["sm4", "d4", "F", 4, "flat"],
+    ["č4", "P4", "F", 4, "none"],
+    ["pov4", "A4", "F", 4, "sharp"],
 
-    ["sm5", "G", 4, "flat"],
-    ["č5", "G", 4, "none"],
-    ["pov5", "G", 4, "sharp"],
+    ["sm5", "d5", "G", 4, "flat"],
+    ["č5", "P5", "G", 4, "none"],
+    ["pov5", "A5", "G", 4, "sharp"],
 
-    ["sm6", "A", 4, "double-flat"],
-    ["m6", "A", 4, "flat"],
-    ["v6", "A", 4, "none"],
-    ["pov6", "A", 4, "sharp"],
+    ["sm6", "d6", "A", 4, "double-flat"],
+    ["m6", "m6", "A", 4, "flat"],
+    ["v6", "M6", "A", 4, "none"],
+    ["pov6", "A6", "A", 4, "sharp"],
 
-    ["sm7", "B", 4, "double-flat"],
-    ["m7", "B", 4, "flat"],
-    ["v7", "B", 4, "none"],
-    ["pov7", "B", 4, "sharp"],
+    ["sm7", "d7", "B", 4, "double-flat"],
+    ["m7", "m7", "B", 4, "flat"],
+    ["v7", "M7", "B", 4, "none"],
+    ["pov7", "A7", "B", 4, "sharp"],
 
-    ["sm8", "C", 5, "flat"],
-    ["č8", "C", 5, "none"],
-    ["pov8", "C", 5, "sharp"],
-  ] as const)("correctly identifies %s", (code, letter, octave, accidental) => {
-    const question = intervalQuestion(letter, octave, accidental);
+    ["sm8", "d8", "C", 5, "flat"],
+    ["č8", "P8", "C", 5, "none"],
+    ["pov8", "A8", "C", 5, "sharp"],
+  ] as const)(
+    "correctly identifies %s / %s",
+    (code, internationalCode, letter, octave, accidental) => {
+      const question = intervalQuestion(letter, octave, accidental);
 
-    expect(identifyInterval(question)).toBe(code);
-    expect(checkIntervalAnswer(code, question)).toBe("correct");
-  });
+      expect(identifyInterval(question)).toBe(code);
+
+      expect(formatIntervalCode(code, "croatian")).toBe(code);
+
+      expect(formatIntervalCode(code, "international")).toBe(internationalCode);
+
+      expect(checkIntervalAnswer(code, question)).toBe("correct");
+
+      expect(
+        checkIntervalAnswer(internationalCode, question, "international"),
+      ).toBe("correct");
+    },
+  );
 
   it("distinguishes augmented fourth and diminished fifth", () => {
     const augmentedFourth = intervalQuestion("F", 4, "sharp");
@@ -112,6 +129,14 @@ describe("Interval definitions", () => {
     expect(identifyInterval(diminishedFifth)).toBe("sm5");
     expect(checkIntervalAnswer("sm5", augmentedFourth)).toBe("incorrect");
     expect(checkIntervalAnswer("pov4", diminishedFifth)).toBe("incorrect");
+
+    expect(checkIntervalAnswer("A4", diminishedFifth, "international")).toBe(
+      "incorrect",
+    );
+
+    expect(checkIntervalAnswer("d5", augmentedFourth, "international")).toBe(
+      "incorrect",
+    );
   });
 
   it("does not classify unsupported compound intervals", () => {
@@ -135,6 +160,49 @@ describe("Interval answer validation", () => {
     expect(checkIntervalAnswer("v3", question)).toBe("incorrect");
     expect(checkIntervalAnswer("pov9", question)).toBe("invalid");
     expect(checkIntervalAnswer("", question)).toBe("invalid");
+  });
+
+  it("distinguishes English major and minor without changing Croatian input", () => {
+    const major = intervalQuestion("E", 4, "none");
+    const minor = intervalQuestion("E", 4, "flat");
+
+    expect(checkIntervalAnswer("M3", major, "international")).toBe("correct");
+
+    expect(checkIntervalAnswer("m3", major, "international")).toBe("incorrect");
+
+    expect(checkIntervalAnswer("m3", minor, "international")).toBe("correct");
+
+    expect(checkIntervalAnswer("M3", minor, "international")).toBe("incorrect");
+
+    expect(checkIntervalAnswer("M3", minor, "croatian")).toBe("correct");
+
+    expect(checkIntervalAnswer("V3", major, "croatian")).toBe("correct");
+
+    expect(checkIntervalAnswer("P5", question, "croatian")).toBe("invalid");
+  });
+
+  it("accepts unambiguous aliases and rejects unsupported international codes", () => {
+    expect(checkIntervalAnswer(" p 5 ", question, "international")).toBe(
+      "correct",
+    );
+
+    expect(checkIntervalAnswer(" Č 5 ", question, "international")).toBe(
+      "correct",
+    );
+
+    expect(checkIntervalAnswer("c5", question, "international")).toBe(
+      "correct",
+    );
+
+    expect(checkIntervalAnswer("A5", question, "international")).toBe(
+      "incorrect",
+    );
+
+    for (const answer of ["M5", "P3", "P9", ""]) {
+      expect(checkIntervalAnswer(answer, question, "international")).toBe(
+        "invalid",
+      );
+    }
   });
 });
 

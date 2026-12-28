@@ -38,6 +38,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   const practice = usePracticeSession();
   const { state, settings, total } = practice;
   const { ui, setUi, t } = useUiPreferences();
+  const intervalNotation = ui.language === "en" ? "international" : "croatian";
   const exams = useExamSession(state.mode, state.profiles, ui.octaveNotation);
   const { exam, paperExam } = exams;
   const isExamActive = exam !== null && exam.current !== null;
@@ -133,7 +134,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     event.preventDefault();
 
     if (exam !== null) {
-      const result = exams.submitAnswer(answer);
+      const result = exams.submitAnswer(answer, intervalNotation);
 
       if (result === null) return;
 
@@ -152,7 +153,11 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
       return;
     }
 
-    const result = practice.submitAnswer(answer, activeOctaveNotation);
+    const result = practice.submitAnswer(
+      answer,
+      activeOctaveNotation,
+      intervalNotation,
+    );
 
     if (result === "invalid") {
       setInputError(invalidAnswerKey);
@@ -207,7 +212,14 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   }
 
   if (paperExam !== null) {
-    return <PaperExamView paper={paperExam} onClose={exams.closePaper} t={t} />;
+    return (
+      <PaperExamView
+        paper={paperExam}
+        onClose={exams.closePaper}
+        intervalNotation={intervalNotation}
+        t={t}
+      />
+    );
   }
 
   return (
@@ -218,12 +230,22 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
         ui={ui}
         version={version}
         onSettingsChange={handleSettingsChange}
-        onLanguageChange={(language) =>
+        onLanguageChange={(language) => {
+          // Unsubmitted M/m answers may change meaning with the notation.
+          if (
+            language !== ui.language &&
+            question.kind === "interval" &&
+            !isAnswered
+          ) {
+            setAnswer("");
+            setInputError(null);
+          }
+
           setUi((previous) => ({
             ...previous,
             language,
-          }))
-        }
+          }));
+        }}
         onThemeChange={(theme) =>
           setUi((previous) => ({
             ...previous,
@@ -236,6 +258,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
       <main>
         {isExamFinished && exam ? (
           <ExamResults
+            intervalNotation={intervalNotation}
             exam={exam}
             onExit={cancelExam}
             onRestart={restartExam}
@@ -246,6 +269,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
             examActive={isExamActive}
             practice={
               <PracticePanel
+                intervalNotation={intervalNotation}
                 question={question}
                 questionMode={questionMode}
                 questionSettings={questionSettings}

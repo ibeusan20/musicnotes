@@ -9,6 +9,7 @@ import type { PracticeMode } from "../domain/music";
 import type { OctaveNotation } from "../domain/octaveNotation";
 import { createPaperExam, type PaperExam } from "../domain/paperExam";
 import type { ModeProfiles } from "../domain/practice";
+import type { IntervalNotation } from "../domain/intervals";
 
 export function useExamSession(
   mode: PracticeMode,
@@ -22,10 +23,10 @@ export function useExamSession(
     setExam(startExamSession(mode, profiles, length, octaveNotation));
   }
 
-  function submitAnswer(answer: string) {
+  function submitAnswer(answer: string, intervalNotation: IntervalNotation) {
     if (!exam?.current) return null;
 
-    const submission = submitExamAnswer(exam, answer);
+    const submission = submitExamAnswer(exam, answer, intervalNotation);
 
     if (submission.result !== "invalid") {
       setExam(submission.session);

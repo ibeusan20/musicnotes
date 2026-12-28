@@ -12,43 +12,57 @@ import { midiNumber } from "./audio";
 import type { AnswerResult } from "./quiz";
 
 export const INTERVALS = [
-  { code: "č1", degree: 1, semitones: 0 },
-  { code: "pov1", degree: 1, semitones: 1 },
+  { code: "č1", internationalCode: "P1", degree: 1, semitones: 0 },
+  { code: "pov1", internationalCode: "A1", degree: 1, semitones: 1 },
 
-  { code: "sm2", degree: 2, semitones: 0 },
-  { code: "m2", degree: 2, semitones: 1 },
-  { code: "v2", degree: 2, semitones: 2 },
-  { code: "pov2", degree: 2, semitones: 3 },
+  { code: "sm2", internationalCode: "d2", degree: 2, semitones: 0 },
+  { code: "m2", internationalCode: "m2", degree: 2, semitones: 1 },
+  { code: "v2", internationalCode: "M2", degree: 2, semitones: 2 },
+  { code: "pov2", internationalCode: "A2", degree: 2, semitones: 3 },
 
-  { code: "sm3", degree: 3, semitones: 2 },
-  { code: "m3", degree: 3, semitones: 3 },
-  { code: "v3", degree: 3, semitones: 4 },
-  { code: "pov3", degree: 3, semitones: 5 },
+  { code: "sm3", internationalCode: "d3", degree: 3, semitones: 2 },
+  { code: "m3", internationalCode: "m3", degree: 3, semitones: 3 },
+  { code: "v3", internationalCode: "M3", degree: 3, semitones: 4 },
+  { code: "pov3", internationalCode: "A3", degree: 3, semitones: 5 },
 
-  { code: "sm4", degree: 4, semitones: 4 },
-  { code: "č4", degree: 4, semitones: 5 },
-  { code: "pov4", degree: 4, semitones: 6 },
+  { code: "sm4", internationalCode: "d4", degree: 4, semitones: 4 },
+  { code: "č4", internationalCode: "P4", degree: 4, semitones: 5 },
+  { code: "pov4", internationalCode: "A4", degree: 4, semitones: 6 },
 
-  { code: "sm5", degree: 5, semitones: 6 },
-  { code: "č5", degree: 5, semitones: 7 },
-  { code: "pov5", degree: 5, semitones: 8 },
+  { code: "sm5", internationalCode: "d5", degree: 5, semitones: 6 },
+  { code: "č5", internationalCode: "P5", degree: 5, semitones: 7 },
+  { code: "pov5", internationalCode: "A5", degree: 5, semitones: 8 },
 
-  { code: "sm6", degree: 6, semitones: 7 },
-  { code: "m6", degree: 6, semitones: 8 },
-  { code: "v6", degree: 6, semitones: 9 },
-  { code: "pov6", degree: 6, semitones: 10 },
+  { code: "sm6", internationalCode: "d6", degree: 6, semitones: 7 },
+  { code: "m6", internationalCode: "m6", degree: 6, semitones: 8 },
+  { code: "v6", internationalCode: "M6", degree: 6, semitones: 9 },
+  { code: "pov6", internationalCode: "A6", degree: 6, semitones: 10 },
 
-  { code: "sm7", degree: 7, semitones: 9 },
-  { code: "m7", degree: 7, semitones: 10 },
-  { code: "v7", degree: 7, semitones: 11 },
-  { code: "pov7", degree: 7, semitones: 12 },
+  { code: "sm7", internationalCode: "d7", degree: 7, semitones: 9 },
+  { code: "m7", internationalCode: "m7", degree: 7, semitones: 10 },
+  { code: "v7", internationalCode: "M7", degree: 7, semitones: 11 },
+  { code: "pov7", internationalCode: "A7", degree: 7, semitones: 12 },
 
-  { code: "sm8", degree: 8, semitones: 11 },
-  { code: "č8", degree: 8, semitones: 12 },
-  { code: "pov8", degree: 8, semitones: 13 },
+  { code: "sm8", internationalCode: "d8", degree: 8, semitones: 11 },
+  { code: "č8", internationalCode: "P8", degree: 8, semitones: 12 },
+  { code: "pov8", internationalCode: "A8", degree: 8, semitones: 13 },
 ] as const;
 
 export type IntervalCode = (typeof INTERVALS)[number]["code"];
+
+export type IntervalNotation = "croatian" | "international";
+
+export function formatIntervalCode(
+  code: string,
+  notation: IntervalNotation,
+): string {
+  if (notation === "croatian") return code;
+
+  return (
+    INTERVALS.find((interval) => interval.code === code)?.internationalCode ??
+    code
+  );
+}
 
 export interface IntervalQuestion {
   first: Question;
@@ -185,18 +199,41 @@ export function generateIntervalQuestion(
   return group[Math.floor(Math.random() * group.length)];
 }
 
+function normalizeIntervalAnswer(
+  raw: string,
+  notation: IntervalNotation,
+): IntervalCode | null {
+  const input = raw.normalize("NFC").replace(/\s+/g, "");
+
+  if (notation === "international") {
+    // M and m are distinct. Other international prefixes are unambiguous.
+    const normalized = input
+      .replace(/^p/i, "P")
+      .replace(/^a/i, "A")
+      .replace(/^d/i, "d");
+
+    const interval = INTERVALS.find(
+      (item) => item.internationalCode === normalized,
+    );
+
+    if (interval) return interval.code;
+  }
+
+  // Preserve Croatian notation, including existing ASCII alternatives.
+  const lower = input.toLowerCase();
+  const answer = /^c([1458])$/.test(lower) ? `č${lower.slice(1)}` : lower;
+
+  return INTERVALS.find((item) => item.code === answer)?.code ?? null;
+}
+
 export function checkIntervalAnswer(
   raw: string,
   question: IntervalQuestion,
+  notation: IntervalNotation = "croatian",
 ): AnswerResult {
-  const input = raw.normalize("NFC").trim().toLowerCase().replace(/\s+/g, "");
+  const answer = normalizeIntervalAnswer(raw, notation);
 
-  // ASCII alternative for keyboards without the Croatian Č key.
-  const answer = /^c([1458])$/.test(input) ? `č${input.slice(1)}` : input;
-
-  if (!INTERVALS.some((item) => item.code === answer)) {
-    return "invalid";
-  }
+  if (answer === null) return "invalid";
 
   return answer === identifyInterval(question) ? "correct" : "incorrect";
 }
