@@ -5,8 +5,9 @@ import {
   practiceAnswerLabel,
   practiceQuestionClef,
   type PracticeQuestion,
+  formatPracticeAnswer,
 } from "../domain/exercises";
-import { INTERVALS } from "../domain/intervals";
+import { INTERVALS, type IntervalNotation } from "../domain/intervals";
 import type {
   Clef,
   ExerciseMode,
@@ -33,6 +34,7 @@ interface Props {
   lastCorrect: boolean | null;
   isExamActive: boolean;
   isAnswered: boolean;
+  intervalNotation: IntervalNotation;
 
   audio: {
     canPlay: boolean;
@@ -60,6 +62,7 @@ export default function PracticePanel({
   questionSettings,
   activeOctaveNotation,
   mode,
+  intervalNotation,
   lastCorrect,
   isExamActive,
   isAnswered,
@@ -104,9 +107,8 @@ export default function PracticePanel({
     question.kind === "chord" ? (
       <ChordSymbol code={correctAnswer} />
     ) : (
-      correctAnswer
+      formatPracticeAnswer(question, correctAnswer, intervalNotation)
     );
-
   const intervalDetails =
     question.kind === "interval"
       ? INTERVALS.find((item) => item.code === correctAnswer)

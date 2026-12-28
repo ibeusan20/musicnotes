@@ -9,15 +9,24 @@ import {
 
 import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
 import type { Translate } from "../i18n/translations";
+import { formatPracticeAnswer } from "../domain/exercises";
+import type { IntervalNotation } from "../domain/intervals";
 
 interface Props {
   exam: ExamSession;
   onExit: () => void;
   onRestart: () => void;
   t: Translate;
+  intervalNotation: IntervalNotation;
 }
 
-export default function ExamResults({ exam, onExit, onRestart, t }: Props) {
+export default function ExamResults({
+  exam,
+  intervalNotation,
+  onExit,
+  onRestart,
+  t,
+}: Props) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const correct = examCorrectCount(exam);
@@ -99,7 +108,12 @@ export default function ExamResults({ exam, onExit, onRestart, t }: Props) {
           </p>
 
           <p>
-            <strong>{t("examCorrectAnswer")}:</strong> {selected.expectedAnswer}
+            <strong>{t("examCorrectAnswer")}:</strong>{" "}
+            {formatPracticeAnswer(
+              selected.question,
+              selected.expectedAnswer,
+              intervalNotation,
+            )}
           </p>
         </div>
       )}

@@ -6,6 +6,7 @@ import type { OctaveNotation } from "../domain/octaveNotation";
 import { createPracticeState, practiceReducer } from "../domain/practice";
 import { loadStoredData, saveStoredData } from "../lib/storage";
 import { persistImportedBackup, type ParsedBackup } from "../lib/backup";
+import type { IntervalNotation } from "../domain/intervals";
 
 export function usePracticeSession() {
   const [state, dispatch] = useReducer(practiceReducer, undefined, () => {
@@ -46,7 +47,11 @@ export function usePracticeSession() {
     });
   }
 
-  function submitAnswer(answer: string, octaveNotation: OctaveNotation) {
+  function submitAnswer(
+    answer: string,
+    octaveNotation: OctaveNotation,
+    intervalNotation: IntervalNotation,
+  ) {
     const sourceMode = questionSourceMode(state.mode, state.question);
 
     const result = checkPracticeAnswer(
@@ -54,6 +59,7 @@ export function usePracticeSession() {
       state.question,
       state.profiles[sourceMode].settings,
       octaveNotation,
+      intervalNotation,
     );
 
     if (result !== "invalid") {

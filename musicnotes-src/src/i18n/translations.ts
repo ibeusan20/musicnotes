@@ -359,11 +359,11 @@ const en: Record<keyof typeof hr, string> = {
   intervalCommon: "Common (15 intervals)",
   intervalAll: "All (27 intervals)",
 
-  placeholderInterval: "E.g. č5, m3 or pov4",
-  invalidInterval: "Enter a valid interval code, e.g. č5, sm5 or pov4.",
+  placeholderInterval: "E.g. P5, m3 or M3",
+  invalidInterval: "Enter a valid interval code, e.g. P5, d5 or A4. M and m are distinct.",
   waitingInterval: "Enter the interval code and press Enter.",
   intervalHint:
-    "Read notes from left to right. č = perfect, m = minor, v = major, sm = diminished, pov = augmented.",
+    "Read notes from left to right. P = perfect, m = minor, M = major, d = diminished, A = augmented.",
   staffInstructionInterval: "Identify the interval between the two notes.",
 
   intervalStructure: "Interval structure",
