@@ -65,12 +65,13 @@ jobs:
           ref: main
           path: site
           token: ${{ secrets.SITE_REPO_TOKEN }}
-
+      
       # 8. Replace only the musicnotes directory
       - name: Replace published MusicNotes files
         run: |
           mkdir -p site/musicnotes
-          rsync -a --delete app/musicnotes-src/dist/ site/musicnotes/
+          rsync -a --checksum --delete app/musicnotes-src/dist/ site/musicnotes/
+          diff -qr app/musicnotes-src/dist/ site/musicnotes/
 
       # 9. Commit and push only if necessary
       - name: Commit and push only if files changed
