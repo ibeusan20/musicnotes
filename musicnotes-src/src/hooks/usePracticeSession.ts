@@ -66,6 +66,10 @@ export function usePracticeSession() {
     return result;
   }
 
+  function revealAnswer() {
+    dispatch({ type: "submit", correct: false });
+  }
+
   function toggleEarTraining(enabled: boolean) {
     if (state.mode === "keys") return;
 
@@ -131,6 +135,7 @@ export function usePracticeSession() {
     total,
     nextQuestion,
     submitAnswer,
+    revealAnswer,
     toggleEarTraining,
     changeSettings,
     resetSession,

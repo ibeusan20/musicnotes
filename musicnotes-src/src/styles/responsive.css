@@ -46,6 +46,19 @@
         white-space: nowrap;
     }
 
+    .answer-row--practice {
+        flex-wrap: wrap;
+    }
+
+    .answer-row--practice input {
+        flex: 1 1 100%;
+    }
+
+    .answer-row--practice .button {
+        flex: 1 1 0;
+        min-height: 44px;
+    }
+
     .feedback {
         min-height: 60px;
         margin-top: 12px;
@@ -119,7 +132,7 @@
         flex: 1 1 100%;
     }
 
-    .answer-row .button {
+    .answer-row:not(.answer-row--practice) .button {
         width: 100%;
     }
 

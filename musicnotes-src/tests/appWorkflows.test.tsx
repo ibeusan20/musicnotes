@@ -29,6 +29,7 @@ import { loadUiPreferences, saveUiPreferences } from "../src/lib/uiPreferences";
 import { privacyCopy } from "../src/i18n/privacy";
 import brandIcon from "../src/assets/branding/icon-192.png";
 import { version } from "../package.json";
+import { PRACTICE_MODES } from "../src/domain/music";
 
 vi.mock("../src/components/MusicStaff", () => ({
   default: ({ question }: { question: PracticeQuestion }) => (
@@ -909,6 +910,123 @@ describe("App workflows", () => {
       ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     },
   );
+
+  it.each(PRACTICE_MODES)(
+    "reveals the answer and scores one incorrect attempt in %s",
+    (mode) => {
+      const profiles = createDefaultProfiles();
+      profiles.mixed.settings.mixedModes = ["notes"];
+
+      saveStoredData({ mode, profiles, legacyTotal: null });
+      mount();
+
+      const question = currentQuestion();
+      const expected = currentAnswer();
+      const reveal = button(copy.dontKnow) as HTMLButtonElement;
+
+      fireEvent.click(reveal);
+
+      const feedback = screen.getByRole("status");
+      expect(feedback.textContent).toContain(copy.incorrectFeedback);
+      expect(feedback.textContent).toContain(expected);
+      expect(currentQuestion()).toEqual(question);
+
+      expect(reveal.disabled).toBe(true);
+      fireEvent.click(reveal);
+
+      const totals = loadStoredData().profiles;
+
+      expect(totals[mode].total).toMatchObject({
+        correct: 0,
+        incorrect: 1,
+      });
+
+      for (const otherMode of PRACTICE_MODES) {
+        if (otherMode !== mode) {
+          expect(totals[otherMode].total.incorrect).toBe(0);
+        }
+      }
+
+      const next = button(
+        questionSourceMode(mode, question) === "notes"
+          ? copy.next
+          : copy.nextQuestion,
+      );
+
+      expect(document.activeElement).toBe(next);
+
+      fireEvent.click(next);
+
+      expect(reveal.disabled).toBe(false);
+      expect(input().value).toBe("");
+      expect(loadStoredData().profiles[mode].total.incorrect).toBe(1);
+    },
+  );
+
+  it("clears invalid input, resets the streak and reveals ear-training notation", () => {
+    const profiles = createDefaultProfiles();
+    profiles.notes.settings.earTraining = true;
+    profiles.notes.settings.answerMode = "letter-octave";
+
+    saveStoredData({
+      mode: "notes",
+      profiles,
+      legacyTotal: null,
+    });
+
+    mount();
+    submit(currentAnswer());
+    fireEvent.click(button(copy.next));
+
+    expect(screen.getByText(copy.earTrainingPrompt)).toBeTruthy();
+
+    expect(screen.getByText(copy.streak).parentElement?.textContent).toBe(
+      `${copy.streak}1`,
+    );
+
+    submit("?");
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(loadStoredData().profiles.notes.total.incorrect).toBe(0);
+
+    const expected = currentAnswer();
+
+    fireEvent.click(button(copy.dontKnow));
+
+    expect(input().value).toBe("");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText(copy.earTrainingPrompt)).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain(expected);
+
+    expect(screen.getByText(copy.streak).parentElement?.textContent).toBe(
+      `${copy.streak}0`,
+    );
+
+    expect(loadStoredData().profiles.notes.total).toEqual({
+      correct: 1,
+      incorrect: 1,
+      bestStreak: 1,
+    });
+  });
+
+  it("localizes the reveal action and hides it during exams", () => {
+    mount();
+
+    fireEvent.change(screen.getByLabelText(copy.language), {
+      target: { value: "en" },
+    });
+
+    const en = translations.en;
+    expect(button(en.dontKnow)).toBeTruthy();
+
+    fireEvent.click(button(en.examStart));
+
+    expect(screen.queryByRole("button", { name: en.dontKnow })).toBeNull();
+
+    fireEvent.click(button(en.examCancel));
+
+    expect(button(en.dontKnow)).toBeTruthy();
+  });
 });
 
 describe("Privacy policy", () => {

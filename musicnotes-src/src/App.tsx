@@ -163,6 +163,14 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     setInputError(null);
   }
 
+  function handleRevealAnswer() {
+    if (exam !== null || isAnswered) return;
+
+    practice.revealAnswer();
+    setAnswer("");
+    setInputError(null);
+  }
+
   function handleEarTrainingToggle(enabled: boolean) {
     if (exam !== null) return;
 
@@ -257,6 +265,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                   },
                   handleSubmit,
                   nextQuestion,
+                  revealAnswer: handleRevealAnswer,
                 }}
                 t={t}
               />

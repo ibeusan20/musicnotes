@@ -258,6 +258,8 @@ const hr = {
 
   maxSharps: "Najviše povisilica u predznaku",
   maxFlats: "Najviše snizilica u predznaku",
+
+  dontKnow: "Ne znam",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -524,6 +526,8 @@ const en: Record<keyof typeof hr, string> = {
 
   maxSharps: "Maximum sharps in key signature",
   maxFlats: "Maximum flats in key signature",
+
+  dontKnow: "I don't know",
 };
 
 export type Language = "hr" | "en";
