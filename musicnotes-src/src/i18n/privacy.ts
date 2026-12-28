@@ -1,4 +1,5 @@
 import type { Language } from "./translations";
+import { MAX_MISTAKES } from "../domain/mistakes";
 
 interface PrivacySection {
   title: string;
@@ -40,16 +41,16 @@ const GITHUB_PRIVACY =
 const FORMSPREE_PRIVACY = "https://formspree.io/legal/privacy-policy/";
 const AZOP = "https://azop.hr/zahtjev-za-utvrdivanje-povrede-prava/";
 
-export const PRIVACY_UPDATED = "2026-12-19";
+export const PRIVACY_UPDATED = "2026-12-28";
 
 export const privacyCopy: Record<Language, PrivacyContent> = {
   hr: {
     title: "Politika privatnosti",
-    updated: "Zadnja izmjena: 19. prosinca 2026.",
+    updated: "Zadnja izmjena: 28. prosinca 2026.",
     close: "Zatvori",
     clear: "Obriši lokalne podatke",
     clearConfirm:
-      "Zatvorite ostale kartice MusicNotesa. Obrisati spremljene postavke i statistiku te prekinuti trenutačnu vježbu ili ispit? Izvezene kopije ostaju sačuvane.",
+      "Zatvorite ostale kartice MusicNotesa. Obrisati spremljene postavke, statistiku i pogreške te prekinuti trenutačnu vježbu, ponavljanje ili ispit? Izvezene kopije ostaju sačuvane.",
     clearError:
       "Nije bilo moguće obrisati sve lokalne podatke. Provjerite postavke preglednika.",
     sections: [
@@ -66,7 +67,8 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
           "MusicNotes ne zahtijeva registraciju, ne postavlja kolačiće i ne koristi analitiku posjeta ni oglašavanje. Odgovori, statistika, postavke i sigurnosne kopije obrađuju se u pregledniku i ne šalju se na poslužitelj. Zvuk se generira lokalno, bez pristupa mikrofonu.",
           "Napredak i postavke automatski se spremaju u lokalnu pohranu preglednika (localStorage) radi nastavka vježbanja, a ne praćenja korisnika. Ako ti zapisi predstavljaju osobne podatke, osnova obrade je legitimni interes za pružanje te funkcionalnosti.",
           "Podaci nemaju automatski rok isteka. Možete ih obrisati gumbom Obriši lokalne podatke ili u pregledniku. Nakon brisanja aplikacija može ponovno spremiti zadane podatke.",
-          "Trenutačna sesija i rezultati ispita ne spremaju se trajno. Izvezene kopije i ispisi ostaju pod vašom kontrolom.",
+          `Za ponavljanje se lokalno čuva najviše ${MAX_MISTAKES} pogrešno riješenih pitanja i pripadajući kontekst vježbe, bez unesenog teksta odgovora. Ispravnim odgovorom u ponavljanju pitanje se uklanja; podaci su uključeni u sigurnosne kopije.`,
+          "Trenutačne sesije vježbanja i ponavljanja te rezultati ispita ne spremaju se trajno. Izvezene kopije i ispisi ostaju pod vašom kontrolom.",
         ],
       },
       {
@@ -112,11 +114,11 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
   },
   en: {
     title: "Privacy policy",
-    updated: "Last updated: 19 December 2026.",
+    updated: "Last updated: 28 December 2026.",
     close: "Close",
     clear: "Clear local data",
     clearConfirm:
-      "Close other MusicNotes tabs. Delete saved settings and statistics and interrupt your current practice or exam? Exported backups are not deleted.",
+      "Close other MusicNotes tabs. Delete saved settings, statistics and mistakes and interrupt your current practice, review or exam? Exported backups are not deleted.",
     clearError: "Could not delete all local data. Check your browser settings.",
     sections: [
       {
@@ -132,7 +134,8 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
           "MusicNotes requires no registration, sets no cookies and uses no visitor analytics or advertising. Answers, statistics, settings and backups are processed in your browser and are not sent to a server. Audio is generated locally without microphone access.",
           "Progress and preferences are saved automatically in browser storage (localStorage) to resume practice, not to track users. Where these records constitute personal data, the legal basis is the legitimate interest in providing that functionality.",
           "Data has no automatic expiry. You can delete it using Clear local data or through your browser. The application may save default data again after clearing.",
-          "Current sessions and exam results are not stored persistently. Exported backups and printouts remain under your control.",
+          `Up to ${MAX_MISTAKES} incorrectly answered questions and their exercise context are stored locally for review, without the entered answer text. Correct answers during review remove the corresponding questions; these data are included in backups.`,
+          "Current practice and review sessions and exam results are not stored persistently. Exported backups and printouts remain under your control.",
         ],
       },
       {
