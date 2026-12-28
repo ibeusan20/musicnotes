@@ -82,6 +82,45 @@ function mount() {
   );
 }
 
+function mockViewport(initialWidth: number) {
+  let width = initialWidth;
+  const listeners = new Set<() => void>();
+
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => {
+      const limit =
+        query === "(max-width: 760px)"
+          ? 760
+          : query === "(max-width: 1100px)"
+            ? 1100
+            : null;
+
+      return {
+        get matches() {
+          return limit !== null
+            ? width <= limit
+            : query === "(hover: hover) and (pointer: fine)";
+        },
+        media: query,
+        addEventListener: (_type: string, listener: () => void) => {
+          if (limit !== null) listeners.add(listener);
+        },
+        removeEventListener: (_type: string, listener: () => void) => {
+          listeners.delete(listener);
+        },
+      };
+    }),
+  );
+
+  return (nextWidth: number) => {
+    act(() => {
+      width = nextWidth;
+      for (const listener of [...listeners]) listener();
+    });
+  };
+}
+
 beforeEach(() => {
   localStorage.clear();
 
@@ -739,6 +778,137 @@ describe("App workflows", () => {
     expect(profiles.scales.settings.maxFlats).toBe(2);
     expect(profiles.keys.total.correct).toBe(1);
   });
+
+  it("reflows panels without losing practice, exam length or backup status", async () => {
+    const resize = mockViewport(1280);
+    mount();
+
+    const grid = document.querySelector(".main-grid")!;
+
+    const headings = (selector: string) =>
+      Array.from(
+        grid.querySelectorAll(`${selector} h2`),
+        (element) => element.textContent,
+      );
+
+    expect(headings(".secondary-column")).toEqual([copy.stats, copy.settings]);
+
+    expect(headings(".primary-tools")).toEqual([
+      copy.examTitle,
+      copy.backupTitle,
+      copy.reset,
+    ]);
+
+    const question = currentQuestion();
+    const answerInput = input();
+    const length = screen.getByLabelText(copy.examLength) as HTMLSelectElement;
+
+    fireEvent.change(answerInput, {
+      target: { value: "C" },
+    });
+
+    fireEvent.change(length, {
+      target: { value: "50" },
+    });
+
+    const file = new File(["invalid"], "backup.json");
+
+    Object.defineProperty(file, "text", {
+      value: async () => "invalid",
+    });
+
+    fireEvent.change(screen.getByLabelText(copy.backupImport), {
+      target: { files: [file] },
+    });
+
+    resize(1100);
+
+    expect(headings(".primary-tools")).toEqual([
+      copy.stats,
+      copy.examTitle,
+      copy.reset,
+    ]);
+
+    expect(headings(".secondary-column")).toEqual([
+      copy.settings,
+      copy.backupTitle,
+    ]);
+
+    expect(await screen.findByText(copy.backupInvalid)).toBeTruthy();
+
+    resize(760);
+
+    expect(grid.querySelector(".secondary-column")).toBeNull();
+
+    expect(headings(".primary-tools")).toEqual([
+      copy.stats,
+      copy.settings,
+      copy.examTitle,
+      copy.backupTitle,
+      copy.reset,
+    ]);
+
+    expect(screen.getByText(copy.backupInvalid)).toBeTruthy();
+
+    resize(1101);
+
+    expect(grid.classList.contains("main-grid--wide")).toBe(true);
+    expect(input()).toBe(answerInput);
+    expect(input().value).toBe("C");
+    expect(currentQuestion()).toEqual(question);
+    expect(screen.getByLabelText(copy.examLength)).toBe(length);
+    expect(length.value).toBe("50");
+    expect(screen.getByText(copy.backupInvalid)).toBeTruthy();
+  });
+
+  it("keeps the active exam and hides other panels across layout changes", () => {
+    const resize = mockViewport(1280);
+    mount();
+
+    startExam();
+    submit(currentAnswer(), copy.examSubmit);
+
+    const question = currentQuestion();
+    const grid = document.querySelector(".main-grid")!;
+
+    for (const width of [1100, 760, 1280]) {
+      resize(width);
+
+      expect(grid.classList.contains("main-grid--exam")).toBe(true);
+
+      expect(grid.querySelectorAll(".panel")).toHaveLength(2);
+
+      expect(
+        screen.queryByRole("heading", {
+          name: copy.settings,
+        }),
+      ).toBeNull();
+
+      expect(screen.getByText(/2 \/ 10/)).toBeTruthy();
+      expect(currentQuestion()).toEqual(question);
+    }
+  });
+
+  it.each([1280, 1024, 390])(
+    "renders settings before the exam panel at %ipx",
+    (width) => {
+      mockViewport(width);
+      mount();
+
+      const settings = screen.getByRole("heading", {
+        name: copy.settings,
+      });
+
+      const exam = screen.getByRole("heading", {
+        name: copy.examTitle,
+      });
+
+      expect(
+        settings.compareDocumentPosition(exam) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    },
+  );
 });
 
 describe("Privacy policy", () => {

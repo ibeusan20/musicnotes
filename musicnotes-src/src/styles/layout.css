@@ -30,6 +30,7 @@
 .home-link:hover {
     color: var(--text);
 }
+
 .app-header h1 {
     margin: 14px 0 6px;
     display: flex;
@@ -105,18 +106,61 @@
 /* Main content */
 
 .main-grid {
+    --panel-gap: 22px;
     display: grid;
-    grid-template-columns:
-        minmax(0, 1.55fr) minmax(315px, 1fr);
-    gap: 22px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(315px, 1fr);
+    grid-template-rows: min-content 1fr;
+    gap: var(--panel-gap);
     align-items: start;
 }
 
-.sidebar {
+.panel-column {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: var(--panel-gap);
+}
+
+/* Separate stacks; the secondary column never determines
+   the start of the tools. */
+.main-grid>.practice-panel {
+    grid-area: 1 / 1;
+}
+
+.secondary-column {
+    grid-area: 1 / 2 / 3;
+}
+
+.primary-tools {
+    grid-area: 2 / 1;
+}
+
+/* On medium screens the practice panel spans both columns. */
+.main-grid--medium {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+}
+
+.main-grid--medium>.practice-panel {
+    grid-column: 1 / -1;
+}
+
+.main-grid--medium>.secondary-column {
+    grid-area: 2 / 2;
+}
+
+.main-grid--compact,
+.main-grid--medium.main-grid--exam {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+}
+
+.main-grid--wide.main-grid--exam {
+    grid-template-rows: auto;
+}
+
+.main-grid--wide.main-grid--exam>.primary-tools {
+    grid-area: 1 / 2;
 }
 
 .panel {
@@ -160,4 +204,3 @@
     color: var(--tag-text);
     font-size: 0.8rem;
 }
-
