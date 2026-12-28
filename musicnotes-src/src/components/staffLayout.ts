@@ -6,6 +6,8 @@ export const STAFF_SCALE = 1.3;
 const MIN_SCALE_WIDTH = 660;
 const MIN_KEY_SIGNATURE_WIDTH = 330;
 
+export type StaffVariant = "interactive" | "paper";
+
 export interface StaffLayout {
   rendererWidth: number;
   logicalWidth: number;
@@ -25,14 +27,17 @@ export interface StaffLayout {
 export function calculateStaffLayout(
   kind: PracticeQuestion["kind"],
   containerWidth: number,
+  variant: StaffVariant = "interactive",
 ): StaffLayout | null {
-  if (!Number.isFinite(containerWidth) || containerWidth <= 0) {
-    return null;
-  }
+  // A paper SVG must retain the same proportions on every screen.
+  const width =
+    variant === "paper"
+      ? kind === "scale"
+        ? MIN_SCALE_WIDTH
+        : MIN_KEY_SIGNATURE_WIDTH
+      : Math.floor(containerWidth);
 
-  const width = Math.floor(containerWidth);
-
-  if (width <= 0) return null;
+  if (!Number.isFinite(width) || width <= 0) return null;
 
   const isScale = kind === "scale";
   const isKeySignature = kind === "key-signature";
