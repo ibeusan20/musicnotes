@@ -286,4 +286,32 @@ describe("Practice state machine", () => {
     expect(restored.session.correct).toBe(0);
     expect(restored.phase).toBe("asking");
   });
+
+  it("clears only the previous shared statistics", () => {
+    const state = {
+      ...practiceReducer(initialState(), {
+        type: "submit",
+        correct: true,
+      }),
+      legacyTotal: { correct: 3, incorrect: 0, bestStreak: 3 },
+    };
+
+    expect(
+      practiceReducer(state, { type: "reset-session", question }).legacyTotal,
+    ).toEqual(state.legacyTotal);
+
+    expect(
+      practiceReducer(state, { type: "reset-all", question }).legacyTotal,
+    ).toEqual(state.legacyTotal);
+
+    const cleared = practiceReducer(state, {
+      type: "clear-legacy-stats",
+    });
+
+    expect(cleared).toEqual({ ...state, legacyTotal: null });
+
+    expect(practiceReducer(cleared, { type: "clear-legacy-stats" })).toBe(
+      cleared,
+    );
+  });
 });
