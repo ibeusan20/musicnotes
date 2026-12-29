@@ -3,6 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "../src/domain/music";
 import { loadStoredData, saveStoredData } from "../src/lib/storage";
 import { createDefaultProfiles } from "../src/domain/practice";
+import {
+  localDateKey,
+  recordProgress,
+  shiftDate,
+} from "../src/domain/progress";
 
 function createStorage(): Storage {
   const data = new Map<string, string>();
@@ -110,6 +115,7 @@ describe("Lokalno spremanje", () => {
 
     expect(loadStoredData()).toEqual(migrated);
     expect(storage.getItem("musicnotes.v1")).not.toBeNull();
+    expect(migrated.progressHistory).toBeUndefined();
   });
 
   it("handles invalid JSON", () => {
@@ -461,5 +467,45 @@ describe("Lokalno spremanje", () => {
     });
 
     expect(storage.getItem("musicnotes.v1")).toBe("previous data");
+  });
+
+  it("persists progress without inventing history for existing totals", () => {
+    vi.stubGlobal("localStorage", createStorage());
+
+    const profiles = createDefaultProfiles();
+    profiles.notes.total.correct = 42;
+
+    const data = {
+      mode: "notes" as const,
+      profiles,
+      legacyTotal: null,
+    };
+
+    saveStoredData(data);
+
+    expect(loadStoredData()).toEqual(data);
+
+    const today = localDateKey();
+
+    const expired = recordProgress({}, "notes", true, shiftDate(today, -365));
+
+    const progressHistory = recordProgress({}, "mixed", true, today);
+
+    saveStoredData({
+      ...data,
+      progressHistory: {
+        ...expired,
+        ...progressHistory,
+      },
+    });
+
+    expect(loadStoredData()).toEqual({
+      ...data,
+      progressHistory,
+    });
+
+    expect(loadStoredData().profiles.notes.total.correct).toBe(42);
+
+    expect(loadStoredData().progressHistory?.notes).toBeUndefined();
   });
 });

@@ -1,0 +1,117 @@
+.progress-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: 12px;
+}
+
+.progress-controls .field {
+    min-width: 0;
+}
+
+.progress-summary {
+    margin-top: 20px;
+}
+
+.progress-summary strong {
+    overflow-wrap: anywhere;
+}
+
+.progress-figure {
+    margin: 0;
+}
+
+.progress-chart {
+    display: flex;
+    gap: 8px;
+    height: 128px;
+}
+
+.progress-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+}
+
+.progress-bars {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 1px;
+    padding: 1px 0;
+    border-block: 1px solid var(--border);
+}
+
+.progress-bar-slot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+    background: var(--surface);
+}
+
+.progress-bar {
+    display: block;
+    width: 100%;
+    max-width: 28px;
+    min-height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+}
+
+.progress-dates {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+.progress-details {
+    margin-top: 18px;
+}
+
+.progress-details summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.progress-details summary:focus-visible,
+.progress-table-wrap:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.progress-table-wrap {
+    max-height: 320px;
+    overflow: auto;
+    margin-top: 12px;
+}
+
+.progress-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-table caption {
+    margin-top: 0;
+    text-align: left;
+}
+
+.progress-table th,
+.progress-table td {
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+}
+
+.progress-table th:first-child {
+    text-align: left;
+    white-space: nowrap;
+}

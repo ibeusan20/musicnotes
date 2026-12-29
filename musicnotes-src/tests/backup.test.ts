@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDefaultProfiles } from "../src/domain/practice";
+import { localDateKey, recordProgress } from "../src/domain/progress";
 
 import {
   parseBackupJson,
@@ -142,5 +143,47 @@ describe("MusicNotes backup", () => {
     expect(() => parseBackupJson(JSON.stringify(backup))).toThrow(
       "Invalid octave notation preference.",
     );
+  });
+
+  it("round-trips history and accepts backups made before history existed", () => {
+    const data = sampleData();
+
+    const progressHistory = recordProgress({}, "mixed", false, localDateKey());
+
+    const updated = {
+      ...data,
+      progressHistory,
+    };
+
+    expect(parseBackupJson(serializeBackup(updated, ui)).stored).toEqual(
+      updated,
+    );
+
+    expect(parseBackupJson(serializeBackup(data, ui)).stored).toEqual(data);
+  });
+
+  it("rejects invalid or duplicate history in imported backups", () => {
+    const day = {
+      date: localDateKey(),
+      correct: 1,
+      incorrect: 0,
+      streak: 1,
+      bestStreak: 1,
+    };
+
+    for (const progressHistory of [
+      { notes: [{ ...day, date: "2026-02-30" }] },
+      { notes: [day, day] },
+      { mixed: [{ ...day, incorrect: -1 }] },
+      { unknown: [day] },
+    ]) {
+      const raw = JSON.parse(sampleJson());
+
+      raw.storage.progressHistory = progressHistory;
+
+      expect(() => parseBackupJson(JSON.stringify(raw))).toThrow(
+        "Invalid stored data.",
+      );
+    }
   });
 });

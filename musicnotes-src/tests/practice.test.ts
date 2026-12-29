@@ -46,11 +46,13 @@ describe("Practice state machine", () => {
   it("scores each question only once", () => {
     const first = practiceReducer(initialState(), {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
     const second = practiceReducer(first, {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -73,6 +75,7 @@ describe("Practice state machine", () => {
   it("advances after answering", () => {
     const answered = practiceReducer(initialState(), {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -89,6 +92,7 @@ describe("Practice state machine", () => {
   it("separates statistics between modes", () => {
     const answered = practiceReducer(initialState(), {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -116,6 +120,7 @@ describe("Practice state machine", () => {
 
     const scored = practiceReducer(switched, {
       type: "submit",
+      date: "2026-12-29",
       correct: false,
     });
 
@@ -146,6 +151,7 @@ describe("Practice state machine", () => {
   it("resets only the active mode's statistics", () => {
     const answered = practiceReducer(initialState(), {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -176,6 +182,7 @@ describe("Practice state machine", () => {
 
     const answered = practiceReducer(state, {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -206,6 +213,7 @@ describe("Practice state machine", () => {
 
     const answered = practiceReducer(state, {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -233,6 +241,7 @@ describe("Practice state machine", () => {
 
     const answered = practiceReducer(initial, {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -247,6 +256,7 @@ describe("Practice state machine", () => {
     // A second submission must not count twice.
     const repeated = practiceReducer(answered, {
       type: "submit",
+      date: "2026-12-29",
       correct: false,
     });
 
@@ -265,6 +275,7 @@ describe("Practice state machine", () => {
 
     const answered = practiceReducer(previous, {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -291,6 +302,7 @@ describe("Practice state machine", () => {
     const state = {
       ...practiceReducer(initialState(), {
         type: "submit",
+        date: "2026-12-29",
         correct: true,
       }),
       legacyTotal: { correct: 3, incorrect: 0, bestStreak: 3 },

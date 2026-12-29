@@ -181,7 +181,7 @@ const hr = {
   resetSession: "Resetiraj sesiju",
   resetAll: "Obriši statistiku i pogreške ovog načina",
   resetConfirm:
-    "Obrisati ukupnu statistiku i spremljene pogreške trenutačnog načina vježbanja? Ova radnja ne može se poništiti.",
+    "Obrisati ukupnu statistiku, povijest napretka i spremljene pogreške trenutačnog načina vježbanja? Ova radnja ne može se poništiti.",
 
   modeMixed: "Mješovito vježbanje",
   modeMixedShort: "Mješovito",
@@ -223,11 +223,11 @@ const hr = {
 
   backupTitle: "Sigurnosna kopija",
   backupHelp:
-    "Izvezi postavke, ukupnu statistiku i pogreške u JSON datoteku ili ih vrati iz prethodne kopije. Trenutačna sesija i ispiti nisu uključeni.",
+    "Izvezi postavke, ukupnu statistiku, povijest napretka i pogreške u JSON datoteku ili ih vrati iz prethodne kopije. Trenutačna sesija i ispiti nisu uključeni.",
   backupExport: "Izvezi podatke",
   backupImport: "Uvezi JSON datoteku",
   backupReplaceConfirm:
-    "Uvoz će zamijeniti sve trenutačne postavke, ukupnu statistiku i pogreške podacima iz datoteke. Želiš li nastaviti?",
+    "Uvoz će zamijeniti sve trenutačne postavke, ukupnu statistiku, povijest napretka i pogreške podacima iz datoteke. Želiš li nastaviti?",
   backupImported: "Podaci su uspješno uvezeni.",
   backupInvalid:
     "Datoteka nije valjana ili nije podržana MusicNotes sigurnosna kopija.",
@@ -275,6 +275,20 @@ const hr = {
   clearLegacyStats: "Obriši raniju zajedničku statistiku",
   clearLegacyStatsConfirm:
     "Obrisati raniju zajedničku statistiku? Statistika pojedinih načina vježbanja ostaje sačuvana. Ova radnja ne može se poništiti.",
+
+  progressTitle: "Povijest napretka",
+  progressMode: "Povijest za",
+  progressCurrentMode: "Trenutačni način",
+  progressPeriod: "Razdoblje",
+  progressDays: "Zadnjih {days} dana",
+  progressEmpty:
+    "Nema zabilježenih vježbi u odabranom razdoblju. Povijest se bilježi od uvođenja ove funkcionalnosti.",
+  progressDailyAccuracy: "Dnevna točnost",
+  progressChartHelp:
+    "Prazni stupci označavaju dane bez vježbanja, a crta pri dnu označava 0 % točnosti. Dnevni niz počinje iznova svakoga dana.",
+  progressDetails: "Prikaži dnevne rezultate",
+  progressDailyStats: "Dnevna statistika",
+  progressDate: "Datum",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -467,7 +481,7 @@ const en: Record<keyof typeof hr, string> = {
   resetSession: "Reset session",
   resetAll: "Clear this mode's statistics and mistakes",
   resetConfirm:
-    "Clear the all-time statistics and saved mistakes for the current practice mode? This action cannot be undone.",
+    "Clear the all-time statistics, progress history and saved mistakes for the current practice mode? This action cannot be undone.",
 
   modeMixed: "Mixed practice",
   modeMixedShort: "Mixed",
@@ -508,11 +522,11 @@ const en: Record<keyof typeof hr, string> = {
 
   backupTitle: "Backup",
   backupHelp:
-    "Export your settings, all-time statistics and mistakes to JSON, or restore a previous backup. Current sessions and exams are not included.",
+    "Export your settings, all-time statistics, progress history and mistakes to JSON, or restore a previous backup. Current sessions and exams are not included.",
   backupExport: "Export data",
   backupImport: "Import JSON file",
   backupReplaceConfirm:
-    "Importing will replace all current settings, all-time statistics and mistakes with the data from this file. Continue?",
+    "Importing will replace all current settings, all-time statistics, progress history and mistakes with the data from this file. Continue?",
   backupImported: "Data imported successfully.",
   backupInvalid: "Invalid file or unsupported MusicNotes backup.",
   backupTooLarge: "File is too large (maximum 1 MiB).",
@@ -560,6 +574,20 @@ const en: Record<keyof typeof hr, string> = {
   clearLegacyStats: "Clear previous shared statistics",
   clearLegacyStatsConfirm:
     "Clear previous shared statistics? Individual practice mode statistics will be preserved. This action cannot be undone.",
+
+  progressTitle: "Progress history",
+  progressMode: "History for",
+  progressCurrentMode: "Current mode",
+  progressPeriod: "Period",
+  progressDays: "Last {days} days",
+  progressEmpty:
+    "No practice recorded in this period. History is collected from the introduction of this feature.",
+  progressDailyAccuracy: "Daily accuracy",
+  progressChartHelp:
+    "Empty columns indicate days without practice; a line at the bottom indicates 0% accuracy. Daily streaks start over each day.",
+  progressDetails: "Show daily results",
+  progressDailyStats: "Daily statistics",
+  progressDate: "Date",
 };
 
 export type Language = "hr" | "en";

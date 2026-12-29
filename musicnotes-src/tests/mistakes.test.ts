@@ -17,6 +17,7 @@ import {
   DEFAULT_SETTINGS,
   type ExerciseMode,
   type Question,
+  PRACTICE_MODES,
 } from "../src/domain/music";
 import {
   createDefaultProfiles,
@@ -31,6 +32,12 @@ import {
 } from "../src/lib/backup";
 import { decodeMistakes } from "../src/lib/mistakeStorage";
 import { decodeStoredDataV2 } from "../src/lib/storage";
+import {
+  localDateKey,
+  shiftDate,
+  PROGRESS_RETENTION_DAYS,
+  type ProgressHistory,
+} from "../src/domain/progress";
 
 const c4: Question = {
   letter: "C",
@@ -119,6 +126,7 @@ describe("Mistake collection and review", () => {
 
       const wrong = practiceReducer(initial, {
         type: "submit",
+        date: "2026-12-29",
         correct: false,
         octaveNotation: "traditional",
       });
@@ -224,6 +232,7 @@ describe("Mistake collection and review", () => {
 
     state = practiceReducer(state, {
       type: "submit",
+      date: "2026-12-29",
       correct: false,
     });
 
@@ -233,6 +242,7 @@ describe("Mistake collection and review", () => {
     expect(
       practiceReducer(state, {
         type: "submit",
+        date: "2026-12-29",
         correct: true,
       }),
     ).toBe(state);
@@ -245,6 +255,7 @@ describe("Mistake collection and review", () => {
 
     state = practiceReducer(state, {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -256,6 +267,7 @@ describe("Mistake collection and review", () => {
 
     state = practiceReducer(state, {
       type: "submit",
+      date: "2026-12-29",
       correct: true,
     });
 
@@ -269,6 +281,7 @@ describe("Mistake collection and review", () => {
     expect(state.review).toBeNull();
     expect(state.profiles).toBe(initial.profiles);
     expect(state.session).toBe(initial.session);
+    expect(state.progressHistory).toBe(initial.progressHistory);
     expect(state.question).toBe(initial.question);
     expect(state.phase).toBe(initial.phase);
   });
@@ -465,7 +478,28 @@ describe("Mistake persistence", () => {
 
     expect(mistakes).toHaveLength(MAX_MISTAKES);
 
-    const data = { ...stored, mistakes };
+    const today = localDateKey();
+
+    const progressHistory: ProgressHistory = {};
+
+    for (const mode of PRACTICE_MODES) {
+      progressHistory[mode] = Array.from(
+        { length: PROGRESS_RETENTION_DAYS },
+        (_, index) => ({
+          date: shiftDate(today, index + 1 - PROGRESS_RETENTION_DAYS),
+          correct: 100_000,
+          incorrect: 100_000,
+          streak: 100_000,
+          bestStreak: 100_000,
+        }),
+      );
+    }
+
+    const data = {
+      ...stored,
+      mistakes,
+      progressHistory,
+    };
     const backup = serializeBackup(data, ui);
 
     expect(new TextEncoder().encode(backup).length).toBeLessThan(
