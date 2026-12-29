@@ -1,5 +1,6 @@
 import type { Language } from "./translations";
 import { MAX_MISTAKES } from "../domain/mistakes";
+import { PROGRESS_RETENTION_DAYS } from "../domain/progress";
 
 interface PrivacySection {
   title: string;
@@ -46,7 +47,7 @@ export const PRIVACY_UPDATED = "2026-12-28";
 export const privacyCopy: Record<Language, PrivacyContent> = {
   hr: {
     title: "Politika privatnosti",
-    updated: "Zadnja izmjena: 28. prosinca 2026.",
+    updated: "Zadnja izmjena: 29. prosinca 2026.",
     close: "Zatvori",
     clear: "Obriši lokalne podatke",
     clearConfirm:
@@ -66,8 +67,9 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
         paragraphs: [
           "MusicNotes ne zahtijeva registraciju, ne postavlja kolačiće i ne koristi analitiku posjeta ni oglašavanje. Odgovori, statistika, postavke i sigurnosne kopije obrađuju se u pregledniku i ne šalju se na poslužitelj. Zvuk se generira lokalno, bez pristupa mikrofonu.",
           "Napredak i postavke automatski se spremaju u lokalnu pohranu preglednika (localStorage) radi nastavka vježbanja, a ne praćenja korisnika. Ako ti zapisi predstavljaju osobne podatke, osnova obrade je legitimni interes za pružanje te funkcionalnosti.",
-          "Podaci nemaju automatski rok isteka. Možete ih obrisati gumbom Obriši lokalne podatke ili u pregledniku. Nakon brisanja aplikacija može ponovno spremiti zadane podatke.",
+          "Osim povijesti napretka, spremljeni podaci nemaju automatski rok isteka. Možete ih obrisati gumbom Obriši lokalne podatke ili u pregledniku. Nakon brisanja aplikacija može ponovno spremiti zadane podatke.",
           `Za ponavljanje se lokalno čuva najviše ${MAX_MISTAKES} pogrešno riješenih pitanja i pripadajući kontekst vježbe, bez unesenog teksta odgovora. Ispravnim odgovorom u ponavljanju pitanje se uklanja; podaci su uključeni u sigurnosne kopije.`,
+          `Povijest napretka čuva dnevne sažetke točnih i pogrešnih odgovora te nizova po načinu vježbanja, bez pojedinačnih odgovora. Čuva se najviše ${PROGRESS_RETENTION_DAYS} dnevnih zapisa po načinu; zapisi stariji od tog razdoblja uklanjaju se pri učitavanju ili bilježenju odgovora. Povijest je uključena u sigurnosne kopije.`,
           "Trenutačne sesije vježbanja i ponavljanja te rezultati ispita ne spremaju se trajno. Izvezene kopije i ispisi ostaju pod vašom kontrolom.",
         ],
       },
@@ -114,7 +116,7 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
   },
   en: {
     title: "Privacy policy",
-    updated: "Last updated: 28 December 2026.",
+    updated: "Last updated: 29 December 2026.",
     close: "Close",
     clear: "Clear local data",
     clearConfirm:
@@ -133,8 +135,9 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
         paragraphs: [
           "MusicNotes requires no registration, sets no cookies and uses no visitor analytics or advertising. Answers, statistics, settings and backups are processed in your browser and are not sent to a server. Audio is generated locally without microphone access.",
           "Progress and preferences are saved automatically in browser storage (localStorage) to resume practice, not to track users. Where these records constitute personal data, the legal basis is the legitimate interest in providing that functionality.",
-          "Data has no automatic expiry. You can delete it using Clear local data or through your browser. The application may save default data again after clearing.",
+          "Except for progress history, saved data has no automatic expiry. You can delete it using Clear local data or through your browser. The application may save default data again after clearing.",
           `Up to ${MAX_MISTAKES} incorrectly answered questions and their exercise context are stored locally for review, without the entered answer text. Correct answers during review remove the corresponding questions; these data are included in backups.`,
+          `Progress history stores daily summaries of correct and incorrect answers and streaks by practice mode, without individual answers. Up to ${PROGRESS_RETENTION_DAYS} daily records per mode are kept; records older than that period are removed when loading or recording answers. History is included in backups.`,
           "Current practice and review sessions and exam results are not stored persistently. Exported backups and printouts remain under your control.",
         ],
       },

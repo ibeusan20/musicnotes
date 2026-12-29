@@ -8,6 +8,7 @@ import { loadStoredData, saveStoredData } from "../lib/storage";
 import { persistImportedBackup, type ParsedBackup } from "../lib/backup";
 import type { IntervalNotation } from "../domain/intervals";
 import { mistakeSettings } from "../domain/mistakes";
+import { localDateKey } from "../domain/progress";
 
 export function usePracticeSession() {
   const [state, dispatch] = useReducer(practiceReducer, undefined, () => {
@@ -19,6 +20,7 @@ export function usePracticeSession() {
       saved.legacyTotal,
       generateQuestionForMode(saved.mode, saved.profiles),
       saved.mistakes,
+      saved.progressHistory,
     );
   });
 
@@ -30,9 +32,20 @@ export function usePracticeSession() {
       mode: state.mode,
       profiles: state.profiles,
       legacyTotal: state.legacyTotal,
+
       ...(state.mistakes.length > 0 ? { mistakes: state.mistakes } : {}),
+
+      ...(Object.keys(state.progressHistory).length > 0
+        ? { progressHistory: state.progressHistory }
+        : {}),
     });
-  }, [state.mode, state.profiles, state.legacyTotal, state.mistakes]);
+  }, [
+    state.mode,
+    state.profiles,
+    state.legacyTotal,
+    state.mistakes,
+    state.progressHistory,
+  ]);
 
   function createQuestion(nextSettings = settings) {
     return generateQuestionForMode(
@@ -79,6 +92,7 @@ export function usePracticeSession() {
     if (result !== "invalid") {
       dispatch({
         type: "submit",
+        date: localDateKey(),
         correct: result === "correct",
         octaveNotation,
       });
@@ -90,6 +104,7 @@ export function usePracticeSession() {
   function revealAnswer(octaveNotation: OctaveNotation) {
     dispatch({
       type: "submit",
+      date: localDateKey(),
       correct: false,
       octaveNotation,
     });

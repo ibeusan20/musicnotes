@@ -22,6 +22,8 @@ import {
   type MistakeReview,
 } from "./mistakes";
 
+import { recordProgress, type ProgressHistory } from "./progress";
+
 export interface ModeProfile {
   settings: Settings;
   total: TotalStats;
@@ -60,12 +62,14 @@ export interface PracticeState {
   lastCorrect: boolean | null;
   mistakes: Mistake[];
   review: MistakeReview | null;
+  progressHistory: ProgressHistory;
 }
 
 export type PracticeAction =
   | {
       type: "submit";
       correct: boolean;
+      date: string;
       octaveNotation?: OctaveNotation;
     }
   | { type: "start-review" }
@@ -92,6 +96,7 @@ export type PracticeAction =
       legacyTotal: TotalStats | null;
       question: PracticeQuestion;
       mistakes?: Mistake[];
+      progressHistory?: ProgressHistory;
     }
   | { type: "clear-legacy-stats" };
 
@@ -101,11 +106,13 @@ export function createPracticeState(
   legacyTotal: TotalStats | null,
   question: PracticeQuestion,
   mistakes: Mistake[] = [],
+  progressHistory: ProgressHistory = {},
 ): PracticeState {
   return {
     mode,
     profiles,
     legacyTotal,
+    progressHistory,
     question,
     mistakes,
     review: null,
@@ -202,6 +209,12 @@ export function practiceReducer(
       return {
         ...state,
         mistakes,
+        progressHistory: recordProgress(
+          state.progressHistory,
+          state.mode,
+          action.correct,
+          action.date,
+        ),
         session: updated.session,
         profiles: {
           ...state.profiles,
@@ -272,10 +285,15 @@ export function practiceReducer(
     case "reset-session":
       return restart(state, action.question);
 
-    case "reset-all":
+    case "reset-all": {
+      const progressHistory = { ...state.progressHistory };
+
+      delete progressHistory[state.mode];
+
       return restart(
         {
           ...state,
+          progressHistory,
           mistakes: state.mistakes.filter(
             (mistake) => mistake.originMode !== state.mode,
           ),
@@ -289,6 +307,7 @@ export function practiceReducer(
         },
         action.question,
       );
+    }
 
     case "clear-legacy-stats":
       return state.legacyTotal === null
@@ -302,6 +321,7 @@ export function practiceReducer(
         action.legacyTotal,
         action.question,
         action.mistakes,
+        action.progressHistory,
       );
   }
 }

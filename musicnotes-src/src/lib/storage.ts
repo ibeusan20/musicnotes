@@ -11,6 +11,8 @@ import { createDefaultProfiles, type ModeProfiles } from "../domain/practice";
 import { emptyTotal, type TotalStats } from "../domain/statistics";
 import type { Mistake } from "../domain/mistakes";
 import { decodeMistakes } from "./mistakeStorage";
+import type { ProgressHistory } from "../domain/progress";
+import { decodeProgressHistory } from "./progressStorage";
 
 export const LEGACY_STORAGE_KEY = "musicnotes.v1";
 export const STORAGE_KEY = "musicnotes.v2";
@@ -22,6 +24,8 @@ export interface StoredData {
 
   // Absent in older data and when the review list is empty.
   mistakes?: Mistake[];
+
+  progressHistory?: ProgressHistory;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -169,6 +173,8 @@ export function decodeStoredDataV2(value: unknown): StoredData | null {
 
   const mistakes = decodeMistakes(value.mistakes) ?? [];
 
+  const progressHistory = decodeProgressHistory(value.progressHistory) ?? {};
+
   return {
     ...(mistakes.length > 0 ? { mistakes } : {}),
     mode: validMode(value.mode) ? value.mode : "notes",
@@ -179,6 +185,7 @@ export function decodeStoredDataV2(value: unknown): StoredData | null {
         : isRecord(value.legacyTotal)
           ? parseTotal(value.legacyTotal)
           : null,
+    ...(Object.keys(progressHistory).length > 0 ? { progressHistory } : {}),
   };
 }
 

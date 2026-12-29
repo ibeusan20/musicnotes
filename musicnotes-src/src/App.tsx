@@ -24,6 +24,7 @@ import PracticeLayout from "./components/PracticeLayout";
 import type { TranslationKey } from "./i18n/translations";
 import MistakeReviewPanel from "./components/MistakeReviewPanel";
 import { mistakeSettings } from "./domain/mistakes";
+import ProgressPanel from "./components/ProgressPanel";
 
 export default function App() {
   const [resetKey, setResetKey] = useState(0);
@@ -356,6 +357,14 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                 t={t}
               />
             }
+            progress={
+              <ProgressPanel
+                history={state.progressHistory}
+                mode={state.mode}
+                language={ui.language}
+                t={t}
+              />
+            }
             settings={
               <SettingsPanel
                 settings={settings}
@@ -388,6 +397,9 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                   legacyTotal: state.legacyTotal,
                   ...(state.mistakes.length > 0
                     ? { mistakes: state.mistakes }
+                    : {}),
+                  ...(Object.keys(state.progressHistory).length > 0
+                    ? { progressHistory: state.progressHistory }
                     : {}),
                 }}
                 ui={ui}

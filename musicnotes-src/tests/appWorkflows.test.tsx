@@ -17,6 +17,11 @@ import {
   type PracticeQuestion,
 } from "../src/domain/exercises";
 import { questionSourceMode } from "../src/domain/mixed";
+import {
+  localDateKey,
+  recordProgress,
+  shiftDate,
+} from "../src/domain/progress";
 import { createDefaultProfiles } from "../src/domain/practice";
 import { translations } from "../src/i18n/translations";
 import { playEvents, stopPlayback } from "../src/lib/audio";
@@ -226,6 +231,8 @@ describe("App workflows", () => {
 
     expect(loadStoredData().profiles.mixed.total.correct).toBe(1);
     expect(loadStoredData().profiles.notes.total.correct).toBe(0);
+    expect(loadStoredData().progressHistory?.mixed?.[0].correct).toBe(1);
+    expect(loadStoredData().progressHistory?.notes).toBeUndefined();
   });
 
   it("resets the session without deleting totals and confirms clearing totals", () => {
@@ -615,6 +622,7 @@ describe("App workflows", () => {
     expect(loadUiPreferences().language).toBe("en");
     expect(currentQuestion().kind).toBe("interval");
   });
+
   it("renders the MusicNotes brand without duplicating its accessible name", () => {
     mount();
 
@@ -801,6 +809,7 @@ describe("App workflows", () => {
     expect(headings(".secondary-column")).toEqual([copy.stats, copy.settings]);
 
     expect(headings(".primary-tools")).toEqual([
+      copy.progressTitle,
       copy.reviewTitle,
       copy.examTitle,
       copy.backupTitle,
@@ -833,6 +842,7 @@ describe("App workflows", () => {
 
     expect(headings(".primary-tools")).toEqual([
       copy.stats,
+      copy.progressTitle,
       copy.reviewTitle,
       copy.examTitle,
       copy.reset,
@@ -851,6 +861,7 @@ describe("App workflows", () => {
     expect(headings(".primary-tools")).toEqual([
       copy.stats,
       copy.settings,
+      copy.progressTitle,
       copy.reviewTitle,
       copy.examTitle,
       copy.backupTitle,
@@ -1431,6 +1442,7 @@ describe("Privacy policy", () => {
 
     expect(loadStoredData().profiles.notes.total.correct).toBe(0);
     expect(loadStoredData().mistakes ?? []).toHaveLength(0);
+    expect(loadStoredData().progressHistory).toBeUndefined();
 
     expect(loadUiPreferences().theme).toBe("system");
 
@@ -1603,6 +1615,7 @@ describe("Mistake review workflows", () => {
 
     const original = currentQuestion();
     const totals = loadStoredData().profiles;
+    const history = loadStoredData().progressHistory;
 
     fireEvent.click(button(copy.reviewStart));
 
@@ -1626,6 +1639,7 @@ describe("Mistake review workflows", () => {
 
     expect(loadStoredData().mistakes).toHaveLength(1);
     expect(loadStoredData().profiles).toEqual(totals);
+    expect(loadStoredData().progressHistory).toEqual(history);
 
     fireEvent.click(button(copy.next));
 
@@ -1636,6 +1650,7 @@ describe("Mistake review workflows", () => {
     expect(loadStoredData().mistakes ?? []).toHaveLength(0);
     expect(screen.getByText(copy.reviewComplete)).toBeTruthy();
     expect(loadStoredData().profiles).toEqual(totals);
+    expect(loadStoredData().progressHistory).toEqual(history);
 
     fireEvent.click(button(copy.reviewStop));
 
@@ -1662,6 +1677,7 @@ describe("Mistake review workflows", () => {
     ).toBeNull();
 
     expect(loadStoredData().profiles.notes.total.incorrect).toBe(0);
+    expect(loadStoredData().progressHistory).toBeUndefined();
   });
 
   it("reviews mixed intervals with the current language and preserves the originating mode", () => {
@@ -1726,12 +1742,15 @@ describe("Mistake review workflows", () => {
 
     const profiles = createDefaultProfiles();
 
+    const progressHistory = recordProgress({}, "notes", false, localDateKey());
+
     const json = serializeBackup(
       {
         mode: "notes",
         profiles,
         legacyTotal: null,
         mistakes: [mistake],
+        progressHistory,
       },
       loadUiPreferences(),
     );
@@ -1751,6 +1770,7 @@ describe("Mistake review workflows", () => {
     });
 
     await waitFor(() => expect(loadStoredData().mistakes).toEqual([mistake]));
+    expect(loadStoredData().progressHistory).toEqual(progressHistory);
 
     expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(
       false,
@@ -1781,6 +1801,114 @@ describe("Mistake review workflows", () => {
       expect(loadStoredData().mistakes ?? []).toHaveLength(0),
     );
 
+    expect(loadStoredData().progressHistory).toBeUndefined();
+
     expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("Progress history workflows", () => {
+  it("records only valid practice attempts, persists them and renders daily results", () => {
+    const app = mount();
+
+    expect(screen.getByText(copy.progressEmpty)).toBeTruthy();
+
+    submit("?");
+
+    expect(loadStoredData().progressHistory).toBeUndefined();
+
+    submit(currentAnswer());
+    fireEvent.click(button(copy.next));
+    fireEvent.click(button(copy.dontKnow));
+
+    const today = localDateKey();
+
+    const history = {
+      notes: [
+        {
+          date: today,
+          correct: 1,
+          incorrect: 1,
+          streak: 0,
+          bestStreak: 1,
+        },
+      ],
+    };
+
+    expect(loadStoredData().progressHistory).toEqual(history);
+
+    app.unmount();
+    mount();
+
+    expect(loadStoredData().progressHistory).toEqual(history);
+
+    const panel = screen.getByRole("region", {
+      name: copy.progressTitle,
+    });
+
+    expect(within(panel).queryByText(copy.progressEmpty)).toBeNull();
+
+    expect(
+      within(panel.querySelector(".progress-summary")!).getByText("50%"),
+    ).toBeTruthy();
+
+    fireEvent.change(within(panel).getByLabelText(copy.progressPeriod), {
+      target: { value: "30" },
+    });
+
+    fireEvent.click(within(panel).getByText(copy.progressDetails));
+
+    expect(within(panel).getAllByRole("row")).toHaveLength(31);
+
+    fireEvent.change(within(panel).getByLabelText(copy.progressPeriod), {
+      target: { value: "90" },
+    });
+
+    expect(within(panel).getAllByRole("row")).toHaveLength(91);
+  });
+
+  it("filters history independently and resets only the active mode's history", () => {
+    const today = localDateKey();
+
+    let progressHistory = recordProgress({}, "notes", true, today);
+
+    progressHistory = recordProgress(
+      progressHistory,
+      "intervals",
+      false,
+      shiftDate(today, -10),
+    );
+
+    saveStoredData({
+      mode: "notes",
+      profiles: createDefaultProfiles(),
+      legacyTotal: null,
+      progressHistory,
+    });
+
+    mount();
+
+    fireEvent.change(screen.getByLabelText(copy.progressMode), {
+      target: { value: "intervals" },
+    });
+
+    expect(modeSelect().value).toBe("notes");
+    expect(screen.getByText(copy.progressEmpty)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(copy.progressPeriod), {
+      target: { value: "30" },
+    });
+
+    expect(screen.queryByText(copy.progressEmpty)).toBeNull();
+
+    fireEvent.click(button(copy.resetSession));
+
+    expect(loadStoredData().progressHistory).toEqual(progressHistory);
+
+    fireEvent.click(button(copy.resetAll));
+
+    expect(loadStoredData().progressHistory).toEqual({
+      intervals: progressHistory.intervals,
+    });
   });
 });

@@ -37,6 +37,7 @@ interface Props {
   examActive: boolean;
   reviewActive: boolean;
   review: ReactNode;
+  progress: ReactNode;
 }
 
 export default function PracticeLayout({
@@ -49,6 +50,7 @@ export default function PracticeLayout({
   examActive,
   reviewActive,
   review,
+  progress,
 }: Props) {
   const layout = useSyncExternalStore(subscribe, getLayout);
 
@@ -73,6 +75,8 @@ export default function PracticeLayout({
         {!focused && layout !== "wide" && statistics}
 
         {!focused && layout === "compact" && settings}
+
+        {!focused && progress}
 
         {!examActive && review}
 
