@@ -413,4 +413,53 @@ describe("Lokalno spremanje", () => {
       "chords",
     ]);
   });
+
+  it("removes the old v1 record after clearing shared statistics", () => {
+    const storage = createStorage();
+    vi.stubGlobal("localStorage", storage);
+
+    storage.setItem(
+      "musicnotes.v1",
+      JSON.stringify({
+        version: 1,
+        settings: DEFAULT_SETTINGS,
+        total: { correct: 3, incorrect: 0, bestStreak: 3 },
+      }),
+    );
+
+    const data = loadStoredData();
+    data.profiles.notes.total.correct = 6;
+
+    saveStoredData({ ...data, legacyTotal: null });
+
+    expect(loadStoredData()).toEqual({
+      ...data,
+      legacyTotal: null,
+    });
+
+    expect(storage.getItem("musicnotes.v1")).toBeNull();
+
+    storage.removeItem("musicnotes.v2");
+
+    expect(loadStoredData().legacyTotal).toBeNull();
+  });
+
+  it("keeps the v1 record if saving v2 fails", () => {
+    const storage = createStorage();
+    vi.stubGlobal("localStorage", storage);
+
+    storage.setItem("musicnotes.v1", "previous data");
+
+    vi.spyOn(storage, "setItem").mockImplementation(() => {
+      throw new Error("Storage blocked");
+    });
+
+    saveStoredData({
+      mode: "notes",
+      profiles: createDefaultProfiles(),
+      legacyTotal: null,
+    });
+
+    expect(storage.getItem("musicnotes.v1")).toBe("previous data");
+  });
 });

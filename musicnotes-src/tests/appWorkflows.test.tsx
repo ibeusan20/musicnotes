@@ -801,11 +801,11 @@ describe("App workflows", () => {
     expect(headings(".secondary-column")).toEqual([copy.stats, copy.settings]);
 
     expect(headings(".primary-tools")).toEqual([
-  copy.reviewTitle,
-  copy.examTitle,
-  copy.backupTitle,
-  copy.reset,
-]);
+      copy.reviewTitle,
+      copy.examTitle,
+      copy.backupTitle,
+      copy.reset,
+    ]);
 
     const question = currentQuestion();
     const answerInput = input();
@@ -832,11 +832,11 @@ describe("App workflows", () => {
     resize(1100);
 
     expect(headings(".primary-tools")).toEqual([
-  copy.stats,
-  copy.reviewTitle,
-  copy.examTitle,
-  copy.reset,
-]);
+      copy.stats,
+      copy.reviewTitle,
+      copy.examTitle,
+      copy.reset,
+    ]);
     expect(headings(".secondary-column")).toEqual([
       copy.settings,
       copy.backupTitle,
@@ -849,13 +849,13 @@ describe("App workflows", () => {
     expect(grid.querySelector(".secondary-column")).toBeNull();
 
     expect(headings(".primary-tools")).toEqual([
-  copy.stats,
-  copy.settings,
-  copy.reviewTitle,
-  copy.examTitle,
-  copy.backupTitle,
-  copy.reset,
-]);
+      copy.stats,
+      copy.settings,
+      copy.reviewTitle,
+      copy.examTitle,
+      copy.backupTitle,
+      copy.reset,
+    ]);
 
     expect(screen.getByText(copy.backupInvalid)).toBeTruthy();
 
@@ -1395,16 +1395,23 @@ describe("Privacy policy", () => {
   });
 
   it("clears only MusicNotes history and resets the running app", () => {
-    localStorage.setItem("musicnotes.v1", "legacy");
+    localStorage.setItem(
+      "musicnotes.v1",
+      JSON.stringify({
+        version: 1,
+        settings: DEFAULT_SETTINGS,
+        total: { correct: 3, incorrect: 0, bestStreak: 3 },
+      }),
+    );
     localStorage.setItem("unrelated", "keep");
 
     mount();
 
     submit(currentAnswer());
     fireEvent.click(button(copy.next));
-fireEvent.click(button(copy.dontKnow));
+    fireEvent.click(button(copy.dontKnow));
 
-expect(loadStoredData().mistakes).toHaveLength(1);
+    expect(loadStoredData().mistakes).toHaveLength(1);
 
     fireEvent.change(screen.getByLabelText(copy.appearance), {
       target: { value: "dark" },
@@ -1459,6 +1466,75 @@ expect(loadStoredData().mistakes).toHaveLength(1);
 
     expect(loadStoredData().profiles.notes.total.correct).toBe(1);
   });
+
+  it("clears shared legacy statistics independently and persists the change", () => {
+    const legacyTotal = {
+      correct: 3,
+      incorrect: 0,
+      bestStreak: 3,
+    };
+
+    localStorage.setItem(
+      "musicnotes.v1",
+      JSON.stringify({
+        version: 1,
+        settings: DEFAULT_SETTINGS,
+        total: legacyTotal,
+      }),
+    );
+
+    const app = mount();
+
+    expect(screen.getByText(/^Ranija zajednička statistika:/)).toBeTruthy();
+
+    submit(currentAnswer());
+    fireEvent.click(button(copy.next));
+    fireEvent.click(button(copy.dontKnow));
+
+    const before = loadStoredData();
+    const question = currentQuestion();
+    const preferences = loadUiPreferences();
+
+    vi.mocked(window.confirm).mockReturnValueOnce(false);
+
+    fireEvent.click(button(copy.clearLegacyStats));
+
+    expect(loadStoredData()).toEqual(before);
+
+    fireEvent.click(button(copy.clearLegacyStats));
+
+    expect(loadStoredData()).toEqual({
+      ...before,
+      legacyTotal: null,
+    });
+
+    expect(loadUiPreferences()).toEqual(preferences);
+    expect(currentQuestion()).toEqual(question);
+
+    expect(localStorage.getItem("musicnotes.v1")).toBeNull();
+
+    expect(screen.queryByText(/^Ranija zajednička statistika:/)).toBeNull();
+
+    expect(
+      screen.queryByRole("button", {
+        name: copy.clearLegacyStats,
+      }),
+    ).toBeNull();
+
+    app.unmount();
+    mount();
+
+    expect(loadStoredData()).toEqual({
+      ...before,
+      legacyTotal: null,
+    });
+
+    expect(
+      screen.queryByRole("button", {
+        name: copy.clearLegacyStats,
+      }),
+    ).toBeNull();
+  });
 });
 
 describe("Mistake review workflows", () => {
@@ -1474,9 +1550,7 @@ describe("Mistake review workflows", () => {
 
     submit(correct.toLowerCase() === "c" ? "D" : "C");
 
-    expect(loadStoredData().mistakes?.[0].question).toEqual(
-      question,
-    );
+    expect(loadStoredData().mistakes?.[0].question).toEqual(question);
 
     fireEvent.click(button(copy.next));
     submit(currentAnswer());
@@ -1499,9 +1573,7 @@ describe("Mistake review workflows", () => {
 
     const first = mount();
 
-    expect(
-      (button(copy.reviewStart) as HTMLButtonElement).disabled,
-    ).toBe(true);
+    expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(true);
 
     const question = currentQuestion();
     const expected = currentAnswer();
@@ -1536,9 +1608,7 @@ describe("Mistake review workflows", () => {
 
     expect(currentQuestion()).toEqual(question);
 
-    expect(input().placeholder).toBe(
-      copy.placeholderOctaveTraditional,
-    );
+    expect(input().placeholder).toBe(copy.placeholderOctaveTraditional);
 
     expect(modeSelect().disabled).toBe(true);
 
@@ -1572,9 +1642,7 @@ describe("Mistake review workflows", () => {
     expect(currentQuestion()).toEqual(original);
     expect(modeSelect().disabled).toBe(false);
 
-    expect(
-      (button(copy.reviewStart) as HTMLButtonElement).disabled,
-    ).toBe(true);
+    expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("does not collect exam answers and keeps review unavailable during exams", () => {
@@ -1583,10 +1651,7 @@ describe("Mistake review workflows", () => {
 
     const expected = currentAnswer();
 
-    submit(
-      expected.toLowerCase() === "c" ? "D" : "C",
-      copy.examSubmit,
-    );
+    submit(expected.toLowerCase() === "c" ? "D" : "C", copy.examSubmit);
 
     expect(loadStoredData().mistakes ?? []).toHaveLength(0);
 
@@ -1619,9 +1684,9 @@ describe("Mistake review workflows", () => {
 
     expect(loadStoredData().mistakes?.[0].originMode).toBe("mixed");
 
-    expect(
-      loadStoredData().mistakes?.[0].question.sourceMode,
-    ).toBe("intervals");
+    expect(loadStoredData().mistakes?.[0].question.sourceMode).toBe(
+      "intervals",
+    );
 
     fireEvent.click(button(copy.reviewStart));
 
@@ -1633,10 +1698,7 @@ describe("Mistake review workflows", () => {
 
     expect(currentQuestion()).toEqual(question);
 
-    submit(
-      formatPracticeAnswer(question, answer, "international"),
-      en.check,
-    );
+    submit(formatPracticeAnswer(question, answer, "international"), en.check);
 
     expect(loadStoredData().mistakes ?? []).toHaveLength(0);
     expect(loadStoredData().profiles.mixed.total.incorrect).toBe(1);
@@ -1688,13 +1750,11 @@ describe("Mistake review workflows", () => {
       target: { files: [file] },
     });
 
-    await waitFor(() =>
-      expect(loadStoredData().mistakes).toEqual([mistake]),
-    );
+    await waitFor(() => expect(loadStoredData().mistakes).toEqual([mistake]));
 
-    expect(
-      (button(copy.reviewStart) as HTMLButtonElement).disabled,
-    ).toBe(false);
+    expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
 
     const olderJson = serializeBackup(
       {
@@ -1721,8 +1781,6 @@ describe("Mistake review workflows", () => {
       expect(loadStoredData().mistakes ?? []).toHaveLength(0),
     );
 
-    expect(
-      (button(copy.reviewStart) as HTMLButtonElement).disabled,
-    ).toBe(true);
+    expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(true);
   });
 });

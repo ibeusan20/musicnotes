@@ -248,6 +248,12 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     practice.resetAll();
   }
 
+  function clearLegacyStats() {
+    if (!window.confirm(t("clearLegacyStatsConfirm"))) return;
+
+    practice.clearLegacyStats();
+  }
+
   if (paperExam !== null) {
     return (
       <PaperExamView
@@ -409,6 +415,17 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                     onClick={resetAll}>
                     {t("resetAll")}
                   </button>
+
+                  {state.legacyTotal &&
+                    state.legacyTotal.correct + state.legacyTotal.incorrect >
+                      0 && (
+                      <button
+                        type="button"
+                        className="button danger"
+                        onClick={clearLegacyStats}>
+                        {t("clearLegacyStats")}
+                      </button>
+                    )}
                 </div>
               </section>
             }

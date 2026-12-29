@@ -276,6 +276,11 @@ export function saveStoredData(data: StoredData): void {
         ...data,
       }),
     );
+
+    // Remove the obsolete v1 record only after saving v2 successfully.
+    if (data.legacyTotal === null) {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    }
   } catch {
     // The application continues without local storage.
   }

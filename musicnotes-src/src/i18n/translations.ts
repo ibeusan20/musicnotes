@@ -271,6 +271,10 @@ const hr = {
   maxFlats: "Najviše snizilica u predznaku",
 
   dontKnow: "Ne znam",
+
+  clearLegacyStats: "Obriši raniju zajedničku statistiku",
+  clearLegacyStatsConfirm:
+    "Obrisati raniju zajedničku statistiku? Statistika pojedinih načina vježbanja ostaje sačuvana. Ova radnja ne može se poništiti.",
 } as const;
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -552,6 +556,10 @@ const en: Record<keyof typeof hr, string> = {
   maxFlats: "Maximum flats in key signature",
 
   dontKnow: "I don't know",
+
+  clearLegacyStats: "Clear previous shared statistics",
+  clearLegacyStatsConfirm:
+    "Clear previous shared statistics? Individual practice mode statistics will be preserved. This action cannot be undone.",
 };
 
 export type Language = "hr" | "en";

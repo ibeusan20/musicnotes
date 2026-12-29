@@ -92,7 +92,8 @@ export type PracticeAction =
       legacyTotal: TotalStats | null;
       question: PracticeQuestion;
       mistakes?: Mistake[];
-    };
+    }
+  | { type: "clear-legacy-stats" };
 
 export function createPracticeState(
   mode: PracticeMode,
@@ -288,6 +289,11 @@ export function practiceReducer(
         },
         action.question,
       );
+
+    case "clear-legacy-stats":
+      return state.legacyTotal === null
+        ? state
+        : { ...state, legacyTotal: null };
 
     case "restore-data":
       return createPracticeState(

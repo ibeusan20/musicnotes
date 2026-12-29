@@ -146,6 +146,10 @@ export function usePracticeSession() {
     });
   }
 
+  function clearLegacyStats() {
+    dispatch({ type: "clear-legacy-stats" });
+  }
+
   function restoreBackup(backup: ParsedBackup) {
     const question = generateQuestionForMode(
       backup.stored.mode,
@@ -173,6 +177,7 @@ export function usePracticeSession() {
     changeSettings,
     resetSession,
     resetAll,
+    clearLegacyStats,
     restoreBackup,
     startReview,
     stopReview,
