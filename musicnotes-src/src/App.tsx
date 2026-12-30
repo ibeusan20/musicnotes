@@ -20,6 +20,7 @@ import type { ParsedBackup } from "./lib/backup";
 import { version } from "../package.json";
 import "./App.css";
 import PrivacyPolicy from "./components/PrivacyPolicy";
+import ContactForm from "./components/ContactForm";
 import PracticeLayout from "./components/PracticeLayout";
 import type { TranslationKey } from "./i18n/translations";
 import MistakeReviewPanel from "./components/MistakeReviewPanel";
@@ -453,6 +454,8 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
         <span>{t("storageNotice")}</span>
         <span>-</span>
         <PrivacyPolicy language={ui.language} onReset={onReset} />
+        <span>-</span>
+        <ContactForm t={t} />
         <span>-</span>
         <span>© 2026 Ivan Beusan</span>
       </footer>

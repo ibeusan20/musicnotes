@@ -1,0 +1,105 @@
+.contact-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.contact-dialog {
+    width: min(520px, calc(100% - 24px));
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: auto;
+    padding: clamp(16px, 4vw, 24px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--panel);
+    color: var(--text);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+}
+
+.contact-dialog::backdrop {
+    background: rgb(0 0 0 / 0.62);
+}
+
+body:has(.contact-dialog[open]) {
+    overflow: hidden;
+}
+
+.contact-dialog h2 {
+    margin: 0 0 20px;
+    font-size: 1.35rem;
+}
+
+.contact-form,
+.contact-form fieldset {
+    display: grid;
+    gap: 16px;
+}
+
+.contact-form fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.contact-form input:not([type="hidden"]),
+.contact-form textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 9px;
+    background: var(--input);
+    color: var(--text);
+    font: inherit;
+}
+
+.contact-form textarea {
+    resize: vertical;
+}
+
+.contact-form textarea:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.contact-notice,
+.contact-status {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.contact-notice a {
+    color: var(--accent);
+    text-underline-offset: 0.18em;
+}
+
+.contact-status.contactSuccess {
+    color: var(--positive);
+}
+
+.contact-status.contactError,
+.contact-status.contactEmpty {
+    color: var(--danger-text);
+}
+
+.contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+@media print {
+    .contact-dialog {
+        display: none !important;
+    }
+}

@@ -42,12 +42,12 @@ const GITHUB_PRIVACY =
 const FORMSPREE_PRIVACY = "https://formspree.io/legal/privacy-policy/";
 const AZOP = "https://azop.hr/zahtjev-za-utvrdivanje-povrede-prava/";
 
-export const PRIVACY_UPDATED = "2026-12-28";
+export const PRIVACY_UPDATED = "2026-12-30";
 
 export const privacyCopy: Record<Language, PrivacyContent> = {
   hr: {
     title: "Politika privatnosti",
-    updated: "Zadnja izmjena: 29. prosinca 2026.",
+    updated: "Zadnja izmjena: 30. prosinca 2026.",
     close: "Zatvori",
     clear: "Obriši lokalne podatke",
     clearConfirm:
@@ -58,7 +58,7 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
       {
         title: "1. Voditelj obrade i kontakt",
         paragraphs: [
-          "Voditelj obrade je Ivan Beusan, Hrvatska. Za pitanja o privatnosti ili ostvarivanje prava koristite kontaktni obrazac na osobnoj stranici (gumb Kontakt). Ova politika odnosi se na MusicNotes.",
+          "Voditelj obrade je Ivan Beusan, Hrvatska. Za pitanja o privatnosti ili ostvarivanje prava koristite kontaktni obrazac na dnu MusicNotesa ili na osobnoj stranici (gumb Kontakt). Ova politika odnosi se na MusicNotes.",
         ],
         links: [{ label: "Kontakt", href: CONTACT }],
       },
@@ -86,7 +86,7 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
       {
         title: "4. Kontaktni obrazac",
         paragraphs: [
-          "Uporaba obrasca je dobrovoljna. Ime, e-mail i poruka obrađuju se radi odgovora na upit (legitimni interes) ili ostvarivanja prava (pravna obveza). Za odgovor je potrebna valjana kontaktna adresa.",
+          "Uporaba obrasca je dobrovoljna. E-mail, poruka i ime (ako je uneseno) obrađuju se radi odgovora na upit (legitimni interes) ili ostvarivanja prava (pravna obveza). Za odgovor je potrebna valjana kontaktna adresa. Obrazac ne šalje statistiku ni podatke o vježbanju.",
           "Podatke primaju voditelj obrade, Formspree i pružatelji e-pošte. Formspree može obrađivati podatke izvan EGP-a, uključujući SAD, te navodi standardne ugovorne klauzule kao zaštitnu mjeru.",
           "Upiti se čuvaju do njihova rješavanja, a dulje samo radi dokazivanja postupanja, pravnih obveza ili pravnih zahtjeva. Zapisi u Formspreeju ostaju do brisanja.",
         ],
@@ -116,7 +116,7 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
   },
   en: {
     title: "Privacy policy",
-    updated: "Last updated: 29 December 2026.",
+    updated: "Last updated: 30 December 2026.",
     close: "Close",
     clear: "Clear local data",
     clearConfirm:
@@ -126,7 +126,7 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
       {
         title: "1. Data controller and contact",
         paragraphs: [
-          "The data controller is Ivan Beusan, Croatia. For privacy enquiries or to exercise your rights, use the contact form on the personal website (Contact button). This policy applies to MusicNotes.",
+          "The data controller is Ivan Beusan, Croatia. For privacy enquiries or to exercise your rights, use the contact form at the bottom of MusicNotes or on the personal website (Contact button). This policy applies to MusicNotes.",
         ],
         links: [{ label: "Contact", href: CONTACT }],
       },
@@ -152,7 +152,7 @@ export const privacyCopy: Record<Language, PrivacyContent> = {
       {
         title: "4. Contact form",
         paragraphs: [
-          "Using the form is voluntary. Your name, email and message are processed to respond to enquiries (legitimate interest) or handle rights requests (legal obligation). A valid contact address is required for a response.",
+          "Using the form is voluntary. Your email, message and name (if provided) are processed to respond to enquiries (legitimate interest) or handle rights requests (legal obligation). A valid contact address is required for a response. The form does not send statistics or practice data.",
           "Recipients are the controller, Formspree and email providers. Formspree may process data outside the EEA, including in the US, and states that it uses standard contractual clauses as a safeguard.",
           "Enquiries are kept until resolved, and longer only to document their handling or meet legal obligations or claims. Formspree submissions remain stored until deleted.",
         ],
