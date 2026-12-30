@@ -6,6 +6,7 @@ import {
   type ExamSession,
 } from "../domain/exam";
 import type { PracticeMode } from "../domain/music";
+import type { NoteNaming } from "../domain/noteNaming";
 import type { OctaveNotation } from "../domain/octaveNotation";
 import { createPaperExam, type PaperExam } from "../domain/paperExam";
 import type { ModeProfiles } from "../domain/practice";
@@ -15,12 +16,15 @@ export function useExamSession(
   mode: PracticeMode,
   profiles: ModeProfiles,
   octaveNotation: OctaveNotation,
+  noteNaming: NoteNaming,
 ) {
   const [exam, setExam] = useState<ExamSession | null>(null);
   const [paperExam, setPaperExam] = useState<PaperExam | null>(null);
 
   function start(length: ExamLength) {
-    setExam(startExamSession(mode, profiles, length, octaveNotation));
+    setExam(
+      startExamSession(mode, profiles, length, octaveNotation, noteNaming),
+    );
   }
 
   function submitAnswer(answer: string, intervalNotation: IntervalNotation) {
@@ -48,6 +52,7 @@ export function useExamSession(
         exam.profiles,
         exam.length,
         exam.octaveNotation,
+        exam.noteNaming,
       ),
     );
   }
@@ -55,7 +60,9 @@ export function useExamSession(
   function preparePaper(length: ExamLength) {
     if (exam !== null) return false;
 
-    setPaperExam(createPaperExam(mode, profiles, length, octaveNotation));
+    setPaperExam(
+      createPaperExam(mode, profiles, length, octaveNotation, noteNaming),
+    );
 
     return true;
   }

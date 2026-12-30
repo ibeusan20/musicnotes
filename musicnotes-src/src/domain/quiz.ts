@@ -6,39 +6,60 @@ import {
   type Question,
   ACCIDENTALS,
 } from "./music";
-
 import {
   normalizeTraditionalNoteAnswer,
   type OctaveNotation,
 } from "./octaveNotation";
+import {
+  DEFAULT_NOTE_NAMING,
+  normalizeNoteSymbols,
+  noteNameAliases,
+  type NoteNaming,
+} from "./noteNaming";
 
 export type AnswerResult = "invalid" | "correct" | "incorrect";
 
-// Single source of truth for all valid names.
-const VALID_NAMES = new Set(
-  LETTERS.flatMap((letter) =>
-    ACCIDENTALS.map((accidental) => noteName({ letter, accidental })),
-  ),
-);
+function createAnswerMap(naming: NoteNaming): ReadonlyMap<string, string> {
+  const names = new Map<string, string>();
 
-function normalizeAnswer(raw: string, mode: AnswerMode): string | null {
-  const input = raw.trim().toLowerCase().replace(/\s+/g, "");
+  for (const letter of LETTERS) {
+    for (const accidental of ACCIDENTALS) {
+      const pitch = { letter, accidental };
+
+      for (const alias of noteNameAliases(pitch, naming)) {
+        names.set(alias.toLowerCase(), noteName(pitch));
+      }
+    }
+  }
+
+  return names;
+}
+
+const VALID_NAMES = {
+  croatian: createAnswerMap("croatian"),
+  international: createAnswerMap("international"),
+};
+
+function normalizeAnswer(
+  raw: string,
+  mode: AnswerMode,
+  naming: NoteNaming,
+): string | null {
+  const input = normalizeNoteSymbols(raw)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "");
 
   const match =
     mode === "letter"
-      ? /^([a-z]+)$/.exec(input)
-      : /^([a-z]+)([0-8])$/.exec(input);
+      ? /^([a-z#]+)$/.exec(input)
+      : /^([a-z#]+)([0-8])$/.exec(input);
 
   if (!match) return null;
 
-  // B is an alternative name for H♭.
-  const name = match[1] === "b" ? "hes" : match[1];
+  const name = VALID_NAMES[naming].get(match[1]);
 
-  if (!VALID_NAMES.has(name)) {
-    return null;
-  }
-
-  return `${name}${match[2] ?? ""}`;
+  return name === undefined ? null : name + (match[2] ?? "");
 }
 
 export function checkAnswer(
@@ -46,27 +67,14 @@ export function checkAnswer(
   question: Question,
   mode: AnswerMode,
   octaveNotation: OctaveNotation = "scientific",
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
 ): AnswerResult {
-  if (
-    mode === "letter-octave" &&
-    octaveNotation === "traditional"
-  ) {
-    const normalized = normalizeTraditionalNoteAnswer(raw);
+  const normalized =
+    mode === "letter-octave" && octaveNotation === "traditional"
+      ? normalizeTraditionalNoteAnswer(raw, naming)
+      : normalizeAnswer(raw, mode, naming);
 
-    if (normalized === null) {
-      return "invalid";
-    }
-
-    return normalized === expectedAnswer(question, mode)
-      ? "correct"
-      : "incorrect";
-  }
-
-  const normalized = normalizeAnswer(raw, mode);
-
-  if (normalized === null) {
-    return "invalid";
-  }
+  if (normalized === null) return "invalid";
 
   return normalized === expectedAnswer(question, mode)
     ? "correct"

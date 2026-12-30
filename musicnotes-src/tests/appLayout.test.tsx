@@ -44,6 +44,7 @@ describe("Settings and layout workflows", () => {
       language: "en",
       theme: "dark",
       octaveNotation: "scientific",
+      noteNaming: "croatian",
     });
 
     expect(document.documentElement.lang).toBe("en");
@@ -78,6 +79,7 @@ describe("Settings and layout workflows", () => {
         language: "en",
         theme: "dark",
         octaveNotation: "scientific",
+        noteNaming: "croatian",
       },
     );
 

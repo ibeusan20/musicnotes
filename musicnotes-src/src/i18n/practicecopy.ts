@@ -1,4 +1,6 @@
-import type { ExerciseMode } from "../domain/music";
+import type { NoteNaming } from "../domain/noteNaming";
+import type { OctaveNotation } from "../domain/octaveNotation";
+import type { AnswerMode, ExerciseMode } from "../domain/music";
 import type { TranslationKey } from "./translations";
 import type { PracticeQuestion } from "../domain/exercises";
 
@@ -85,4 +87,64 @@ export function practiceQuestionTitle(
   return question.value.quality === "major"
     ? "keyQuestionMajor"
     : "keyQuestionMinor";
+}
+
+/** Shared input copy for practice, review and online exams. */
+export function practiceAnswerCopy(
+  mode: ExerciseMode,
+  answerMode: AnswerMode,
+  octaveNotation: OctaveNotation,
+  naming: NoteNaming,
+): Pick<PracticeCopy, "placeholder" | "invalid"> {
+  const copy = PRACTICE_COPY[mode];
+
+  if (mode === "notes") {
+    if (answerMode === "letter-octave") {
+      if (octaveNotation === "traditional") {
+        return naming === "international"
+          ? {
+              placeholder: "placeholderOctaveTraditionalInternational",
+              invalid: "invalidOctaveTraditionalInternational",
+            }
+          : {
+              placeholder: "placeholderOctaveTraditional",
+              invalid: "invalidOctaveTraditional",
+            };
+      }
+
+      return naming === "international"
+        ? {
+            placeholder: "placeholderOctaveInternational",
+            invalid: "invalidOctaveInternational",
+          }
+        : { placeholder: "placeholderOctave", invalid: "invalidOctave" };
+    }
+
+    if (naming === "international") {
+      return {
+        placeholder: "placeholderLetterInternational",
+        invalid: "invalidLetterInternational",
+      };
+    }
+  }
+
+  if (naming === "international") {
+    if (mode === "scales")
+      return {
+        placeholder: "placeholderScaleInternational",
+        invalid: copy.invalid,
+      };
+    if (mode === "modes")
+      return {
+        placeholder: "placeholderModeInternational",
+        invalid: copy.invalid,
+      };
+    if (mode === "keys")
+      return {
+        placeholder: "placeholderKeyInternational",
+        invalid: copy.invalid,
+      };
+  }
+
+  return { placeholder: copy.placeholder, invalid: copy.invalid };
 }

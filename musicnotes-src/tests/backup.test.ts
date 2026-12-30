@@ -35,6 +35,7 @@ const ui: UiPreferences = {
   language: "hr",
   theme: "dark",
   octaveNotation: "traditional",
+  noteNaming: "croatian",
 };
 
 function sampleJson(): string {
@@ -152,10 +153,26 @@ describe("MusicNotes backup", () => {
     },
   );
 
+  it("round-trips international naming and rejects invalid naming values", () => {
+    const original = { ...ui, noteNaming: "international" } as const;
+    const serialized = serializeBackup(sampleData(), original);
+    expect(parseBackupJson(serialized).ui).toEqual(original);
+
+    const legacy = JSON.parse(serialized);
+    delete legacy.ui.noteNaming;
+    expect(parseBackupJson(JSON.stringify(legacy)).ui.noteNaming).toBe(
+      "croatian",
+    );
+
+    legacy.ui.noteNaming = "unsupported";
+    expect(() => parseBackupJson(JSON.stringify(legacy))).toThrow();
+  });
+
   it("imports older backups without octave notation", () => {
     const oldBackup = JSON.parse(sampleJson());
 
     delete oldBackup.ui.octaveNotation;
+    delete oldBackup.ui.noteNaming;
 
     const restored = parseBackupJson(JSON.stringify(oldBackup));
 
@@ -163,6 +180,7 @@ describe("MusicNotes backup", () => {
       language: "hr",
       theme: "dark",
       octaveNotation: "traditional",
+      noteNaming: "croatian",
     });
 
     expect(restored.stored.profiles.notes.total.correct).toBe(24);

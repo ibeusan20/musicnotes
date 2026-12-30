@@ -47,6 +47,7 @@ describe("UI preferences", () => {
       language: "hr",
       theme: "system",
       octaveNotation: "traditional",
+      noteNaming: "croatian",
     });
   });
 
@@ -56,6 +57,7 @@ describe("UI preferences", () => {
     });
 
     expect(defaultUiPreferences().language).toBe("en");
+    expect(defaultUiPreferences().noteNaming).toBe("croatian");
   });
 
   it("saves and restores preferences", () => {
@@ -65,6 +67,7 @@ describe("UI preferences", () => {
       language: "en",
       theme: "light",
       octaveNotation: "traditional",
+      noteNaming: "international",
     } as const;
 
     saveUiPreferences(value);
@@ -83,6 +86,7 @@ describe("UI preferences", () => {
       language: "en",
       theme: "dark",
       octaveNotation: "scientific",
+      noteNaming: "croatian",
     });
 
     expect(storage.getItem("musicnotes.v1")).toBe("existing-quiz-data");
@@ -102,6 +106,7 @@ describe("UI preferences", () => {
       JSON.stringify({
         language: "xyz",
         theme: "purple",
+        noteNaming: "unsupported",
       }),
     );
 
@@ -109,6 +114,7 @@ describe("UI preferences", () => {
       language: "hr",
       theme: "system",
       octaveNotation: "traditional",
+      noteNaming: "croatian",
     });
 
     storage.setItem(UI_STORAGE_KEY, "{bad json");
@@ -117,6 +123,7 @@ describe("UI preferences", () => {
       language: "hr",
       theme: "system",
       octaveNotation: "traditional",
+      noteNaming: "croatian",
     });
   });
 
@@ -137,6 +144,7 @@ describe("UI preferences", () => {
         language: "hr",
         theme: "dark",
         octaveNotation: "scientific",
+        noteNaming: "croatian",
       }),
     ).not.toThrow();
   });
@@ -157,6 +165,7 @@ describe("UI preferences", () => {
       language: "en",
       theme: "dark",
       octaveNotation: "traditional",
+      noteNaming: "croatian",
     });
   });
 });

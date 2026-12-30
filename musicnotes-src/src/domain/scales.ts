@@ -1,7 +1,6 @@
 import {
   LETTERS,
   indexToPitch,
-  noteName,
   selectedClefs,
   type AccidentalType,
   type Clef,
@@ -11,6 +10,13 @@ import {
 } from "./music";
 
 import type { AnswerResult } from "./quiz";
+import {
+  DEFAULT_NOTE_NAMING,
+  namedPitch,
+  normalizeNoteSymbols,
+  noteNameAliases,
+  type NoteNaming,
+} from "./noteNaming";
 
 // Circle of fifths: seven flats through seven sharps.
 export const MAJOR_KEYS = [
@@ -63,7 +69,8 @@ export const MODE_TYPES = [
 ] as const;
 
 export type ScaleType =
-  (typeof SCALE_TYPES)[number] | (typeof MODE_TYPES)[number];
+  | (typeof SCALE_TYPES)[number]
+  | (typeof MODE_TYPES)[number];
 
 export interface ScaleNote {
   letter: Letter;
@@ -123,20 +130,43 @@ function tonicPitch(key: MajorKey, type: ScaleType): Letter {
   return LETTERS[(LETTERS.indexOf(first) + MODE_OFFSET[type]) % 7];
 }
 
-function tonicName(key: MajorKey, type: ScaleType): string {
+function tonicNote(
+  key: MajorKey,
+  type: ScaleType,
+): Pick<Question, "letter" | "accidental"> {
   const letter = tonicPitch(key, type);
   const change = signatureAlteration(key, letter);
 
-  const accidental: AccidentalType =
-    change === 1 ? "sharp" : change === -1 ? "flat" : "none";
+  return {
+    letter,
+    accidental: change === 1 ? "sharp" : change === -1 ? "flat" : "none",
+  };
+}
 
-  // Croatian B = B-flat, H = B-natural.
+export function tonicName(
+  key: MajorKey,
+  type: ScaleType,
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
+): string {
+  const pitch = tonicNote(key, type);
   const name =
-    letter === "B" && change === -1 ? "b" : noteName({ letter, accidental });
+    naming === "croatian" && pitch.letter === "B" && pitch.accidental === "flat"
+      ? "b"
+      : namedPitch(pitch, naming);
+
+  if (naming === "international") return name;
 
   return type === "major" || MODE_TYPES.some((mode) => mode === type)
     ? name[0].toUpperCase() + name.slice(1)
-    : name;
+    : name[0].toLowerCase() + name.slice(1);
+}
+
+export function tonicAliases(
+  key: MajorKey,
+  type: ScaleType,
+  naming: NoteNaming,
+): string[] {
+  return noteNameAliases(tonicNote(key, type), naming);
 }
 
 function alteredSign(change: number): AccidentalType {
@@ -267,88 +297,120 @@ const NAMES: Record<ScaleType, string> = {
   locrian: "lokrijski",
 };
 
-export function scaleAnswerLabel(question: ScaleQuestion): string {
+export function scaleAnswerLabel(
+  question: ScaleQuestion,
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
+): string {
+  const tonic = tonicName(question.keySignature, question.type, naming);
+
   if (question.type === "major") {
-    return `${question.tonic}-dur`;
+    return `${tonic}-dur`;
   }
 
   if (question.type.startsWith("minor-")) {
-    return `${question.tonic}-mol (${NAMES[question.type]})`;
+    return `${tonic}-mol (${NAMES[question.type]})`;
   }
 
-  return `${question.tonic} ${NAMES[question.type]}`;
+  return `${tonic} ${NAMES[question.type]}`;
 }
 
-const normalize = (value: string): string =>
-  value
-    .normalize("NFC")
+/** Ignore separators, but preserve accidental symbols in tonic names. */
+export function normalizeTonalAnswer(value: string): string {
+  return normalizeNoteSymbols(value.normalize("NFC"))
     .toLocaleLowerCase("hr-HR")
-    .replace(/[^\p{L}\p{N}]/gu, "");
+    .replace(/[^\p{L}\p{N}#]/gu, "");
+}
 
 function aliases(
   question: ScaleQuestion,
   level: Settings["scaleLevel"],
+  naming: NoteNaming,
 ): string[] {
-  const tonic = normalize(question.tonic);
-  const tonics = tonic === "b" ? ["b", "hes"] : [tonic];
+  const tonics = tonicAliases(question.keySignature, question.type, naming);
+  const international = naming === "international";
 
   if (question.type === "major") {
-    return tonics.map((name) => `${name}dur`);
+    return tonics.flatMap((name) => [
+      `${name}dur`,
+      ...(international ? [`${name}major`] : []),
+    ]);
   }
 
   if (question.type.startsWith("minor-")) {
     const kind = NAMES[question.type];
+    const english = question.type.slice("minor-".length);
+    const plainMinor = question.type === "minor-natural" && level === "basic";
 
     return tonics.flatMap((name) => [
       `${name}mol${kind}`,
       `${name}${kind}mol`,
-      ...(question.type === "minor-natural" && level === "basic"
-        ? [`${name}mol`]
+      ...(plainMinor ? [`${name}mol`] : []),
+      ...(international
+        ? [
+            `${name}${english}minor`,
+            `${name}minor${english}`,
+            ...(plainMinor ? [`${name}minor`] : []),
+          ]
         : []),
     ]);
   }
 
-  return tonics.map((name) => `${name}${NAMES[question.type]}`);
+  return tonics.flatMap((name) => [
+    `${name}${NAMES[question.type]}`,
+    ...(international ? [`${name}${question.type}`] : []),
+  ]);
+}
+
+function matchingAnswers(
+  question: ScaleQuestion,
+  level: Settings["scaleLevel"],
+  naming: NoteNaming,
+): string[] {
+  return aliases(question, level, naming).map(normalizeTonalAnswer);
 }
 
 function createValidAnswers(
   types: readonly ScaleType[],
   level: Settings["scaleLevel"],
+  naming: NoteNaming,
 ): ReadonlySet<string> {
   return new Set(
     MAJOR_KEYS.flatMap((key) =>
       types.flatMap((type) =>
-        aliases(buildScaleQuestion(key, type, "treble"), level),
+        matchingAnswers(buildScaleQuestion(key, type, "treble"), level, naming),
       ),
     ),
   );
 }
 
+function createAnswerSets(naming: NoteNaming) {
+  return {
+    basic: createValidAnswers(["major", "minor-natural"], "basic", naming),
+    all: createValidAnswers(SCALE_TYPES, "all", naming),
+    modes: createValidAnswers(MODE_TYPES, "all", naming),
+  };
+}
+
 const VALID_ANSWERS = {
-  basic: createValidAnswers(["major", "minor-natural"], "basic"),
-
-  all: createValidAnswers(SCALE_TYPES, "all"),
-
-  modes: createValidAnswers(MODE_TYPES, "all"),
+  croatian: createAnswerSets("croatian"),
+  international: createAnswerSets("international"),
 };
 
 export function checkScaleAnswer(
   raw: string,
   question: ScaleQuestion,
   settings: Settings,
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
 ): AnswerResult {
-  const input = normalize(raw);
-
+  const input = normalizeTonalAnswer(raw);
   const valid =
-    settings.practiceMode === "modes"
-      ? VALID_ANSWERS.modes
-      : VALID_ANSWERS[settings.scaleLevel];
+    VALID_ANSWERS[naming][
+      settings.practiceMode === "modes" ? "modes" : settings.scaleLevel
+    ];
 
-  if (!valid.has(input)) {
-    return "invalid";
-  }
+  if (!valid.has(input)) return "invalid";
 
-  return aliases(question, settings.scaleLevel).includes(input)
+  return matchingAnswers(question, settings.scaleLevel, naming).includes(input)
     ? "correct"
     : "incorrect";
 }

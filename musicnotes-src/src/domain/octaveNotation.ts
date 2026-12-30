@@ -1,81 +1,71 @@
 import { ACCIDENTALS, LETTERS, noteName, type Question } from "./music";
+import {
+  DEFAULT_NOTE_NAMING,
+  namedPitch,
+  normalizeNoteSymbols,
+  noteNameAliases,
+  type NoteNaming,
+} from "./noteNaming";
 
 export type OctaveNotation = "scientific" | "traditional";
 
 type NotePitch = Pick<Question, "letter" | "accidental" | "octave">;
 
-/**
- * Format a pitch using Croatian note names and
- * the traditional octave notation from issue #16.
- *
- * C0 -> 2C
- * C1 -> 1C
- * C2 -> C
- * C3 -> c
- * C4 -> c1
- * ...
- * C8 -> c5
- */
-export function formatTraditionalNote(note: NotePitch): string {
+function traditionalName(name: string, octave: number): string {
+  const root = name.charAt(0);
+  const suffix = name.slice(1);
+
+  if (octave <= 2) {
+    const prefix = octave === 0 ? "2" : octave === 1 ? "1" : "";
+    return prefix + root.toUpperCase() + suffix;
+  }
+
+  return root.toLowerCase() + suffix + (octave === 3 ? "" : octave - 3);
+}
+
+/** C0 -> 2C, C1 -> 1C, C2 -> C, C3 -> c, C4 -> c1, ... C8 -> c5. */
+export function formatTraditionalNote(
+  note: NotePitch,
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
+): string {
   if (!Number.isInteger(note.octave) || note.octave < 0 || note.octave > 8) {
     throw new RangeError("Unsupported octave.");
   }
 
-  const name = noteName(note);
-
-  if (note.octave <= 2) {
-    const upper = name.charAt(0).toUpperCase() + name.slice(1);
-
-    const prefix = note.octave === 0 ? "2" : note.octave === 1 ? "1" : "";
-
-    return `${prefix}${upper}`;
-  }
-
-  if (note.octave === 3) {
-    return name;
-  }
-
-  return `${name}${note.octave - 3}`;
+  return traditionalName(namedPitch(note, naming), note.octave);
 }
 
-/**
- * Map every valid traditional spelling to the existing
- * internal scientific answer representation.
- *
- * The map is deliberately case-sensitive:
- * C and c represent different octaves.
- */
-const TRADITIONAL_ANSWERS = new Map<string, string>();
+/** Case-sensitive lookup: C and c represent different octaves. */
+function createTraditionalAnswers(
+  naming: NoteNaming,
+): ReadonlyMap<string, string> {
+  const answers = new Map<string, string>();
 
-for (const letter of LETTERS) {
-  for (const accidental of ACCIDENTALS) {
-    for (let octave = 0; octave <= 8; octave++) {
-      const pitch = { letter, accidental, octave };
+  for (const letter of LETTERS) {
+    for (const accidental of ACCIDENTALS) {
+      for (let octave = 0; octave <= 8; octave++) {
+        const pitch = { letter, accidental, octave };
+        const internal = noteName(pitch) + octave;
 
-      const traditional = formatTraditionalNote(pitch);
-      const internal = `${noteName(pitch)}${octave}`;
-
-      TRADITIONAL_ANSWERS.set(traditional, internal);
-
-      // Croatian/German B is an alias for H-flat.
-      // Keep uppercase/lowercase octave distinctions.
-      if (letter === "B" && accidental === "flat") {
-        const alias = traditional.replace(/Hes|hes/, (name) =>
-          name === "Hes" ? "B" : "b",
-        );
-
-        TRADITIONAL_ANSWERS.set(alias, internal);
+        for (const alias of noteNameAliases(pitch, naming)) {
+          answers.set(traditionalName(alias, octave), internal);
+        }
       }
     }
   }
+
+  return answers;
 }
 
-/**
- * Returns the canonical internal note name and octave,
- * or null for an invalid traditional spelling.
- */
-export function normalizeTraditionalNoteAnswer(raw: string): string | null {
-  const input = raw.trim().replace(/\s+/g, "");
+const TRADITIONAL_ANSWERS = {
+  croatian: createTraditionalAnswers("croatian"),
+  international: createTraditionalAnswers("international"),
+};
 
-  return TRADITIONAL_ANSWERS.get(input) ?? null;
+export function normalizeTraditionalNoteAnswer(
+  raw: string,
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
+): string | null {
+  const input = normalizeNoteSymbols(raw).trim().replace(/\s+/g, "");
+  return TRADITIONAL_ANSWERS[naming].get(input) ?? null;
 }

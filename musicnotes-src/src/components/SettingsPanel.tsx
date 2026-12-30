@@ -5,6 +5,7 @@ import {
 } from "../domain/music";
 
 import type { Translate } from "../i18n/translations";
+import { usesNoteNaming, type NoteNaming } from "../domain/noteNaming";
 import type { OctaveNotation } from "../domain/octaveNotation";
 import MixedModeSelector from "./MixedModeSelector";
 
@@ -14,6 +15,8 @@ interface Props {
   onToggleEarTraining: (enabled: boolean) => void;
   t: Translate;
   octaveNotation: OctaveNotation;
+  noteNaming: NoteNaming;
+  onNoteNamingChange: (naming: NoteNaming) => void;
   onOctaveNotationChange: (notation: OctaveNotation) => void;
 }
 
@@ -23,6 +26,8 @@ export default function SettingsPanel({
   onToggleEarTraining,
   t,
   octaveNotation,
+  noteNaming,
+  onNoteNamingChange,
   onOctaveNotationChange,
 }: Props) {
   const isIntervalMode = settings.practiceMode === "intervals";
@@ -32,6 +37,10 @@ export default function SettingsPanel({
   const isMixedMode = settings.practiceMode === "mixed";
   const usesKeySignatures =
     isKeyMode || isScaleMode || settings.practiceMode === "modes";
+  const showNoteNaming =
+    settings.practiceMode === "mixed"
+      ? settings.mixedModes.some(usesNoteNaming)
+      : usesNoteNaming(settings.practiceMode);
 
   return (
     <section className="panel">
@@ -74,6 +83,22 @@ export default function SettingsPanel({
             <option value="traditional">{t("octaveTraditional")}</option>
           </select>
         </label>
+
+        {showNoteNaming && (
+          <label className="field">
+            <span>{t("noteNaming")}</span>
+            <select
+              value={noteNaming}
+              onChange={(event) =>
+                onNoteNamingChange(event.target.value as NoteNaming)
+              }>
+              <option value="croatian">{t("noteNamingCroatian")}</option>
+              <option value="international">
+                {t("noteNamingInternational")}
+              </option>
+            </select>
+          </label>
+        )}
 
         {!isMixedMode && (
           <label className="field">

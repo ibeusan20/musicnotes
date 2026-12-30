@@ -39,6 +39,7 @@ import {
 import { checkAnswer, type AnswerResult } from "./quiz";
 
 import { formatTraditionalNote, type OctaveNotation } from "./octaveNotation";
+import { DEFAULT_NOTE_NAMING, namedPitch, type NoteNaming } from "./noteNaming";
 
 export type PracticeQuestion = (
   | { kind: "note"; value: Question }
@@ -110,6 +111,7 @@ export function practiceAnswerLabel(
   question: PracticeQuestion,
   settings: Settings,
   octaveNotation: OctaveNotation = "scientific",
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
 ): string {
   switch (question.kind) {
     case "note":
@@ -117,7 +119,14 @@ export function practiceAnswerLabel(
         settings.answerMode === "letter-octave" &&
         octaveNotation === "traditional"
       ) {
-        return formatTraditionalNote(question.value);
+        return formatTraditionalNote(question.value, naming);
+      }
+
+      if (naming === "international") {
+        const name = namedPitch(question.value, naming);
+        return settings.answerMode === "letter-octave"
+          ? name + question.value.octave
+          : name;
       }
 
       return noteLabel(question.value, settings.answerMode === "letter-octave");
@@ -126,13 +135,13 @@ export function practiceAnswerLabel(
       return identifyInterval(question.value) ?? "";
 
     case "scale":
-      return scaleAnswerLabel(question.value);
+      return scaleAnswerLabel(question.value, naming);
 
     case "chord":
       return identifyChord(question.value) ?? "";
 
     case "key-signature":
-      return keyAnswerLabel(question.value);
+      return keyAnswerLabel(question.value, naming);
   }
 }
 
@@ -152,6 +161,7 @@ export function checkPracticeAnswer(
   settings: Settings,
   octaveNotation: OctaveNotation = "scientific",
   intervalNotation: IntervalNotation = "croatian",
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
 ): AnswerResult {
   switch (question.kind) {
     case "note":
@@ -160,19 +170,20 @@ export function checkPracticeAnswer(
         question.value,
         settings.answerMode,
         octaveNotation,
+        naming,
       );
 
     case "interval":
       return checkIntervalAnswer(answer, question.value, intervalNotation);
 
     case "scale":
-      return checkScaleAnswer(answer, question.value, settings);
+      return checkScaleAnswer(answer, question.value, settings, naming);
 
     case "chord":
       return checkChordAnswer(answer, question.value);
 
     case "key-signature":
-      return checkKeyAnswer(answer, question.value);
+      return checkKeyAnswer(answer, question.value, naming);
   }
 }
 

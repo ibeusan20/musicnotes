@@ -373,6 +373,7 @@ describe("Mistake persistence", () => {
     language: "hr",
     theme: "system",
     octaveNotation: "traditional",
+    noteNaming: "croatian",
   } as const;
 
   const stored = {
