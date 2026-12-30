@@ -2,6 +2,7 @@ import { useEffect, useReducer } from "react";
 import { checkPracticeAnswer } from "../domain/exercises";
 import { generateQuestionForMode, questionSourceMode } from "../domain/mixed";
 import type { Settings } from "../domain/music";
+import type { NoteNaming } from "../domain/noteNaming";
 import type { OctaveNotation } from "../domain/octaveNotation";
 import { createPracticeState, practiceReducer } from "../domain/practice";
 import { loadStoredData, saveStoredData } from "../lib/storage";
@@ -72,6 +73,7 @@ export function usePracticeSession() {
     answer: string,
     octaveNotation: OctaveNotation,
     intervalNotation: IntervalNotation,
+    noteNaming: NoteNaming,
   ) {
     const mistake = state.review?.current;
 
@@ -87,6 +89,7 @@ export function usePracticeSession() {
       questionSettings,
       mistake?.octaveNotation ?? octaveNotation,
       intervalNotation,
+      noteNaming,
     );
 
     if (result !== "invalid") {

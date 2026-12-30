@@ -1,3 +1,8 @@
+import {
+  DEFAULT_NOTE_NAMING,
+  isNoteNaming,
+  type NoteNaming,
+} from "../domain/noteNaming";
 import type { Language } from "../i18n/translations";
 import type { OctaveNotation } from "../domain/octaveNotation";
 
@@ -8,6 +13,7 @@ export interface UiPreferences {
   language: Language;
   theme: ThemeSetting;
   octaveNotation: OctaveNotation;
+  noteNaming: NoteNaming;
 }
 
 export const UI_STORAGE_KEY = "musicnotes.ui.v1";
@@ -23,6 +29,7 @@ export function defaultUiPreferences(): UiPreferences {
     language,
     theme: "system",
     octaveNotation: "traditional",
+    noteNaming: DEFAULT_NOTE_NAMING,
   };
 }
 
@@ -59,6 +66,10 @@ export function loadUiPreferences(): UiPreferences {
         saved.octaveNotation === "traditional"
           ? saved.octaveNotation
           : fallback.octaveNotation,
+
+      noteNaming: isNoteNaming(saved.noteNaming)
+        ? saved.noteNaming
+        : fallback.noteNaming,
     };
   } catch {
     return fallback;

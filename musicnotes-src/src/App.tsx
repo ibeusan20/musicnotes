@@ -10,12 +10,13 @@ import SettingsPanel from "./components/SettingsPanel";
 import type { ExamLength } from "./domain/exam";
 import { questionSourceMode } from "./domain/mixed";
 import type { Settings } from "./domain/music";
+import { usesNoteNaming, type NoteNaming } from "./domain/noteNaming";
 import type { OctaveNotation } from "./domain/octaveNotation";
 import { useExamSession } from "./hooks/useExamSession";
 import { usePracticeSession } from "./hooks/usePracticeSession";
 import { useQuestionAudio } from "./hooks/useQuestionAudio";
 import { useUiPreferences } from "./hooks/useUiPreferences";
-import { PRACTICE_COPY } from "./i18n/practicecopy";
+import { practiceAnswerCopy } from "./i18n/practicecopy";
 import type { ParsedBackup } from "./lib/backup";
 import { version } from "../package.json";
 import "./App.css";
@@ -43,7 +44,12 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   const { state, settings, total } = practice;
   const { ui, setUi, t } = useUiPreferences();
   const intervalNotation = ui.language === "en" ? "international" : "croatian";
-  const exams = useExamSession(state.mode, state.profiles, ui.octaveNotation);
+  const exams = useExamSession(
+    state.mode,
+    state.profiles,
+    ui.octaveNotation,
+    ui.noteNaming,
+  );
   const { exam, paperExam } = exams;
   const isExamActive = exam !== null && exam.current !== null;
   const isExamFinished = exam !== null && exam.current === null;
@@ -62,20 +68,20 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     ? mistakeSettings(review.current)
     : (isExamActive ? exam.profiles : state.profiles)[questionMode].settings;
 
-  const copy = PRACTICE_COPY[questionMode];
-
   const [answer, setAnswer] = useState("");
   const [backupStatus, setBackupStatus] = useState<TranslationKey | null>(null);
 
   const activeOctaveNotation =
     exam?.octaveNotation ?? review?.current.octaveNotation ?? ui.octaveNotation;
 
-  const invalidAnswerKey =
-    question.kind === "note" && questionSettings.answerMode === "letter-octave"
-      ? activeOctaveNotation === "traditional"
-        ? "invalidOctaveTraditional"
-        : "invalidOctave"
-      : copy.invalid;
+  const activeNoteNaming = exam?.noteNaming ?? ui.noteNaming;
+
+  const invalidAnswerKey = practiceAnswerCopy(
+    questionMode,
+    questionSettings.answerMode,
+    activeOctaveNotation,
+    activeNoteNaming,
+  ).invalid;
 
   const [inputError, setInputError] = useState<typeof invalidAnswerKey | null>(
     null,
@@ -196,6 +202,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
       answer,
       activeOctaveNotation,
       intervalNotation,
+      activeNoteNaming,
     );
 
     if (result === "invalid") {
@@ -214,6 +221,18 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
 
     setAnswer("");
     setInputError(null);
+  }
+
+  function handleNoteNamingChange(noteNaming: NoteNaming) {
+    if (exam !== null || isReviewActive || noteNaming === ui.noteNaming) return;
+
+    // B can mean a different pitch in the new system.
+    if (usesNoteNaming(questionMode)) {
+      setAnswer("");
+      setInputError(null);
+    }
+
+    setUi((previous) => ({ ...previous, noteNaming }));
   }
 
   function handleEarTrainingToggle(enabled: boolean) {
@@ -329,6 +348,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                 questionMode={questionMode}
                 questionSettings={questionSettings}
                 activeOctaveNotation={activeOctaveNotation}
+                noteNaming={activeNoteNaming}
                 mode={state.mode}
                 lastCorrect={review ? review.lastCorrect : state.lastCorrect}
                 isReviewActive={isReviewActive}
@@ -372,6 +392,8 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
                 onChange={handleSettingsChange}
                 onToggleEarTraining={handleEarTrainingToggle}
                 octaveNotation={ui.octaveNotation}
+                noteNaming={ui.noteNaming}
+                onNoteNamingChange={handleNoteNamingChange}
                 onOctaveNotationChange={(octaveNotation: OctaveNotation) =>
                   setUi((previous) => ({
                     ...previous,

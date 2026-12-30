@@ -14,8 +14,13 @@ import type {
   PracticeMode,
   Settings,
 } from "../domain/music";
+import { usesNoteNaming, type NoteNaming } from "../domain/noteNaming";
 import type { OctaveNotation } from "../domain/octaveNotation";
-import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
+import {
+  PRACTICE_COPY,
+  practiceAnswerCopy,
+  practiceQuestionTitle,
+} from "../i18n/practicecopy";
 import type { Translate, TranslationKey } from "../i18n/translations";
 
 const CLEF_LABELS: Record<Clef, TranslationKey> = {
@@ -30,6 +35,7 @@ interface Props {
   questionMode: ExerciseMode;
   questionSettings: Settings;
   activeOctaveNotation: OctaveNotation;
+  noteNaming: NoteNaming;
   mode: PracticeMode;
   lastCorrect: boolean | null;
   isExamActive: boolean;
@@ -62,6 +68,7 @@ export default function PracticePanel({
   questionMode,
   questionSettings,
   activeOctaveNotation,
+  noteNaming,
   mode,
   intervalNotation,
   lastCorrect,
@@ -87,8 +94,14 @@ export default function PracticePanel({
   const submitButtonRef = useRef<HTMLButtonElement>(null);
 
   const copy = PRACTICE_COPY[questionMode];
+  const answerCopy = practiceAnswerCopy(
+    questionMode,
+    questionSettings.answerMode,
+    activeOctaveNotation,
+    noteNaming,
+  );
 
-  const notationHint =
+  const baseNotationHint =
     questionMode !== "chords"
       ? t(copy.hint)
       : questionSettings.chordLevel === "sevenths"
@@ -97,10 +110,18 @@ export default function PracticePanel({
           ? `${t("chordTriadHint")} ${t("chordHint")}`
           : t("chordTriadHint");
 
+  const notationHint =
+    noteNaming === "international" && questionMode === "notes"
+      ? t("notationHintInternational")
+      : noteNaming === "international" && usesNoteNaming(questionMode)
+        ? `${baseNotationHint} ${t("notationHintInternational")}`
+        : baseNotationHint;
+
   const correctAnswer = practiceAnswerLabel(
     question,
     questionSettings,
     activeOctaveNotation,
+    noteNaming,
   );
 
   const questionTitle = t(practiceQuestionTitle(question, copy.question));
@@ -205,14 +226,7 @@ export default function PracticePanel({
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            placeholder={t(
-              questionMode === "notes" &&
-                questionSettings.answerMode === "letter-octave"
-                ? activeOctaveNotation === "traditional"
-                  ? "placeholderOctaveTraditional"
-                  : "placeholderOctave"
-                : copy.placeholder,
-            )}
+            placeholder={t(answerCopy.placeholder)}
             aria-invalid={inputError !== null}
             aria-describedby={inputError ? "answer-error" : undefined}
             onChange={(event) => {

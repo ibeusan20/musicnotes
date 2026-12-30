@@ -29,6 +29,7 @@ const ui = {
   language: "hr",
   theme: "system",
   octaveNotation: "traditional",
+  noteNaming: "croatian",
 } as const;
 
 describe("Key signature limits", () => {

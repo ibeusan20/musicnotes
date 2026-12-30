@@ -13,6 +13,7 @@ built with React, TypeScript, Vite and VexFlow.
 - Diatonic mode recognition
 - Independent settings and statistics for each practice mode
 - Croatian and English interface
+- Croatian note naming by default, with optional international note names independent of interface language and octave notation
 - Light, dark and system themes
 - Local progress persistence
 - Key signature recognition: 15 major and 15 relative minor keys
@@ -34,6 +35,22 @@ Playback is automatically shifted by whole octaves toward the preferred C4–B5 
 The same octave shift is applied to the entire playback sequence, preserving musical relationships between notes.
 
 Written notation, expected answers and original note frequencies remain unchanged. Octave normalization is disabled when ear training requires octave identification.
+
+### Note naming
+
+The note naming preference defaults to Croatian on new installations and when
+restoring older settings or backups. International naming can be selected in
+the settings for exercises that require note names (including mixed practice).
+
+In Croatian notation, H is B natural and B/hes is B flat. In international
+notation, B is B natural and Bb is B flat. ASCII and musical accidental symbols
+are accepted in international mode, including double accidentals and naturals.
+Both scientific (C4) and traditional (c1) octave notation remain supported.
+Existing Croatian scale, mode and key terminology remains supported; English
+scale, mode and key terms are also accepted in international mode.
+Changing the naming convention does not reset current practice statistics or
+change the generated pitches. Exams preserve the selected naming convention
+for grading and answer keys.
 
 ## Local development
 

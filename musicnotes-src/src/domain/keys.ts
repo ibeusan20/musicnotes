@@ -8,11 +8,14 @@ import {
 import {
   MAJOR_KEYS,
   allowedMajorKeys,
-  buildScaleQuestion,
+  tonicName,
+  tonicAliases,
+  normalizeTonalAnswer,
   type MajorKey,
 } from "./scales";
 
 import type { AnswerResult } from "./quiz";
+import { DEFAULT_NOTE_NAMING, type NoteNaming } from "./noteNaming";
 
 export type KeyQuality = Exclude<KeyLevel, "mixed">;
 
@@ -63,58 +66,64 @@ export function generateKeySignatureQuestion(
   return choices[Math.floor(Math.random() * choices.length)];
 }
 
-/**
- * Reuse the existing scale model to determine the tonic.
- */
-function tonicName(question: KeySignatureQuestion): string {
-  const type = question.quality === "major" ? "major" : "minor-natural";
-
-  return buildScaleQuestion(question.keySignature, type, question.clef).tonic;
+function scaleType(question: KeySignatureQuestion) {
+  return question.quality === "major" ? "major" : "minor-natural";
 }
 
-export function keyAnswerLabel(question: KeySignatureQuestion): string {
-  const tonic = tonicName(question);
+export function keyAnswerLabel(
+  question: KeySignatureQuestion,
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
+): string {
+  const tonic = tonicName(question.keySignature, scaleType(question), naming);
   const suffix = question.quality === "major" ? "dur" : "mol";
 
   return `${tonic}-${suffix}`;
 }
 
-function normalize(value: string): string {
-  return value
-    .normalize("NFKC")
-    .toLocaleLowerCase("hr-HR")
-    .replace(/[^\p{L}\p{N}]/gu, "");
-}
-
-function answerAliases(question: KeySignatureQuestion): string[] {
-  const tonic = tonicName(question).toLocaleLowerCase("hr-HR");
-  const names = tonic === "b" ? ["b", "hes"] : [tonic];
+function answerAliases(
+  question: KeySignatureQuestion,
+  naming: NoteNaming,
+): string[] {
+  const names = tonicAliases(
+    question.keySignature,
+    scaleType(question),
+    naming,
+  );
   const suffix = question.quality === "major" ? "dur" : "mol";
 
-  return names.map((name) => normalize(`${name}-${suffix}`));
+  return names
+    .flatMap((name) => [
+      `${name}-${suffix}`,
+      ...(naming === "international" ? [`${name} ${question.quality}`] : []),
+    ])
+    .map(normalizeTonalAnswer);
 }
 
-const VALID_ANSWERS: ReadonlySet<string> = new Set(
-  MAJOR_KEYS.flatMap((keySignature) =>
-    (["major", "minor"] as const).flatMap((quality) =>
-      answerAliases({
-        keySignature,
-        quality,
-        clef: "treble",
-      }),
+function createAnswerSet(naming: NoteNaming): ReadonlySet<string> {
+  return new Set(
+    MAJOR_KEYS.flatMap((keySignature) =>
+      (["major", "minor"] as const).flatMap((quality) =>
+        answerAliases({ keySignature, quality, clef: "treble" }, naming),
+      ),
     ),
-  ),
-);
+  );
+}
+
+const VALID_ANSWERS = {
+  croatian: createAnswerSet("croatian"),
+  international: createAnswerSet("international"),
+};
 
 export function checkKeyAnswer(
   raw: string,
   question: KeySignatureQuestion,
+  naming: NoteNaming = DEFAULT_NOTE_NAMING,
 ): AnswerResult {
-  const input = normalize(raw);
+  const input = normalizeTonalAnswer(raw);
 
-  if (!VALID_ANSWERS.has(input)) {
-    return "invalid";
-  }
+  if (!VALID_ANSWERS[naming].has(input)) return "invalid";
 
-  return answerAliases(question).includes(input) ? "correct" : "incorrect";
+  return answerAliases(question, naming).includes(input)
+    ? "correct"
+    : "incorrect";
 }

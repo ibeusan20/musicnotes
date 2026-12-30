@@ -109,6 +109,7 @@ describe("Privacy policy", () => {
       language: "en",
       theme: "system",
       octaveNotation: "traditional",
+      noteNaming: "croatian",
     });
 
     mount();

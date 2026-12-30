@@ -140,6 +140,7 @@ describe("Exam workflows", () => {
         language: "hr",
         theme: "system",
         octaveNotation,
+        noteNaming: "croatian",
       });
 
       mount();

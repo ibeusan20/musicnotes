@@ -50,11 +50,13 @@ export const currentQuestion = (): PracticeQuestion =>
 export function currentAnswer() {
   const { mode, profiles } = loadStoredData();
   const question = currentQuestion();
+  const ui = loadUiPreferences();
 
   return practiceAnswerLabel(
     question,
     profiles[questionSourceMode(mode, question)].settings,
-    loadUiPreferences().octaveNotation,
+    ui.octaveNotation,
+    ui.noteNaming,
   );
 }
 
@@ -126,6 +128,7 @@ export function setupAppTest() {
       language: "hr",
       theme: "system",
       octaveNotation: "traditional",
+      noteNaming: "croatian",
     });
 
     vi.stubGlobal(

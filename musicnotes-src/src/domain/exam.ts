@@ -15,6 +15,7 @@ import {
 
 import type { ModeProfiles } from "./practice";
 import type { AnswerResult } from "./quiz";
+import { DEFAULT_NOTE_NAMING, type NoteNaming } from "./noteNaming";
 import type { OctaveNotation } from "./octaveNotation";
 import type { IntervalNotation } from "./intervals";
 
@@ -37,6 +38,7 @@ export interface ExamSession {
   current: PracticeQuestion | null;
   answers: ExamAnswer[];
   octaveNotation: OctaveNotation;
+  noteNaming: NoteNaming;
 }
 
 export interface ExamSubmission {
@@ -112,6 +114,7 @@ export function startExamSession(
   profiles: ModeProfiles,
   length: ExamLength,
   octaveNotation: OctaveNotation = "scientific",
+  noteNaming: NoteNaming = DEFAULT_NOTE_NAMING,
 ): ExamSession {
   const questionModes = createExamQuestionPlan(mode, profiles, length);
 
@@ -123,6 +126,7 @@ export function startExamSession(
     current: generateExamQuestion(mode, questionModes[0], profiles),
     answers: [],
     octaveNotation,
+    noteNaming,
   };
 }
 
@@ -150,6 +154,7 @@ export function submitExamAnswer(
     settings,
     session.octaveNotation,
     intervalNotation,
+    session.noteNaming,
   );
 
   if (result === "invalid") {
@@ -165,6 +170,7 @@ export function submitExamAnswer(
       question,
       settings,
       session.octaveNotation,
+      session.noteNaming,
     ),
 
     correct: result === "correct",

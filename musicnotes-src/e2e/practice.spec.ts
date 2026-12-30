@@ -226,3 +226,42 @@ test.describe("mobile touch viewport", () => {
       .toBe(true);
   });
 });
+
+test("keeps Croatian note naming by default and persists the international choice", async ({
+  page,
+}) => {
+  // Fifth note in the beginner treble pool is B natural.
+  await page.addInitScript(() => {
+    Math.random = () => 4 / 9;
+  });
+  await page.goto("./");
+
+  const naming = page.getByRole("combobox", { name: "Note naming" });
+  await expect(naming).toHaveValue("croatian");
+  await expect(answer(page)).toHaveAttribute(
+    "placeholder",
+    "E.g. C, cis or es",
+  );
+
+  await answer(page).fill("H");
+  await naming.selectOption("international");
+  await expect(answer(page)).toHaveValue("");
+  await expect(answer(page)).toHaveAttribute("placeholder", "E.g. B, C# or Eb");
+  await expect(allTimeAttempts(page)).toHaveText("0");
+
+  await answer(page).fill("B");
+  await answer(page).press("Enter");
+  await expect(page.getByRole("status")).toContainText("Correct!");
+  await expect(allTimeAttempts(page)).toHaveText("1");
+
+  await page.reload();
+  await expect(naming).toHaveValue("international");
+  await expect(allTimeAttempts(page)).toHaveText("1");
+
+  await header(page)
+    .getByRole("combobox", { name: "Language" })
+    .selectOption("hr");
+  await expect(
+    page.getByRole("combobox", { name: "Imenovanje nota" }),
+  ).toHaveValue("international");
+});

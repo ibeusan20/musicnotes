@@ -6,6 +6,7 @@ import {
   generateExamQuestion,
   type ExamLength,
 } from "./exam";
+import { DEFAULT_NOTE_NAMING, type NoteNaming } from "./noteNaming";
 import type { OctaveNotation } from "./octaveNotation";
 
 export interface PaperQuestion {
@@ -20,6 +21,7 @@ export interface PaperExam {
   answerKey: readonly string[];
   notesRequireOctave: boolean;
   octaveNotation: OctaveNotation;
+  noteNaming: NoteNaming;
 }
 
 /**
@@ -32,6 +34,7 @@ export function createPaperExam(
   profiles: ModeProfiles,
   length: ExamLength,
   octaveNotation: OctaveNotation = "scientific",
+  noteNaming: NoteNaming = DEFAULT_NOTE_NAMING,
 ): PaperExam {
   const questionModes = createExamQuestionPlan(mode, profiles, length);
 
@@ -55,9 +58,11 @@ export function createPaperExam(
         question,
         profiles[sourceMode].settings,
         octaveNotation,
+        noteNaming,
       ),
     ),
     notesRequireOctave: profiles.notes.settings.answerMode === "letter-octave",
     octaveNotation,
+    noteNaming,
   };
 }

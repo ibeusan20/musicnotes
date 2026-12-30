@@ -261,6 +261,22 @@ const hr = {
   paperAnswer: "Odgovor",
   paperNoteWithOctave: "Koja je ovo nota i oktava?",
 
+  noteNaming: "Imenovanje nota",
+  noteNamingCroatian: "Hrvatsko (H, cis, es)",
+  noteNamingInternational: "Međunarodno (B, C#, Eb)",
+  placeholderLetterInternational: "Npr. B, C# ili Eb",
+  placeholderOctaveInternational: "Npr. C#4 ili Eb3",
+  placeholderOctaveTraditionalInternational: "Npr. c#1, Eb ili 1C",
+  invalidLetterInternational: "Upiši valjan naziv note, npr. B, C# ili Eb.",
+  invalidOctaveInternational: "Upiši naziv i oktavu, npr. C#4 ili Eb3.",
+  invalidOctaveTraditionalInternational:
+    "Upiši valjanu tradicionalnu oznaku, npr. c#1, Eb ili 1C. Velika i mala slova su važna.",
+  notationHintInternational:
+    "Nazivi nota: međunarodni sustav (B = H, Bb = sniženo H).",
+  placeholderScaleInternational: "Npr. Bb dur ili F# harmonijski mol",
+  placeholderModeInternational: "Npr. Eb dorski ili F# lidijski",
+  placeholderKeyInternational: "Npr. Bb-dur ili F#-mol",
+
   octaveNotation: "Označavanje oktava",
   octaveScientific: "Znanstveno (C4)",
   octaveTraditional: "Tradicionalno (c1)",
@@ -571,6 +587,22 @@ const en: Record<keyof typeof hr, string> = {
     "Read each question and write your answer on the provided line.",
   paperAnswer: "Answer",
   paperNoteWithOctave: "Which note and octave is this?",
+
+  noteNaming: "Note naming",
+  noteNamingCroatian: "Croatian (H, cis, es)",
+  noteNamingInternational: "International (B, C#, Eb)",
+  placeholderLetterInternational: "E.g. B, C# or Eb",
+  placeholderOctaveInternational: "E.g. C#4 or Eb3",
+  placeholderOctaveTraditionalInternational: "E.g. c#1, Eb or 1C",
+  invalidLetterInternational: "Enter a valid note name, e.g. B, C# or Eb.",
+  invalidOctaveInternational: "Enter a note name and octave, e.g. C#4 or Eb3.",
+  invalidOctaveTraditionalInternational:
+    "Enter a valid traditional pitch name, e.g. c#1, Eb or 1C. Letter case matters.",
+  notationHintInternational:
+    "Note names use international notation (B = B natural, Bb = B flat).",
+  placeholderScaleInternational: "E.g. Bb major or F# harmonic minor",
+  placeholderModeInternational: "E.g. Eb Dorian or F# Lydian",
+  placeholderKeyInternational: "E.g. Bb major or F# minor",
 
   octaveNotation: "Octave notation",
   octaveScientific: "Scientific (C4)",

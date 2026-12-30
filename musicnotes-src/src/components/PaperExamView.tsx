@@ -4,6 +4,7 @@ import type { PaperExam } from "../domain/paperExam";
 import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
 import type { Translate, TranslationKey } from "../i18n/translations";
 import { formatPracticeAnswer } from "../domain/exercises";
+import { usesNoteNaming } from "../domain/noteNaming";
 import type { IntervalNotation } from "../domain/intervals";
 
 interface Props {
@@ -92,6 +93,19 @@ export default function PaperExamView({
 
               <p className="paper-instructions">{t("paperInstructions")}</p>
             </>
+          )}
+
+          {paper.questions.some(({ sourceMode }) =>
+            usesNoteNaming(sourceMode),
+          ) && (
+            <p>
+              {t("noteNaming")}:{" "}
+              {t(
+                paper.noteNaming === "international"
+                  ? "noteNamingInternational"
+                  : "noteNamingCroatian",
+              )}
+            </p>
           )}
 
           {paper.notesRequireOctave &&

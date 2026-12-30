@@ -5,6 +5,7 @@ import {
 } from "../domain/music";
 
 import { decodeStoredDataV2, STORAGE_KEY, type StoredData } from "./storage";
+import { DEFAULT_NOTE_NAMING, isNoteNaming } from "../domain/noteNaming";
 import { UI_STORAGE_KEY, type UiPreferences } from "./uiPreferences";
 import { decodeMistakes } from "./mistakeStorage";
 import { decodeProgressHistory } from "./progressStorage";
@@ -160,12 +161,20 @@ export function parseBackupJson(text: string): ParsedBackup {
     throw new Error("Invalid octave notation preference.");
   }
 
+  const noteNaming =
+    ui.noteNaming === undefined ? DEFAULT_NOTE_NAMING : ui.noteNaming;
+
+  if (!isNoteNaming(noteNaming)) {
+    throw new Error("Invalid note naming preference.");
+  }
+
   return {
     stored: decoded,
     ui: {
       language: ui.language,
       theme: ui.theme,
       octaveNotation,
+      noteNaming,
     },
   };
 }
