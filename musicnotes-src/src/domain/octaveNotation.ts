@@ -60,6 +60,7 @@ function createTraditionalAnswers(
 const TRADITIONAL_ANSWERS = {
   croatian: createTraditionalAnswers("croatian"),
   international: createTraditionalAnswers("international"),
+  solfege: createTraditionalAnswers("solfege"),
 };
 
 export function normalizeTraditionalNoteAnswer(

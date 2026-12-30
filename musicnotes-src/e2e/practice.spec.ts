@@ -265,3 +265,23 @@ test("keeps Croatian note naming by default and persists the international choic
     page.getByRole("combobox", { name: "Imenovanje nota" }),
   ).toHaveValue("international");
 });
+
+test("uses fixed-do solfège in the existing note naming selector", async ({
+  page,
+}) => {
+  await openApp(page, true);
+  const naming = page.getByRole("combobox", { name: "Note naming" });
+  await expect(naming).toHaveValue("croatian");
+  await naming.selectOption("solfege");
+  await expect(answer(page)).toHaveAttribute(
+    "placeholder",
+    "E.g. do, fa# or sib",
+  );
+  await answer(page).fill("mi");
+  await answer(page).press("Enter");
+  await expect(page.getByRole("status")).toContainText("Correct!");
+  await expect(allTimeAttempts(page)).toHaveText("1");
+  await page.reload();
+  await expect(naming).toHaveValue("solfege");
+  await expect(allTimeAttempts(page)).toHaveText("1");
+});

@@ -17,6 +17,7 @@ import type {
 import { usesNoteNaming, type NoteNaming } from "../domain/noteNaming";
 import type { OctaveNotation } from "../domain/octaveNotation";
 import {
+  NOTE_NAMING_HINTS,
   PRACTICE_COPY,
   practiceAnswerCopy,
   practiceQuestionTitle,
@@ -111,10 +112,10 @@ export default function PracticePanel({
           : t("chordTriadHint");
 
   const notationHint =
-    noteNaming === "international" && questionMode === "notes"
-      ? t("notationHintInternational")
-      : noteNaming === "international" && usesNoteNaming(questionMode)
-        ? `${baseNotationHint} ${t("notationHintInternational")}`
+    questionMode === "notes"
+      ? t(NOTE_NAMING_HINTS[noteNaming])
+      : noteNaming !== "croatian" && usesNoteNaming(questionMode)
+        ? `${baseNotationHint} ${t(NOTE_NAMING_HINTS[noteNaming])}`
         : baseNotationHint;
 
   const correctAnswer = practiceAnswerLabel(

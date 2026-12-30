@@ -122,7 +122,7 @@ export function practiceAnswerLabel(
         return formatTraditionalNote(question.value, naming);
       }
 
-      if (naming === "international") {
+      if (naming !== "croatian") {
         const name = namedPitch(question.value, naming);
         return settings.answerMode === "letter-octave"
           ? name + question.value.octave

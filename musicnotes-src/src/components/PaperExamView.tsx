@@ -1,7 +1,11 @@
 import { useState, useLayoutEffect } from "react";
 import MusicStaff from "./MusicStaff";
 import type { PaperExam } from "../domain/paperExam";
-import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
+import {
+  NOTE_NAMING_LABELS,
+  PRACTICE_COPY,
+  practiceQuestionTitle,
+} from "../i18n/practicecopy";
 import type { Translate, TranslationKey } from "../i18n/translations";
 import { formatPracticeAnswer } from "../domain/exercises";
 import { usesNoteNaming } from "../domain/noteNaming";
@@ -99,12 +103,7 @@ export default function PaperExamView({
             usesNoteNaming(sourceMode),
           ) && (
             <p>
-              {t("noteNaming")}:{" "}
-              {t(
-                paper.noteNaming === "international"
-                  ? "noteNamingInternational"
-                  : "noteNamingCroatian",
-              )}
+              {t("noteNaming")}: {t(NOTE_NAMING_LABELS[paper.noteNaming])}
             </p>
           )}
 

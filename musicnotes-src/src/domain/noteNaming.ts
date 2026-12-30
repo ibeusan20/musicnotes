@@ -1,11 +1,18 @@
-import { noteName, type ExerciseMode, type Question } from "./music";
+import {
+  noteName,
+  type ExerciseMode,
+  type Letter,
+  type Question,
+} from "./music";
 
-export type NoteNaming = "croatian" | "international";
+export type NoteNaming = "croatian" | "international" | "solfege";
 
 export const DEFAULT_NOTE_NAMING: NoteNaming = "croatian";
 
 export function isNoteNaming(value: unknown): value is NoteNaming {
-  return value === "croatian" || value === "international";
+  return (
+    value === "croatian" || value === "international" || value === "solfege"
+  );
 }
 
 /** Only these exercises require a note or tonic name in the answer. */
@@ -17,7 +24,7 @@ export function usesNoteNaming(mode: ExerciseMode): boolean {
 
 type NotePitch = Pick<Question, "letter" | "accidental">;
 
-const INTERNATIONAL_SUFFIXES: Record<Question["accidental"], string> = {
+const SYMBOL_SUFFIXES: Record<Question["accidental"], string> = {
   none: "",
   natural: "",
   sharp: "#",
@@ -26,14 +33,28 @@ const INTERNATIONAL_SUFFIXES: Record<Question["accidental"], string> = {
   "double-flat": "bb",
 };
 
-/** Format the same spelled pitch in either system, without changing its identity. */
+// Fixed-do: each syllable always represents the same letter, regardless of key.
+const SOLFEGE_NAMES: Record<Letter, readonly string[]> = {
+  C: ["do"],
+  D: ["re"],
+  E: ["mi"],
+  F: ["fa"],
+  G: ["sol", "so"],
+  A: ["la"],
+  B: ["si", "ti"],
+};
+
+/** Format the same spelled pitch in any system, without changing its identity. */
 export function namedPitch(
   pitch: NotePitch,
   naming: NoteNaming = DEFAULT_NOTE_NAMING,
 ): string {
-  return naming === "croatian"
-    ? noteName(pitch)
-    : pitch.letter + INTERNATIONAL_SUFFIXES[pitch.accidental];
+  if (naming === "croatian") return noteName(pitch);
+
+  const root =
+    naming === "solfege" ? SOLFEGE_NAMES[pitch.letter][0] : pitch.letter;
+
+  return root + SYMBOL_SUFFIXES[pitch.accidental];
 }
 
 /** Normalize symbols before lookup; never discard an accidental. */
@@ -51,21 +72,27 @@ export function noteNameAliases(
   pitch: NotePitch,
   naming: NoteNaming,
 ): string[] {
-  const name = namedPitch(pitch, naming);
-
   if (naming === "croatian") {
+    const name = noteName(pitch);
     return pitch.letter === "B" && pitch.accidental === "flat"
       ? [name, "b"]
       : [name];
   }
 
-  switch (pitch.accidental) {
-    case "none":
-    case "natural":
-      return [name, name + "n"];
-    case "double-sharp":
-      return [name, pitch.letter + "x", pitch.letter + "X"];
-    default:
-      return [name];
-  }
+  const roots =
+    naming === "solfege" ? SOLFEGE_NAMES[pitch.letter] : [pitch.letter];
+
+  return roots.flatMap((root) => {
+    const name = root + SYMBOL_SUFFIXES[pitch.accidental];
+
+    switch (pitch.accidental) {
+      case "none":
+      case "natural":
+        return [name, root + "n"];
+      case "double-sharp":
+        return [name, root + "x", root + "X"];
+      default:
+        return [name];
+    }
+  });
 }

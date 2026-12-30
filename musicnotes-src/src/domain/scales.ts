@@ -327,12 +327,12 @@ function aliases(
   naming: NoteNaming,
 ): string[] {
   const tonics = tonicAliases(question.keySignature, question.type, naming);
-  const international = naming === "international";
+  const englishTerms = naming !== "croatian";
 
   if (question.type === "major") {
     return tonics.flatMap((name) => [
       `${name}dur`,
-      ...(international ? [`${name}major`] : []),
+      ...(englishTerms ? [`${name}major`] : []),
     ]);
   }
 
@@ -345,7 +345,7 @@ function aliases(
       `${name}mol${kind}`,
       `${name}${kind}mol`,
       ...(plainMinor ? [`${name}mol`] : []),
-      ...(international
+      ...(englishTerms
         ? [
             `${name}${english}minor`,
             `${name}minor${english}`,
@@ -357,7 +357,7 @@ function aliases(
 
   return tonics.flatMap((name) => [
     `${name}${NAMES[question.type]}`,
-    ...(international ? [`${name}${question.type}`] : []),
+    ...(englishTerms ? [`${name}${question.type}`] : []),
   ]);
 }
 
@@ -394,6 +394,7 @@ function createAnswerSets(naming: NoteNaming) {
 const VALID_ANSWERS = {
   croatian: createAnswerSets("croatian"),
   international: createAnswerSets("international"),
+  solfege: createAnswerSets("solfege"),
 };
 
 export function checkScaleAnswer(

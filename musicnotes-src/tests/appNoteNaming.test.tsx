@@ -19,7 +19,7 @@ import {
 
 setupAppTest();
 
-function selectNaming(naming: "croatian" | "international") {
+function selectNaming(naming: "croatian" | "international" | "solfege") {
   fireEvent.change(screen.getByLabelText(copy.noteNaming), {
     target: { value: naming },
   });
@@ -98,5 +98,46 @@ describe("Note naming workflow", () => {
       fireEvent.change(modeSelect(), { target: { value: mode } });
       expect(screen.getByLabelText(copy.noteNaming)).toBeTruthy();
     }
+  });
+  it("uses fixed-do without changing the saved question or scores", () => {
+    vi.spyOn(Math, "random").mockReturnValue(4 / 9);
+    const app = mount();
+    const question = currentQuestion();
+    const before = loadStoredData();
+    expect(currentAnswer()).toBe("H");
+
+    selectNaming("solfege");
+    expect(currentQuestion()).toEqual(question);
+    expect(loadStoredData()).toEqual(before);
+    expect(currentAnswer()).toBe("si");
+    expect(input().placeholder).toBe(copy.placeholderLetterSolfege);
+    submit("ti");
+    expect(loadStoredData().profiles.notes.total.correct).toBe(1);
+
+    app.unmount();
+    mount();
+    expect(loadUiPreferences().noteNaming).toBe("solfege");
+  });
+
+  it("preserves solfège in mistake review and printable exams", () => {
+    vi.spyOn(Math, "random").mockReturnValue(4 / 9);
+    mount();
+    selectNaming("solfege");
+    const question = currentQuestion();
+    fireEvent.click(button(copy.dontKnow));
+    const totals = loadStoredData().profiles;
+    fireEvent.click(button(copy.reviewStart));
+    expect(currentQuestion()).toEqual(question);
+    submit("si");
+    expect(loadStoredData().mistakes ?? []).toHaveLength(0);
+    expect(loadStoredData().profiles).toEqual(totals);
+    fireEvent.click(button(copy.reviewStop));
+
+    fireEvent.click(button(copy.paperPrepare));
+    expect(
+      screen.getByText(copy.noteNamingSolfege, { exact: false }),
+    ).toBeTruthy();
+    fireEvent.click(button(copy.paperShowAnswerKey));
+    expect(screen.getByRole("list").textContent).toContain("si");
   });
 });

@@ -153,20 +153,23 @@ describe("MusicNotes backup", () => {
     },
   );
 
-  it("round-trips international naming and rejects invalid naming values", () => {
-    const original = { ...ui, noteNaming: "international" } as const;
-    const serialized = serializeBackup(sampleData(), original);
-    expect(parseBackupJson(serialized).ui).toEqual(original);
+  it.each(["international", "solfege"] as const)(
+    "round-trips %s naming and rejects invalid naming values",
+    (noteNaming) => {
+      const original = { ...ui, noteNaming } as const;
+      const serialized = serializeBackup(sampleData(), original);
+      expect(parseBackupJson(serialized).ui).toEqual(original);
 
-    const legacy = JSON.parse(serialized);
-    delete legacy.ui.noteNaming;
-    expect(parseBackupJson(JSON.stringify(legacy)).ui.noteNaming).toBe(
-      "croatian",
-    );
+      const legacy = JSON.parse(serialized);
+      delete legacy.ui.noteNaming;
+      expect(parseBackupJson(JSON.stringify(legacy)).ui.noteNaming).toBe(
+        "croatian",
+      );
 
-    legacy.ui.noteNaming = "unsupported";
-    expect(() => parseBackupJson(JSON.stringify(legacy))).toThrow();
-  });
+      legacy.ui.noteNaming = "unsupported";
+      expect(() => parseBackupJson(JSON.stringify(legacy))).toThrow();
+    },
+  );
 
   it("imports older backups without octave notation", () => {
     const oldBackup = JSON.parse(sampleJson());
