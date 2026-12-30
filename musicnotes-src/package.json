@@ -1,7 +1,7 @@
 {
   "name": "musicnotes",
   "private": true,
-  "version": "1.21.0",
+  "version": "1.22.0",
   "author": "Ivan Beusan",
   "license": "UNLICENSED",
   "type": "module",
@@ -17,7 +17,6 @@
     "bump:major": "npm version major --no-git-tag-version",
     "all": "npm run test && npm run build && npm run dev",
     "test:e2e": "npm run build && playwright test"
-    
   },
   "dependencies": {
     "react": "^19.3.1",
