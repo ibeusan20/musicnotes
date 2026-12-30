@@ -119,6 +119,39 @@ describe("MusicNotes backup", () => {
     expect(JSON.parse(entries.get("musicnotes.ui.v1")!)).toEqual(ui);
   });
 
+  it.each([false, true])(
+    "rolls back both storage records after a failed import (existing data: %s)",
+    (existing) => {
+      const original = new Map<string, string>(
+        existing
+          ? [
+              ["musicnotes.v2", "previous practice data"],
+              ["musicnotes.ui.v1", "previous UI preferences"],
+            ]
+          : [],
+      );
+      const entries = new Map(original);
+      let failUiWrite = true;
+
+      vi.stubGlobal("localStorage", {
+        getItem: (key: string) => entries.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          if (key === "musicnotes.ui.v1" && failUiWrite) {
+            failUiWrite = false;
+            throw new Error("Quota exceeded");
+          }
+          entries.set(key, value);
+        },
+        removeItem: (key: string) => entries.delete(key),
+      });
+
+      expect(() =>
+        persistImportedBackup(parseBackupJson(sampleJson())),
+      ).toThrow("Could not save imported backup.");
+      expect(entries).toEqual(original);
+    },
+  );
+
   it("imports older backups without octave notation", () => {
     const oldBackup = JSON.parse(sampleJson());
 

@@ -61,10 +61,36 @@ npm run build
 - `src/hooks/useUiPreferences.ts` manages language, theme, octave notation, and their persistence.
 - `src/components/` holds UI presentation; `src/domain/` retains music theory and pure application rules; `src/lib/` manages browser integrations.
 
-The existing domain tests run in Vitest's default environment. The
-`tests/appWorkflows.test.tsx` integration tests use jsdom and React Testing
-Library to exercise the application through its controls. Staff rendering
-and the Web Audio engine are mocked at their boundaries.
+## Automated tests
+
+- Domain and storage tests run in Vitest's Node environment.
+- `tests/app*.test.tsx` contains React Testing Library integration tests
+  for practice, exams, audio controls, layout/settings, privacy, mistake
+  review and progress history. Each suite shares the test-only
+  `tests/helpers/appTest.tsx` setup.
+- Component tests cover the contact form and printable exam layout.
+- `tests/audioEngine.test.ts` exercises the Web Audio adapter with mocked
+  browser audio nodes, including cancellation and error recovery.
+- `tests/setup.ts` supplies a reproducible random sequence reset before
+  each test. Tests may override Math.random when a particular choice is
+  required. Use real browser tests for actual SVG rendering and layout.
+
+From `musicnotes-src/`:
+
+```bash
+npm test
+npm run test:watch
+npm run test:coverage
+npm run build
+```
+
+Open `coverage/index.html` for the per-file report. Coverage includes
+all TypeScript source files, including unimported files. The terminal
+summary reports statements, branches, functions and lines; check missed
+branches and critical workflows before increasing the test count.
+Coverage is a guide, not a pass/fail target. Reproduce a single failure
+with, for example, `npm test -- tests/appExam.test.tsx`.
+The GitHub Actions workflows run the test suite and production build.
 
 ## CI/CD Pipeline
 
