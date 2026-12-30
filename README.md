@@ -92,6 +92,39 @@ Coverage is a guide, not a pass/fail target. Reproduce a single failure
 with, for example, `npm test -- tests/appExam.test.tsx`.
 The GitHub Actions workflows run the test suite and production build.
 
+### Browser tests (Playwright)
+
+The dedicated `e2e/` suite uses Chromium and a local Vite preview of
+the production build at `http://127.0.0.1:4173/musicnotes/`.
+Each test has an isolated browser context and predictable randomness.
+External requests are blocked; the contact form uses a simulated response.
+
+From `musicnotes-src/`, install Chromium once and run the complete suite:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+On Linux, if browser system dependencies are missing, use
+`npx playwright install --with-deps chromium`.
+
+`npm run test:e2e` builds the app first. Run a focused test or a headed
+browser as follows:
+
+```bash
+npm run test:e2e -- e2e/exams.spec.ts
+npm run test:e2e -- --headed
+npx playwright show-report
+```
+
+After building, `npx playwright test --ui` opens interactive test mode.
+If the preview port is occupied, stop the other server and rerun the tests.
+The HTML report is in `playwright-report/`; failure screenshots and traces
+are in `test-results/`. GitHub Actions uploads failure diagnostics for
+seven days. Tests run on Chromium first; Firefox and WebKit can be added
+later after validating their notation, audio and layout behavior.
+
 ## CI/CD Pipeline
 
 Deployment is automated using **GitHub Actions** and follows a cross-repository CI/CD workflow.
@@ -102,8 +135,9 @@ On every push to `main` (or manual trigger):
 2. **Install** – Set up Node.js and install locked dependencies using `npm ci`.
 3. **Test** – Run automated tests with Vitest.
 4. **Build** – Validate TypeScript and generate production assets using Vite.
-5. **Deploy** – If all checks pass, use `rsync --delete` to replace the `musicnotes/` directory in the [website repository](https://github.com/ibeusan20/ibeusan20.github.io) with the contents of `dist/`.
-6. **Commit & publish** – Commit and push only when generated files have changed, triggering GitHub Pages deployment.
+5. **Browser tests** – Install Chromium and run Playwright against the production build.
+6. **Deploy** – If all checks pass, use `rsync --delete` to replace the `musicnotes/` directory in the [website repository](https://github.com/ibeusan20/ibeusan20.github.io) with the contents of `dist/`.
+7. **Commit & publish** – Commit and push only when generated files have changed, triggering GitHub Pages deployment.
 
 **Security:** Cross-repository authentication uses a fine-grained GitHub PAT stored as an Actions secret (`SITE_REPO_TOKEN`), with write access restricted to the destination repository.
 

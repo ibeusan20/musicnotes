@@ -1,0 +1,228 @@
+import {
+  test,
+  expect,
+  openApp,
+  header,
+  answer,
+  staff,
+  allTimeAttempts,
+} from "./fixtures";
+
+test("renders notation for every practice mode", async ({ page }) => {
+  await openApp(page);
+  const modes = header(page).getByRole("combobox", { name: "Practice mode" });
+
+  for (const mode of [
+    "notes",
+    "intervals",
+    "scales",
+    "modes",
+    "chords",
+    "keys",
+    "mixed",
+  ] as const) {
+    await modes.selectOption(mode);
+    await expect(modes).toHaveValue(mode);
+
+    const notation = staff(page).locator("svg");
+    await expect(notation).toBeVisible();
+    await expect(notation.locator("path").first()).toBeAttached();
+
+    // VexFlow emits separate SVG groups for actual noteheads and key signatures.
+    if (mode === "keys") {
+      await expect(notation.locator(".vf-keysignature")).toBeAttached();
+    } else if (mode === "mixed") {
+      await expect(
+        notation.locator(".vf-notehead, .vf-keysignature").first(),
+      ).toBeAttached();
+    } else {
+      const expected = {
+        notes: 1,
+        intervals: 2,
+        scales: 8,
+        modes: 8,
+        chords: 3,
+      }[mode];
+      await expect(notation.locator(".vf-notehead")).toHaveCount(expected);
+    }
+  }
+});
+
+test("validates and scores an answer through Enter, then persists statistics", async ({
+  page,
+}) => {
+  await openApp(page, true);
+  await answer(page).fill("?");
+  await answer(page).press("Enter");
+  await expect(page.getByRole("alert")).toContainText(
+    "Enter a valid note name",
+  );
+
+  await answer(page).fill("E");
+  await answer(page).press("Enter");
+  await expect(page.getByRole("status")).toContainText("Correct!");
+  await expect(allTimeAttempts(page)).toHaveText("1");
+
+  await page.getByRole("button", { name: "Next note" }).click();
+  await expect(answer(page)).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+
+  await page.reload();
+  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expect(
+    page.getByText("Attempts", { exact: true }).locator("..").locator("strong"),
+  ).toHaveText("0");
+});
+
+test("persists mode, language and theme across a reload", async ({ page }) => {
+  await openApp(page);
+  await header(page)
+    .getByRole("combobox", { name: "Practice mode" })
+    .selectOption("intervals");
+  await expect(
+    page.getByRole("heading", { name: "Which interval is this?" }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("combobox", { name: "Clef", exact: true })
+    .selectOption("bass");
+  await header(page)
+    .getByRole("combobox", { name: "Theme" })
+    .selectOption("dark");
+  await header(page)
+    .getByRole("combobox", { name: "Language" })
+    .selectOption("hr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hr");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("heading", { name: "Koji je ovo interval?" }),
+  ).toBeVisible();
+
+  await page.reload();
+
+  await expect(
+    header(page).getByRole("combobox", { name: "Jezik" }),
+  ).toHaveValue("hr");
+  await expect(
+    header(page).getByRole("combobox", { name: "Tema" }),
+  ).toHaveValue("dark");
+  await expect(
+    header(page).getByRole("combobox", { name: "Način vježbanja" }),
+  ).toHaveValue("intervals");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("combobox", { name: "Glazbeni ključ", exact: true }),
+  ).toHaveValue("bass");
+});
+
+test("preserves typed P and starts real Web Audio playback with Alt+P", async ({
+  page,
+}) => {
+  await openApp(page);
+
+  // Observe the browser API without replacing its behavior.
+  await page.evaluate(() => {
+    const original = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      const oscillator = original.call(this);
+      document.documentElement.dataset.testOscillatorCreated = "yes";
+      return oscillator;
+    };
+  });
+
+  await answer(page).click();
+  await answer(page).press("p");
+  await expect(answer(page)).toHaveValue("p");
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-test-oscillator-created",
+    "yes",
+  );
+
+  await answer(page).press("Alt+p");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-test-oscillator-created",
+    "yes",
+  );
+  await expect(answer(page)).toHaveValue("p");
+  await expect(page.getByText("Unable to play the note.")).toBeHidden();
+});
+
+test("reflows from desktop to tablet and phone without horizontal overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page);
+
+  const practice = page
+    .getByRole("heading", { name: "Which note is this?" })
+    .locator("xpath=ancestor::section[1]");
+  const statistics = page
+    .getByRole("heading", { name: "Statistics" })
+    .locator("xpath=ancestor::section[1]");
+
+  await expect
+    .poll(async () => {
+      const first = await practice.boundingBox();
+      const second = await statistics.boundingBox();
+      return Boolean(first && second && second.x >= first.x + first.width - 1);
+    })
+    .toBe(true);
+
+  for (const width of [1024, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+
+    await expect
+      .poll(async () => {
+        const first = await practice.boundingBox();
+        const second = await statistics.boundingBox();
+        return Boolean(
+          first && second && second.y >= first.y + first.height - 1,
+        );
+      })
+      .toBe(true);
+
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth + 1,
+        ),
+      )
+      .toBe(true);
+
+    await expect(staff(page).locator("svg")).toBeVisible();
+    await expect(answer(page)).toBeVisible();
+  }
+});
+
+test.describe("mobile touch viewport", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test("reveals an answer with touch and keeps the viewport free of overflow", async ({
+    page,
+  }) => {
+    await openApp(page, true);
+    await expect
+      .poll(() => page.evaluate(() => matchMedia("(pointer: coarse)").matches))
+      .toBe(true);
+
+    await page.getByRole("button", { name: "I don't know" }).tap();
+    await expect(page.getByRole("status")).toContainText("Incorrect.");
+    await expect(allTimeAttempts(page)).toHaveText("1");
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth + 1,
+        ),
+      )
+      .toBe(true);
+  });
+});

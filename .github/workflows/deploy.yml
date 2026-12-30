@@ -57,7 +57,27 @@ jobs:
       - name: Check build output
         run: test -s app/musicnotes-src/dist/index.html
 
-      # 7. Destination website repository
+      # 7. Test the production build in a real browser
+      - name: Install Chromium
+        working-directory: app/musicnotes-src
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests
+        working-directory: app/musicnotes-src
+        run: npx playwright test
+
+      - name: Upload browser test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-deploy-diagnostics
+          path: |
+            app/musicnotes-src/playwright-report/
+            app/musicnotes-src/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # 8. Destination website repository
       - name: Checkout website repository
         uses: actions/checkout@v7
         with:
@@ -66,14 +86,14 @@ jobs:
           path: site
           token: ${{ secrets.SITE_REPO_TOKEN }}
       
-      # 8. Replace only the musicnotes directory
+      # 9. Replace only the musicnotes directory
       - name: Replace published MusicNotes files
         run: |
           mkdir -p site/musicnotes
           rsync -a --checksum --delete app/musicnotes-src/dist/ site/musicnotes/
           diff -qr app/musicnotes-src/dist/ site/musicnotes/
 
-      # 9. Commit and push only if necessary
+      # 10. Commit and push only if necessary
       - name: Commit and push only if files changed
         run: |
           git -C site add -f -A -- musicnotes/

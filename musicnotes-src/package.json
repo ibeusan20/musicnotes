@@ -11,7 +11,13 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "bump:patch": "npm version patch --no-git-tag-version",
+    "bump:minor": "npm version minor --no-git-tag-version",
+    "bump:major": "npm version major --no-git-tag-version",
+    "all": "npm run test && npm run build",
+    "test:e2e": "npm run build && playwright test"
+    
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -19,7 +25,9 @@
     "vexflow": "^5.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@testing-library/react": "^16.3.3",
+    "@types/node": "24.19.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",

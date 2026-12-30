@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   verify:
-    name: Test and build
+    name: Test, build and browser tests
     runs-on: ubuntu-latest
 
     defaults:
@@ -36,3 +36,20 @@ jobs:
 
       - name: Check TypeScript and build
         run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: npx playwright test
+
+      - name: Upload browser test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-ci-diagnostics
+          path: |
+            musicnotes-src/playwright-report/
+            musicnotes-src/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
