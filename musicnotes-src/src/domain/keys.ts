@@ -94,7 +94,7 @@ function answerAliases(
   return names
     .flatMap((name) => [
       `${name}-${suffix}`,
-      ...(naming === "international" ? [`${name} ${question.quality}`] : []),
+      ...(naming !== "croatian" ? [`${name} ${question.quality}`] : []),
     ])
     .map(normalizeTonalAnswer);
 }
@@ -112,6 +112,7 @@ function createAnswerSet(naming: NoteNaming): ReadonlySet<string> {
 const VALID_ANSWERS = {
   croatian: createAnswerSet("croatian"),
   international: createAnswerSet("international"),
+  solfege: createAnswerSet("solfege"),
 };
 
 export function checkKeyAnswer(

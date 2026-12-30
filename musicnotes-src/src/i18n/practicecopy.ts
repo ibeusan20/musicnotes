@@ -89,62 +89,95 @@ export function practiceQuestionTitle(
     : "keyQuestionMinor";
 }
 
+type AnswerCopy = Pick<PracticeCopy, "placeholder" | "invalid">;
+
+export const NOTE_NAMING_LABELS: Record<NoteNaming, TranslationKey> = {
+  croatian: "noteNamingCroatian",
+  international: "noteNamingInternational",
+  solfege: "noteNamingSolfege",
+};
+
+export const NOTE_NAMING_HINTS: Record<NoteNaming, TranslationKey> = {
+  croatian: "notationHint",
+  international: "notationHintInternational",
+  solfege: "notationHintSolfege",
+};
+
+const NOTE_ANSWER_COPY: Record<
+  NoteNaming,
+  Record<"letter" | OctaveNotation, AnswerCopy>
+> = {
+  croatian: {
+    letter: { placeholder: "placeholderLetter", invalid: "invalidLetter" },
+    traditional: {
+      placeholder: "placeholderOctaveTraditional",
+      invalid: "invalidOctaveTraditional",
+    },
+    scientific: { placeholder: "placeholderOctave", invalid: "invalidOctave" },
+  },
+  international: {
+    letter: {
+      placeholder: "placeholderLetterInternational",
+      invalid: "invalidLetterInternational",
+    },
+    traditional: {
+      placeholder: "placeholderOctaveTraditionalInternational",
+      invalid: "invalidOctaveTraditionalInternational",
+    },
+    scientific: {
+      placeholder: "placeholderOctaveInternational",
+      invalid: "invalidOctaveInternational",
+    },
+  },
+  solfege: {
+    letter: {
+      placeholder: "placeholderLetterSolfege",
+      invalid: "invalidLetterSolfege",
+    },
+    traditional: {
+      placeholder: "placeholderOctaveTraditionalSolfege",
+      invalid: "invalidOctaveTraditionalSolfege",
+    },
+    scientific: {
+      placeholder: "placeholderOctaveSolfege",
+      invalid: "invalidOctaveSolfege",
+    },
+  },
+};
+
+const TONAL_PLACEHOLDERS: Record<
+  NoteNaming,
+  Partial<Record<ExerciseMode, TranslationKey>>
+> = {
+  croatian: {},
+  international: {
+    scales: "placeholderScaleInternational",
+    modes: "placeholderModeInternational",
+    keys: "placeholderKeyInternational",
+  },
+  solfege: {
+    scales: "placeholderScaleSolfege",
+    modes: "placeholderModeSolfege",
+    keys: "placeholderKeySolfege",
+  },
+};
+
 /** Shared input copy for practice, review and online exams. */
 export function practiceAnswerCopy(
   mode: ExerciseMode,
   answerMode: AnswerMode,
   octaveNotation: OctaveNotation,
   naming: NoteNaming,
-): Pick<PracticeCopy, "placeholder" | "invalid"> {
-  const copy = PRACTICE_COPY[mode];
-
+): AnswerCopy {
   if (mode === "notes") {
-    if (answerMode === "letter-octave") {
-      if (octaveNotation === "traditional") {
-        return naming === "international"
-          ? {
-              placeholder: "placeholderOctaveTraditionalInternational",
-              invalid: "invalidOctaveTraditionalInternational",
-            }
-          : {
-              placeholder: "placeholderOctaveTraditional",
-              invalid: "invalidOctaveTraditional",
-            };
-      }
-
-      return naming === "international"
-        ? {
-            placeholder: "placeholderOctaveInternational",
-            invalid: "invalidOctaveInternational",
-          }
-        : { placeholder: "placeholderOctave", invalid: "invalidOctave" };
-    }
-
-    if (naming === "international") {
-      return {
-        placeholder: "placeholderLetterInternational",
-        invalid: "invalidLetterInternational",
-      };
-    }
+    return NOTE_ANSWER_COPY[naming][
+      answerMode === "letter-octave" ? octaveNotation : "letter"
+    ];
   }
 
-  if (naming === "international") {
-    if (mode === "scales")
-      return {
-        placeholder: "placeholderScaleInternational",
-        invalid: copy.invalid,
-      };
-    if (mode === "modes")
-      return {
-        placeholder: "placeholderModeInternational",
-        invalid: copy.invalid,
-      };
-    if (mode === "keys")
-      return {
-        placeholder: "placeholderKeyInternational",
-        invalid: copy.invalid,
-      };
-  }
-
-  return { placeholder: copy.placeholder, invalid: copy.invalid };
+  const copy = PRACTICE_COPY[mode];
+  return {
+    placeholder: TONAL_PLACEHOLDERS[naming][mode] ?? copy.placeholder,
+    invalid: copy.invalid,
+  };
 }

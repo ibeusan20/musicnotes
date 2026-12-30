@@ -277,6 +277,21 @@ const hr = {
   placeholderModeInternational: "Npr. Eb dorski ili F# lidijski",
   placeholderKeyInternational: "Npr. Bb-dur ili F#-mol",
 
+  noteNamingSolfege: "Solmizacija (do, re, mi...)",
+  placeholderLetterSolfege: "Npr. do, fa# ili sib",
+  placeholderOctaveSolfege: "Npr. do4 ili fa#4",
+  placeholderOctaveTraditionalSolfege: "Npr. do1, Reb ili 1Do",
+  invalidLetterSolfege:
+    "Upiši valjani solmizacijski naziv, npr. do, fa# ili sib.",
+  invalidOctaveSolfege: "Upiši naziv i oktavu, npr. do4 ili fa#4.",
+  invalidOctaveTraditionalSolfege:
+    "Upiši tradicionalnu oznaku, npr. do1, Reb ili 1Do. Velika i mala slova su važna.",
+  notationHintSolfege:
+    "Apsolutna solmizacija: do = C, re, mi, fa, sol (so), la, si (ti). Predznaci: #, b, ##, bb.",
+  placeholderScaleSolfege: "Npr. Do dur ili la harmonijski mol",
+  placeholderModeSolfege: "Npr. Re dorski ili Sol miksolidijski",
+  placeholderKeySolfege: "Npr. Do-dur ili la-mol",
+
   octaveNotation: "Označavanje oktava",
   octaveScientific: "Znanstveno (C4)",
   octaveTraditional: "Tradicionalno (c1)",
@@ -603,6 +618,20 @@ const en: Record<keyof typeof hr, string> = {
   placeholderScaleInternational: "E.g. Bb major or F# harmonic minor",
   placeholderModeInternational: "E.g. Eb Dorian or F# Lydian",
   placeholderKeyInternational: "E.g. Bb major or F# minor",
+
+  noteNamingSolfege: "Solfège (do, re, mi...)",
+  placeholderLetterSolfege: "E.g. do, fa# or sib",
+  placeholderOctaveSolfege: "E.g. do4 or fa#4",
+  placeholderOctaveTraditionalSolfege: "E.g. do1, Reb or 1Do",
+  invalidLetterSolfege: "Enter a valid solfège note name, e.g. do, fa# or sib.",
+  invalidOctaveSolfege: "Enter a note name and octave, e.g. do4 or fa#4.",
+  invalidOctaveTraditionalSolfege:
+    "Enter a traditional pitch name, e.g. do1, Reb or 1Do. Letter case matters.",
+  notationHintSolfege:
+    "Fixed-do solfège: do = C, re, mi, fa, sol (so), la, si (ti). Accidentals: #, b, ##, bb.",
+  placeholderScaleSolfege: "E.g. Do major or La harmonic minor",
+  placeholderModeSolfege: "E.g. Re Dorian or Sol Mixolydian",
+  placeholderKeySolfege: "E.g. Do major or La minor",
 
   octaveNotation: "Octave notation",
   octaveScientific: "Scientific (C4)",

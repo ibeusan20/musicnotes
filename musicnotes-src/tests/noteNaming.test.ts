@@ -33,7 +33,7 @@ const B: Question = {
 };
 const Bb: Question = { ...B, accidental: "flat" };
 const international = "international";
-const systems: NoteNaming[] = ["croatian", international];
+const systems: NoteNaming[] = ["croatian", international, "solfege"];
 
 describe("Note naming", () => {
   it("preserves Croatian B/H semantics by default", () => {
@@ -260,27 +260,126 @@ describe("Exam notation", () => {
     expect(submission.session.noteNaming).toBe(international);
   });
 
-  it("generates a consistent mixed printable answer key", () => {
-    const profiles = createDefaultProfiles();
-    const paper = createPaperExam(
-      "mixed",
-      profiles,
-      20,
-      "traditional",
-      international,
+  it.each(["international", "solfege"] as const)(
+    "generates a consistent mixed printable answer key in %s",
+    (naming) => {
+      const profiles = createDefaultProfiles();
+      const paper = createPaperExam(
+        "mixed",
+        profiles,
+        20,
+        "traditional",
+        naming,
+      );
+      expect(paper.noteNaming).toBe(naming);
+      paper.questions.forEach(({ question, sourceMode }, index) => {
+        expect(
+          checkPracticeAnswer(
+            paper.answerKey[index],
+            question,
+            profiles[sourceMode].settings,
+            paper.octaveNotation,
+            "croatian",
+            paper.noteNaming,
+          ),
+        ).toBe("correct");
+      });
+    },
+  );
+});
+
+describe("Fixed-do solfège", () => {
+  it.each([
+    ["C", "do"],
+    ["D", "re"],
+    ["E", "mi"],
+    ["F", "fa"],
+    ["G", "sol"],
+    ["A", "la"],
+    ["B", "si"],
+  ] as const)("names %s as %s independently of octave", (letter, syllable) => {
+    const pitch = { ...B, letter };
+    expect(namedPitch(pitch, "solfege")).toBe(syllable);
+    expect(
+      checkAnswer(syllable, pitch, "letter", "scientific", "solfege"),
+    ).toBe("correct");
+    expect(
+      checkAnswer(
+        syllable + "4",
+        pitch,
+        "letter-octave",
+        "scientific",
+        "solfege",
+      ),
+    ).toBe("correct");
+  });
+
+  it.each([
+    ["B", "flat", "tib"],
+    ["B", "flat", "si♭"],
+    ["B", "none", "ti"],
+    ["G", "sharp", "so♯"],
+    ["C", "double-sharp", "dox"],
+    ["D", "double-flat", "re𝄫"],
+    ["E", "natural", "mi♮"],
+  ] as const)("accepts %s %s as %s", (letter, accidental, alias) => {
+    const pitch = { ...B, letter, accidental };
+    expect(checkAnswer(alias, pitch, "letter", "scientific", "solfege")).toBe(
+      "correct",
     );
-    expect(paper.noteNaming).toBe(international);
-    paper.questions.forEach(({ question, sourceMode }, index) => {
-      expect(
-        checkPracticeAnswer(
-          paper.answerKey[index],
-          question,
-          profiles[sourceMode].settings,
-          paper.octaveNotation,
-          "croatian",
-          paper.noteNaming,
-        ),
-      ).toBe("correct");
-    });
+    expect(
+      checkAnswer(
+        alias + "1",
+        pitch,
+        "letter-octave",
+        "traditional",
+        "solfege",
+      ),
+    ).toBe("correct");
+  });
+
+  it("preserves actual pitches, accidentals and octave distinctions", () => {
+    expect(checkAnswer("si", Bb, "letter", "scientific", "solfege")).toBe(
+      "incorrect",
+    );
+    expect(checkAnswer("B", B, "letter", "scientific", "solfege")).toBe(
+      "invalid",
+    );
+    expect(formatTraditionalNote(Bb, "solfege")).toBe("sib1");
+    expect(formatTraditionalNote({ ...Bb, octave: 2 }, "solfege")).toBe("Sib");
+    expect(
+      checkAnswer("Sib", Bb, "letter-octave", "traditional", "solfege"),
+    ).toBe("incorrect");
+    expect(
+      checkAnswer("Sib1", Bb, "letter-octave", "traditional", "solfege"),
+    ).toBe("invalid");
+  });
+
+  it("uses fixed syllables for tonalities and modes", () => {
+    const key = {
+      keySignature: "Bb",
+      quality: "major",
+      clef: "treble",
+    } as const;
+    expect(keyAnswerLabel(key, "solfege")).toBe("Sib-dur");
+    expect(checkKeyAnswer("ti♭ major", key, "solfege")).toBe("correct");
+    expect(checkKeyAnswer("Do-dur", key, "solfege")).toBe("incorrect");
+    const scale = buildScaleQuestion("D", "major", "treble");
+    const settings = { ...DEFAULT_SETTINGS, practiceMode: "scales" } as const;
+    expect(checkScaleAnswer("Re dur", scale, settings, "solfege")).toBe(
+      "correct",
+    );
+    expect(checkScaleAnswer("Do dur", scale, settings, "solfege")).toBe(
+      "incorrect",
+    );
+    const mode = buildScaleQuestion("C", "dorian", "treble");
+    expect(
+      checkScaleAnswer(
+        "Re Dorian",
+        mode,
+        { ...settings, practiceMode: "modes" },
+        "solfege",
+      ),
+    ).toBe("correct");
   });
 });

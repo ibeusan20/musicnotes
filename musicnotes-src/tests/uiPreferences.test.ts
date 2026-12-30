@@ -60,20 +60,23 @@ describe("UI preferences", () => {
     expect(defaultUiPreferences().noteNaming).toBe("croatian");
   });
 
-  it("saves and restores preferences", () => {
-    vi.stubGlobal("localStorage", createStorage());
+  it.each(["international", "solfege"] as const)(
+    "saves and restores %s preferences",
+    (noteNaming) => {
+      vi.stubGlobal("localStorage", createStorage());
 
-    const value = {
-      language: "en",
-      theme: "light",
-      octaveNotation: "traditional",
-      noteNaming: "international",
-    } as const;
+      const value = {
+        language: "en",
+        theme: "light",
+        octaveNotation: "traditional",
+        noteNaming,
+      } as const;
 
-    saveUiPreferences(value);
+      saveUiPreferences(value);
 
-    expect(loadUiPreferences()).toEqual(value);
-  });
+      expect(loadUiPreferences()).toEqual(value);
+    },
+  );
 
   it("does not overwrite quiz statistics", () => {
     const storage = createStorage();

@@ -38,6 +38,7 @@ function createAnswerMap(naming: NoteNaming): ReadonlyMap<string, string> {
 const VALID_NAMES = {
   croatian: createAnswerMap("croatian"),
   international: createAnswerMap("international"),
+  solfege: createAnswerMap("solfege"),
 };
 
 function normalizeAnswer(

@@ -96,6 +96,7 @@ export default function SettingsPanel({
               <option value="international">
                 {t("noteNamingInternational")}
               </option>
+              <option value="solfege">{t("noteNamingSolfege")}</option>
             </select>
           </label>
         )}
