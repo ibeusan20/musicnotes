@@ -297,6 +297,20 @@ const NAMES: Record<ScaleType, string> = {
   locrian: "lokrijski",
 };
 
+export const ENGLISH_SCALE_NAMES: Record<ScaleType, string> = {
+  major: "major",
+  "minor-natural": "natural minor",
+  "minor-harmonic": "harmonic minor",
+  "minor-melodic": "melodic minor",
+  ionian: "Ionian",
+  dorian: "Dorian",
+  phrygian: "Phrygian",
+  lydian: "Lydian",
+  mixolydian: "Mixolydian",
+  aeolian: "Aeolian",
+  locrian: "Locrian",
+};
+
 export function scaleAnswerLabel(
   question: ScaleQuestion,
   naming: NoteNaming = DEFAULT_NOTE_NAMING,
@@ -327,13 +341,10 @@ function aliases(
   naming: NoteNaming,
 ): string[] {
   const tonics = tonicAliases(question.keySignature, question.type, naming);
-  const englishTerms = naming !== "croatian";
+  const englishName = ENGLISH_SCALE_NAMES[question.type];
 
   if (question.type === "major") {
-    return tonics.flatMap((name) => [
-      `${name}dur`,
-      ...(englishTerms ? [`${name}major`] : []),
-    ]);
+    return tonics.flatMap((name) => [`${name}dur`, `${name}${englishName}`]);
   }
 
   if (question.type.startsWith("minor-")) {
@@ -345,19 +356,15 @@ function aliases(
       `${name}mol${kind}`,
       `${name}${kind}mol`,
       ...(plainMinor ? [`${name}mol`] : []),
-      ...(englishTerms
-        ? [
-            `${name}${english}minor`,
-            `${name}minor${english}`,
-            ...(plainMinor ? [`${name}minor`] : []),
-          ]
-        : []),
+      `${name}${englishName}`,
+      `${name}minor${english}`,
+      ...(plainMinor ? [`${name}minor`] : []),
     ]);
   }
 
   return tonics.flatMap((name) => [
     `${name}${NAMES[question.type]}`,
-    ...(englishTerms ? [`${name}${question.type}`] : []),
+    `${name}${englishName}`,
   ]);
 }
 

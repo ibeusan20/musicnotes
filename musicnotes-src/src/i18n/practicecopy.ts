@@ -1,8 +1,13 @@
 import type { NoteNaming } from "../domain/noteNaming";
 import type { OctaveNotation } from "../domain/octaveNotation";
 import type { AnswerMode, ExerciseMode } from "../domain/music";
-import type { TranslationKey } from "./translations";
-import type { PracticeQuestion } from "../domain/exercises";
+import type { Language, TranslationKey } from "./translations";
+import {
+  formatPracticeAnswer,
+  type PracticeQuestion,
+} from "../domain/exercises";
+import { ENGLISH_SCALE_NAMES, tonicName } from "../domain/scales";
+import type { IntervalNotation } from "../domain/intervals";
 
 interface PracticeCopy {
   heading: TranslationKey;
@@ -52,7 +57,7 @@ export const PRACTICE_COPY = {
     placeholder: "placeholderMode",
     waiting: "waitingMode",
     hint: "modeHint",
-    invalid: "invalidScale",
+    invalid: "invalidMode",
   },
 
   chords: {
@@ -180,4 +185,29 @@ export function practiceAnswerCopy(
     placeholder: TONAL_PLACEHOLDERS[naming][mode] ?? copy.placeholder,
     invalid: copy.invalid,
   };
+}
+
+/** Translate musical terminology, not the chosen spelling of the pitch. */
+export function formatLocalizedPracticeAnswer(
+  question: PracticeQuestion,
+  answer: string,
+  intervalNotation: IntervalNotation,
+  naming: NoteNaming,
+  language: Language,
+): string {
+  if (language === "en") {
+    if (question.kind === "scale") {
+      const { keySignature, type } = question.value;
+      const tonic = tonicName(keySignature, type, naming);
+      return `${tonic} ${ENGLISH_SCALE_NAMES[type]}`;
+    }
+
+    if (question.kind === "key-signature") {
+      const { keySignature, quality } = question.value;
+      const type = quality === "major" ? "major" : "minor-natural";
+      return `${tonicName(keySignature, type, naming)} ${quality}`;
+    }
+  }
+
+  return formatPracticeAnswer(question, answer, intervalNotation);
 }

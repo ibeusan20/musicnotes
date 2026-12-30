@@ -7,9 +7,12 @@ import {
   type ExamSession,
 } from "../domain/exam";
 
-import { PRACTICE_COPY, practiceQuestionTitle } from "../i18n/practicecopy";
-import type { Translate } from "../i18n/translations";
-import { formatPracticeAnswer } from "../domain/exercises";
+import {
+  formatLocalizedPracticeAnswer,
+  PRACTICE_COPY,
+  practiceQuestionTitle,
+} from "../i18n/practicecopy";
+import type { Language, Translate } from "../i18n/translations";
 import type { IntervalNotation } from "../domain/intervals";
 
 interface Props {
@@ -18,11 +21,13 @@ interface Props {
   onRestart: () => void;
   t: Translate;
   intervalNotation: IntervalNotation;
+  language: Language;
 }
 
 export default function ExamResults({
   exam,
   intervalNotation,
+  language,
   onExit,
   onRestart,
   t,
@@ -109,10 +114,12 @@ export default function ExamResults({
 
           <p>
             <strong>{t("examCorrectAnswer")}:</strong>{" "}
-            {formatPracticeAnswer(
+            {formatLocalizedPracticeAnswer(
               selected.question,
               selected.expectedAnswer,
               intervalNotation,
+              exam.noteNaming,
+              language,
             )}
           </p>
         </div>

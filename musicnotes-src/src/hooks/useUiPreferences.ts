@@ -16,6 +16,9 @@ export function useUiPreferences() {
 
     document.documentElement.lang = ui.language;
     document.title = translations[ui.language].documentTitle;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", translations[ui.language].documentDescription);
   }, [ui]);
 
   // Apply the selected theme and follow OS changes.

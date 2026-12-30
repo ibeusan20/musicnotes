@@ -40,6 +40,7 @@ describe("Printable exam layout", () => {
         <PaperExamView
           paper={paper}
           intervalNotation="croatian"
+          language="hr"
           onClose={() => {}}
           t={t}
         />,
@@ -65,6 +66,7 @@ describe("Printable exam layout", () => {
         <PaperExamView
           paper={paper}
           intervalNotation="croatian"
+          language="hr"
           onClose={() => {}}
           t={t}
         />,
@@ -97,6 +99,7 @@ describe("Printable exam layout", () => {
       <PaperExamView
         paper={paper}
         intervalNotation="croatian"
+        language="hr"
         onClose={() => {}}
         t={t}
       />,
@@ -115,6 +118,7 @@ describe("Printable exam layout", () => {
       <PaperExamView
         paper={paper}
         intervalNotation="croatian"
+        language="hr"
         onClose={() => {}}
         t={t}
       />,

@@ -281,6 +281,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
         paper={paperExam}
         onClose={exams.closePaper}
         intervalNotation={intervalNotation}
+        language={ui.language}
         t={t}
       />
     );
@@ -323,6 +324,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
         {isExamFinished && exam ? (
           <ExamResults
             intervalNotation={intervalNotation}
+            language={ui.language}
             exam={exam}
             onExit={cancelExam}
             onRestart={restartExam}
@@ -344,6 +346,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
             practice={
               <PracticePanel
                 intervalNotation={intervalNotation}
+                language={ui.language}
                 question={question}
                 questionMode={questionMode}
                 questionSettings={questionSettings}

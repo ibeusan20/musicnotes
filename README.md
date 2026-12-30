@@ -49,8 +49,9 @@ Fixed-do solfège maps do, re, mi, fa, sol, la, si to C–B. So and ti are
 accepted aliases for sol and si; altered notes use accidentals (e.g. do#,
 sib, fa##). This is absolute naming, not movable-do or chromatic solfège.
 Both scientific (C4) and traditional (c1) octave notation remain supported.
-Existing Croatian scale, mode and key terminology remains supported; English
-scale, mode and key terms are also accepted in international mode.
+Croatian and English scale, mode and key terms are accepted with every naming
+system. Correct answers and worksheet solutions use the selected interface
+language for terminology and the selected naming system for pitches.
 Changing the naming convention does not reset current practice statistics or
 change the generated pitches. Exams preserve the selected naming convention
 for grading and answer keys.

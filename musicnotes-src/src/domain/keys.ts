@@ -92,10 +92,7 @@ function answerAliases(
   const suffix = question.quality === "major" ? "dur" : "mol";
 
   return names
-    .flatMap((name) => [
-      `${name}-${suffix}`,
-      ...(naming !== "croatian" ? [`${name} ${question.quality}`] : []),
-    ])
+    .flatMap((name) => [`${name}-${suffix}`, `${name} ${question.quality}`])
     .map(normalizeTonalAnswer);
 }
 
