@@ -285,3 +285,58 @@ test("uses fixed-do solfège in the existing note naming selector", async ({
   await expect(naming).toHaveValue("solfege");
   await expect(allTimeAttempts(page)).toHaveText("1");
 });
+
+test("localizes key prompts and feedback without changing Croatian note naming", async ({
+  page,
+}) => {
+  await openApp(page, true);
+  await header(page)
+    .getByRole("combobox", { name: "Practice mode" })
+    .selectOption("keys");
+  await page.getByRole("combobox", { name: "Key type" }).selectOption("major");
+  await page
+    .getByRole("combobox", { name: "Maximum sharps in key signature" })
+    .selectOption("0");
+  await page
+    .getByRole("combobox", { name: "Maximum flats in key signature" })
+    .selectOption("0");
+
+  await expect(
+    page.getByRole("heading", {
+      name: "Which major key matches this key signature?",
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveValue(
+    "croatian",
+  );
+  await expect(answer(page)).toHaveAttribute(
+    "placeholder",
+    "E.g. A major or fis minor",
+  );
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /practice identifying/,
+  );
+
+  await answer(page).fill("C major");
+  await answer(page).press("Enter");
+  await expect(page.getByRole("status")).toContainText("C major");
+  await expect(allTimeAttempts(page)).toHaveText("1");
+
+  await header(page)
+    .getByRole("combobox", { name: "Language" })
+    .selectOption("hr");
+  await expect(
+    page.getByRole("heading", {
+      name: "Kojem durskom tonalitetu pripadaju ovi predznaci?",
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("C-dur");
+  await expect(
+    page.getByRole("combobox", { name: "Imenovanje nota" }),
+  ).toHaveValue("croatian");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /vježbaj prepoznavanje/,
+  );
+});

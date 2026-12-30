@@ -2,6 +2,8 @@ const hr = {
   back: "← Natrag",
 
   documentTitle: "MusicNotes | Vježbanje glazbene teorije",
+  documentDescription:
+    "MusicNotes — vježbaj prepoznavanje nota, intervala, ljestvica, modusa, akorda i tonaliteta.",
   subtitle:
     "Vježbaj prepoznavanje nota, intervala, ljestvica, modusa, akorada i tonaliteta.",
   appTag: "Vježbanje glazbene teorije",
@@ -122,7 +124,7 @@ const hr = {
   scaleBasic: "Dur i prirodni mol",
   scaleAll: "Dur i sve tri vrste mola",
 
-  placeholderScale: "Npr. A dur ili a harmonijski mol",
+  placeholderScale: "Npr. A dur ili fis prirodni mol",
   invalidScale: "Upiši valjan naziv ljestvice i, ako je potrebno, vrstu mola.",
   waitingScale: "Odredi toniku i vrstu ljestvice pa pritisni Enter.",
   scaleHint:
@@ -134,6 +136,7 @@ const hr = {
   modeQuestion: "Koji je ovo modus?",
 
   placeholderMode: "Npr. D dorski ili G miksolidijski",
+  invalidMode: "Upiši valjanu toniku i naziv modusa.",
   waitingMode: "Odredi toniku i modus pa pritisni Enter.",
   modeHint:
     "Jonski, dorski, frigijski, lidijski, miksolidijski, eolski i lokrijski modus.",
@@ -142,7 +145,7 @@ const hr = {
   chordPracticeLabel: "PREPOZNAJ AKORD",
   chordQuestion: "Koji je ovo akord?",
 
-  chordLevel: "Skup akorada",
+  chordLevel: "Skup akorda",
   chordBasic: "Durski i molski (6 oblika)",
   chordTriads: "Svi kvintakordi (12 oblika)",
   chordSevenths: "Samo septakordi (28 oblika)",
@@ -273,7 +276,7 @@ const hr = {
     "Upiši valjanu tradicionalnu oznaku, npr. c#1, Eb ili 1C. Velika i mala slova su važna.",
   notationHintInternational:
     "Nazivi nota: međunarodni sustav (B = H, Bb = sniženo H).",
-  placeholderScaleInternational: "Npr. Bb dur ili F# harmonijski mol",
+  placeholderScaleInternational: "Npr. Bb dur ili F# prirodni mol",
   placeholderModeInternational: "Npr. Eb dorski ili F# lidijski",
   placeholderKeyInternational: "Npr. Bb-dur ili F#-mol",
 
@@ -288,7 +291,7 @@ const hr = {
     "Upiši tradicionalnu oznaku, npr. do1, Reb ili 1Do. Velika i mala slova su važna.",
   notationHintSolfege:
     "Apsolutna solmizacija: do = C, re, mi, fa, sol (so), la, si (ti). Predznaci: #, b, ##, bb.",
-  placeholderScaleSolfege: "Npr. Do dur ili la harmonijski mol",
+  placeholderScaleSolfege: "Npr. Do dur ili la prirodni mol",
   placeholderModeSolfege: "Npr. Re dorski ili Sol miksolidijski",
   placeholderKeySolfege: "Npr. Do-dur ili la-mol",
 
@@ -341,8 +344,10 @@ const en: Record<keyof typeof hr, string> = {
   back: "← Back",
 
   documentTitle: "MusicNotes | Music Theory Practice",
+  documentDescription:
+    "MusicNotes — practice identifying notes, intervals, scales, modes, chords and keys.",
   subtitle:
-    "Practise recognizing notes, intervals, scales, modes, chords and keys.",
+    "Practice identifying notes, intervals, scales, modes, chords and keys.",
   appTag: "Music theory practice",
   footer: "MusicNotes — music notation practice (work in progress)",
   storageNotice:
@@ -397,7 +402,7 @@ const en: Record<keyof typeof hr, string> = {
     "Enter — check or continue. P — after answering. Alt+P — play anytime.",
   keyboardHintKeys:
     "Enter — check your answer or continue to the next question.",
-  audioError: "Unable to play the note.",
+  audioError: "Unable to play the audio.",
 
   earTraining: "Ear training",
   earTrainingHelp:
@@ -465,7 +470,7 @@ const en: Record<keyof typeof hr, string> = {
   scaleBasic: "Major and natural minor",
   scaleAll: "Major and all three minor forms",
 
-  placeholderScale: "E.g. A dur or a harmonijski mol",
+  placeholderScale: "E.g. A major or fis natural minor",
   invalidScale: "Enter a valid scale name and, when required, the minor form.",
   waitingScale: "Identify the tonic and scale type, then press Enter.",
   scaleHint:
@@ -476,7 +481,8 @@ const en: Record<keyof typeof hr, string> = {
   modePracticeLabel: "IDENTIFY THE MODE",
   modeQuestion: "Which mode is this?",
 
-  placeholderMode: "E.g. D dorski or G miksolidijski",
+  placeholderMode: "E.g. D Dorian or G Mixolydian",
+  invalidMode: "Enter a valid tonic and mode name.",
   waitingMode: "Identify the tonic and mode, then press Enter.",
   modeHint:
     "Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian and Locrian.",
@@ -503,10 +509,10 @@ const en: Record<keyof typeof hr, string> = {
 
   keyPracticeLabel: "IDENTIFY THE KEY",
   keyQuestion: "Which key is this?",
-  keyQuestionMajor: "Kojem durskom tonalitetu pripadaju ovi predznaci?",
-  keyQuestionMinor: "Kojem molskom tonalitetu pripadaju ovi predznaci?",
+  keyQuestionMajor: "Which major key matches this key signature?",
+  keyQuestionMinor: "Which minor key matches this key signature?",
 
-  placeholderKey: "E.g. A-dur or fis-mol",
+  placeholderKey: "E.g. A major or fis minor",
   invalidKey: "Enter a valid major or minor key name.",
   waitingKey: "Identify the key signature and press Enter.",
   keyHint:
@@ -552,7 +558,7 @@ const en: Record<keyof typeof hr, string> = {
   reviewStart: "Start review",
   reviewStop: "End review",
   reviewEmpty: "There are no mistakes to review yet.",
-  reviewHelp: "Practise questions you previously answered incorrectly.",
+  reviewHelp: "Practice questions you previously answered incorrectly.",
   reviewLimit:
     "Up to {limit} distinct questions are kept; the oldest are replaced.",
   reviewSeparate: "Review results do not affect regular practice statistics.",
@@ -615,7 +621,7 @@ const en: Record<keyof typeof hr, string> = {
     "Enter a valid traditional pitch name, e.g. c#1, Eb or 1C. Letter case matters.",
   notationHintInternational:
     "Note names use international notation (B = B natural, Bb = B flat).",
-  placeholderScaleInternational: "E.g. Bb major or F# harmonic minor",
+  placeholderScaleInternational: "E.g. Bb major or F# natural minor",
   placeholderModeInternational: "E.g. Eb Dorian or F# Lydian",
   placeholderKeyInternational: "E.g. Bb major or F# minor",
 
@@ -629,7 +635,7 @@ const en: Record<keyof typeof hr, string> = {
     "Enter a traditional pitch name, e.g. do1, Reb or 1Do. Letter case matters.",
   notationHintSolfege:
     "Fixed-do solfège: do = C, re, mi, fa, sol (so), la, si (ti). Accidentals: #, b, ##, bb.",
-  placeholderScaleSolfege: "E.g. Do major or La harmonic minor",
+  placeholderScaleSolfege: "E.g. Do major or La natural minor",
   placeholderModeSolfege: "E.g. Re Dorian or Sol Mixolydian",
   placeholderKeySolfege: "E.g. Do major or La minor",
 

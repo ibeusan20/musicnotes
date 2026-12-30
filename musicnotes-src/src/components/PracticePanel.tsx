@@ -5,7 +5,6 @@ import {
   practiceAnswerLabel,
   practiceQuestionClef,
   type PracticeQuestion,
-  formatPracticeAnswer,
 } from "../domain/exercises";
 import { INTERVALS, type IntervalNotation } from "../domain/intervals";
 import type {
@@ -19,10 +18,11 @@ import type { OctaveNotation } from "../domain/octaveNotation";
 import {
   NOTE_NAMING_HINTS,
   PRACTICE_COPY,
+  formatLocalizedPracticeAnswer,
   practiceAnswerCopy,
   practiceQuestionTitle,
 } from "../i18n/practicecopy";
-import type { Translate, TranslationKey } from "../i18n/translations";
+import type { Language, Translate, TranslationKey } from "../i18n/translations";
 
 const CLEF_LABELS: Record<Clef, TranslationKey> = {
   treble: "clefTreble",
@@ -42,6 +42,7 @@ interface Props {
   isExamActive: boolean;
   isAnswered: boolean;
   intervalNotation: IntervalNotation;
+  language: Language;
   isReviewActive: boolean;
 
   audio: {
@@ -72,6 +73,7 @@ export default function PracticePanel({
   noteNaming,
   mode,
   intervalNotation,
+  language,
   lastCorrect,
   isExamActive,
   isReviewActive,
@@ -131,7 +133,13 @@ export default function PracticePanel({
     question.kind === "chord" ? (
       <ChordSymbol code={correctAnswer} />
     ) : (
-      formatPracticeAnswer(question, correctAnswer, intervalNotation)
+      formatLocalizedPracticeAnswer(
+        question,
+        correctAnswer,
+        intervalNotation,
+        noteNaming,
+        language,
+      )
     );
   const intervalDetails =
     question.kind === "interval"

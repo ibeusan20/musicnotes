@@ -4,10 +4,10 @@ import type { PaperExam } from "../domain/paperExam";
 import {
   NOTE_NAMING_LABELS,
   PRACTICE_COPY,
+  formatLocalizedPracticeAnswer,
   practiceQuestionTitle,
 } from "../i18n/practicecopy";
-import type { Translate, TranslationKey } from "../i18n/translations";
-import { formatPracticeAnswer } from "../domain/exercises";
+import type { Language, Translate, TranslationKey } from "../i18n/translations";
 import { usesNoteNaming } from "../domain/noteNaming";
 import type { IntervalNotation } from "../domain/intervals";
 
@@ -16,6 +16,7 @@ interface Props {
   onClose: () => void;
   t: Translate;
   intervalNotation: IntervalNotation;
+  language: Language;
 }
 
 function questionTitle(paper: PaperExam, index: number): TranslationKey {
@@ -34,6 +35,7 @@ function questionTitle(paper: PaperExam, index: number): TranslationKey {
 export default function PaperExamView({
   paper,
   intervalNotation,
+  language,
   onClose,
   t,
 }: Props) {
@@ -124,10 +126,12 @@ export default function PaperExamView({
           <ol className="paper-answer-key-list">
             {paper.answerKey.map((answer, index) => (
               <li key={index}>
-                {formatPracticeAnswer(
+                {formatLocalizedPracticeAnswer(
                   paper.questions[index].question,
                   answer,
                   intervalNotation,
+                  paper.noteNaming,
+                  language,
                 )}
               </li>
             ))}
