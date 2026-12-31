@@ -90,7 +90,7 @@
 .main-grid {
     --panel-gap: var(--space-6);
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(315px, 1fr);
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     grid-template-rows: min-content 1fr;
     gap: var(--panel-gap);
     align-items: start;

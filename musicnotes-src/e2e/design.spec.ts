@@ -38,11 +38,15 @@ for (const language of ["hr", "en"] as const) {
         expect(buttonBox.height).toBeGreaterThanOrEqual(44);
         expect(buttonBox.y + buttonBox.height).toBeLessThan(privacyBox.y);
 
-        const dimensions = await page.evaluate(() => ({
-          content: document.documentElement.scrollWidth,
-          viewport: document.documentElement.clientWidth,
-        }));
-        expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () =>
+                document.documentElement.scrollWidth -
+                document.documentElement.clientWidth,
+            ),
+          )
+          .toBeLessThanOrEqual(0);
 
         const select = header(page).getByRole("combobox", {
           name: copy.practiceMode,
