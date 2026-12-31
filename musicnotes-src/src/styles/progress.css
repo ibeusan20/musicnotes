@@ -1,7 +1,7 @@
 .progress-controls {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-    gap: 12px;
+    gap: var(--space-4);
 }
 
 .progress-controls .field {
@@ -9,7 +9,7 @@
 }
 
 .progress-summary {
-    margin-top: 20px;
+    margin: var(--space-5) 0;
 }
 
 .progress-summary strong {
@@ -22,15 +22,15 @@
 
 .progress-chart {
     display: flex;
-    gap: 8px;
-    height: 128px;
+    gap: var(--space-3);
+    height: 112px;
 }
 
 .progress-scale {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    font-size: 0.72rem;
+    font-size: var(--font-caption);
     color: var(--muted);
 }
 
@@ -39,7 +39,6 @@
     flex: 1;
     min-width: 0;
     gap: 1px;
-    padding: 1px 0;
     border-block: 1px solid var(--border);
 }
 
@@ -48,16 +47,15 @@
     align-items: flex-end;
     justify-content: center;
     min-width: 0;
-    background: var(--surface);
 }
 
 .progress-bar {
     display: block;
     width: 100%;
-    max-width: 28px;
+    max-width: 38px;
     min-height: 2px;
-    background: var(--accent);
-    border-radius: 2px 2px 0 0;
+    background: var(--chart-bar);
+    border-radius: 4px 4px 0 0;
 }
 
 .progress-dates {
@@ -66,7 +64,7 @@
     gap: 8px;
     margin-top: 6px;
     color: var(--muted);
-    font-size: 0.72rem;
+    font-size: var(--font-caption);
 }
 
 .progress-details {
@@ -76,14 +74,8 @@
 .progress-details summary {
     cursor: pointer;
     color: var(--accent);
-    font-size: 0.86rem;
+    font-size: var(--font-label);
     font-weight: 600;
-}
-
-.progress-details summary:focus-visible,
-.progress-table-wrap:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
 }
 
 .progress-table-wrap {
@@ -95,7 +87,7 @@
 .progress-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8rem;
+    font-size: var(--font-small);
     font-variant-numeric: tabular-nums;
 }
 

@@ -1,49 +1,35 @@
 /* Mobile devices. */
 @media (max-width: 620px) {
     .app-shell {
-        width: calc(100% - 16px);
+        width: calc(100% - 24px);
     }
 
     .app-header {
-        padding: 16px 0 18px;
-        gap: 12px;
+        align-items: stretch;
+        padding: var(--space-4) 0;
+        gap: var(--space-4);
     }
 
     .app-header h1 {
-        margin: 8px 0 4px;
+        font-size: 1.5rem;
+        gap: var(--space-2);
+    }
+
+    .main-grid {
+        --panel-gap: var(--space-4);
     }
 
     .panel {
-        padding: 14px;
-    }
-
-    .section-heading {
-        margin-bottom: 12px;
-    }
-
-    .audio-controls {
-        margin-top: 10px;
+        padding: var(--space-4);
     }
 
     .answer-form {
-        margin-top: 14px;
-    }
-
-    .answer-row {
-        flex-direction: row;
-        gap: 8px;
-    }
-
-    .answer-row input {
-        min-width: 0;
-        padding: 10px 12px;
-        font-size: 16px;
+        margin-top: var(--space-4);
     }
 
     .answer-row .button {
-        width: auto;
-        padding: 10px 12px;
-        white-space: nowrap;
+        padding: 10px var(--space-3);
+        white-space: normal;
     }
 
     .answer-row--practice {
@@ -56,46 +42,34 @@
 
     .answer-row--practice .button {
         flex: 1 1 0;
-        min-height: 44px;
-    }
-
-    .feedback {
-        min-height: 60px;
-        margin-top: 12px;
-        padding: 12px;
     }
 
     .header-controls {
         display: grid;
-        grid-template-columns:
-            minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
         width: 100%;
-    }
-
-    .header-control {
-        min-width: 0;
-    }
-
-    .header-control span {
-        font-size: 0.72rem;
     }
 
     .header-controls select {
         width: 100%;
         min-width: 0;
-        min-height: 40px;
-        padding: 8px 5px;
-        font-size: 0.8rem;
+        padding-inline: var(--space-2);
     }
 
-    /* Preserve the existing compact mobile mode styling. */
-    .mode-control select,
-    .mode-control select:hover {
-        background: var(--tag);
-        border-color: var(--surface-border);
-        color: var(--tag-text);
-        font-weight: 600;
+    .stat {
+        padding: var(--space-3) var(--space-2);
+    }
+}
+
+/* Keep native selects legible on smaller phones. */
+@media (max-width: 500px) {
+    .header-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mode-control {
+        grid-column: 1 / -1;
     }
 }
 
@@ -114,16 +88,6 @@
 
 /* Very narrow phones. */
 @media (max-width: 380px) {
-    .header-controls {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .mode-control {
-        grid-column: 1 / -1;
-    }
-
     .answer-row {
         flex-wrap: wrap;
     }
@@ -140,21 +104,8 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .stats-grid,
-    .exam-summary {
-        gap: 6px;
-    }
-
-    .stat {
-        padding: 10px 6px;
-    }
-
-    .stat span {
-        overflow-wrap: anywhere;
-    }
-
     .stat strong {
-        font-size: clamp(1rem, 5vw, 1.5rem);
+        font-size: clamp(1rem, 5vw, var(--font-stat));
     }
 }
 

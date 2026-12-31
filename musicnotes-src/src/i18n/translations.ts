@@ -65,7 +65,7 @@ const hr = {
   answerIs: "Odgovor je",
   correctAnswer: "Točan odgovor:",
 
-  play: "▶ Reproduciraj (P / Alt+P)",
+  play: "Reproduciraj (P / Alt+P)",
   keyboardHint:
     "Enter — provjeri ili nastavi. P — nakon odgovora. Alt+P — reproduciraj bilo kada.",
   keyboardHintKeys: "Enter — provjeri odgovor ili prijeđi na sljedeće pitanje.",
@@ -228,7 +228,7 @@ const hr = {
   reviewSeparate: "Rezultati ponavljanja ne utječu na redovnu statistiku.",
   reviewComplete: "Sve su pogreške uspješno ponovljene.",
 
-  examTitle: "NAČIN ISPITA",
+  examTitle: "Način ispita",
   examHelp:
     "Ispit koristi trenutačno odabrani način vježbanja i njegove postavke. Točnost i rješenja prikazuju se tek na kraju.",
   examLength: "Broj pitanja",
@@ -253,6 +253,8 @@ const hr = {
     "Izvezi postavke, ukupnu statistiku, povijest napretka i pogreške u JSON datoteku ili ih vrati iz prethodne kopije. Trenutačna sesija i ispiti nisu uključeni.",
   backupExport: "Izvezi podatke",
   backupImport: "Uvezi JSON datoteku",
+  backupChooseFile: "Odaberi datoteku",
+  backupNoFile: "Nije odabrana datoteka",
   backupReplaceConfirm:
     "Uvoz će zamijeniti sve trenutačne postavke, ukupnu statistiku, povijest napretka i pogreške podacima iz datoteke. Želiš li nastaviti?",
   backupImported: "Podaci su uspješno uvezeni.",
@@ -419,7 +421,7 @@ const en: Record<keyof typeof hr, string> = {
   answerIs: "The answer is",
   correctAnswer: "Correct answer:",
 
-  play: "▶ Play (P / Alt+P)",
+  play: "Play (P / Alt+P)",
   keyboardHint:
     "Enter — check or continue. P — after answering. Alt+P — play anytime.",
   keyboardHintKeys:
@@ -586,7 +588,7 @@ const en: Record<keyof typeof hr, string> = {
   reviewSeparate: "Review results do not affect regular practice statistics.",
   reviewComplete: "All pending mistakes have been reviewed successfully.",
 
-  examTitle: "EXAM MODE",
+  examTitle: "Exam mode",
   examHelp:
     "The exam uses the currently selected practice mode and its settings. Accuracy and solutions are shown only at the end.",
   examLength: "Number of questions",
@@ -610,6 +612,8 @@ const en: Record<keyof typeof hr, string> = {
     "Export your settings, all-time statistics, progress history and mistakes to JSON, or restore a previous backup. Current sessions and exams are not included.",
   backupExport: "Export data",
   backupImport: "Import JSON file",
+  backupChooseFile: "Choose file",
+  backupNoFile: "No file selected",
   backupReplaceConfirm:
     "Importing will replace all current settings, all-time statistics, progress history and mistakes with the data from this file. Continue?",
   backupImported: "Data imported successfully.",

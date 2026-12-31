@@ -7,11 +7,9 @@
     gap: 12px;
 }
 
-.exam-panel h2,
-.review-panel h2,
-.exam-results h2 {
+.exam-panel .settings-help,
+.review-panel .settings-help {
     margin: 0;
-    font-size: 1.2rem;
 }
 
 .exam-panel .field {
@@ -53,7 +51,7 @@
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--surface-border);
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     text-align: left;
 }
 
@@ -67,7 +65,7 @@
     margin-top: 20px;
     padding: 16px;
     border: 1px solid var(--surface-border);
-    border-radius: 10px;
+    border-radius: var(--radius-control);
 }
 
 .exam-answer-details p {

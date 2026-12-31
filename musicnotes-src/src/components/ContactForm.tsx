@@ -60,7 +60,7 @@ export default function ContactForm({ t }: { t: Translate }) {
     <>
       <button
         type="button"
-        className="contact-link"
+        className="button primary"
         aria-haspopup="dialog"
         onClick={() => dialogRef.current?.showModal()}>
         {t("contactTitle")}

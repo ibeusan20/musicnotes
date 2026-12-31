@@ -67,7 +67,8 @@ export default function PracticeLayout({
         <div className="panel-column secondary-column">
           {layout === "wide" && statistics}
           {settings}
-          {layout === "medium" && backup}
+          {backup}
+          {layout === "wide" && reset}
         </div>
       )}
 
@@ -82,9 +83,9 @@ export default function PracticeLayout({
 
         {!reviewActive && exam}
 
-        {!focused && layout !== "medium" && backup}
+        {!focused && layout === "compact" && backup}
 
-        {!focused && reset}
+        {!focused && layout !== "wide" && reset}
       </div>
     </div>
   );

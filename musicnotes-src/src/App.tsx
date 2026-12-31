@@ -472,17 +472,17 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
       </main>
 
       <footer className="app-footer">
-        <span>v{version}</span>
-        <span>-</span>
-        <span>{t("footer")}</span>
-        <span>-</span>
-        <span>{t("storageNotice")}</span>
-        <span>-</span>
-        <PrivacyPolicy language={ui.language} onReset={onReset} />
-        <span>-</span>
-        <ContactForm t={t} />
-        <span>-</span>
-        <span>© 2026 Ivan Beusan</span>
+        <div className="footer-feedback">
+          <ContactForm t={t} />
+        </div>
+
+        <div className="footer-meta">
+          <span>v{version}</span>
+          <span>{t("footer")}</span>
+          <span>{t("storageNotice")}</span>
+          <PrivacyPolicy language={ui.language} onReset={onReset} />
+          <span>© 2026 Ivan Beusan</span>
+        </div>
       </footer>
     </div>
   );

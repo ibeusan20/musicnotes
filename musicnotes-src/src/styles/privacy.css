@@ -10,10 +10,10 @@
     margin: auto;
     padding: 0;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: var(--radius-panel);
     background: var(--panel);
     color: var(--text);
-    font-size: 0.95rem;
+    font-size: 1rem;
     overflow: hidden;
     box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
 }
@@ -47,7 +47,9 @@ body:has(.privacy-dialog[open]) {
 
 .privacy-header h2 {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: var(--font-dialog);
+    font-weight: 600;
+    line-height: 1.3;
 }
 
 .privacy-close {
@@ -60,7 +62,7 @@ body:has(.privacy-dialog[open]) {
     border: 0;
     color: var(--text);
     font-size: 1.65rem;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
 }
 
 .privacy-close:hover {
@@ -79,7 +81,7 @@ body:has(.privacy-dialog[open]) {
 .privacy-date {
     margin-top: 0;
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: var(--font-small);
 }
 
 .privacy-content h3 {

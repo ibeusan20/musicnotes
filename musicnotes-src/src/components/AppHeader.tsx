@@ -39,9 +39,8 @@ export default function AppHeader({
             width={40}
             height={40}
           />
-          MusicNotes {version}
+          MusicNotes <span className="app-version">v{version}</span>
         </h1>
-        {/* <p>{t("subtitle")}</p> */}
       </div>
 
       <div className="header-controls">
