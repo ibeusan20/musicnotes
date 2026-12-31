@@ -159,6 +159,33 @@ are in `test-results/`. GitHub Actions uploads failure diagnostics for
 seven days. Tests run on Chromium first; Firefox and WebKit can be added
 later after validating their notation, audio and layout behavior.
 
+### Production JavaScript bundle
+
+Measured on version 1.24.0 with the same locked dependencies and
+`npm run build` (Vite 8.4.4):
+
+| Initial JavaScript | Before | After |
+| --- | ---: | ---: |
+| Minified | 1,457.74 kB | 1,057.11 kB |
+| Gzipped | 792.80 kB | 490.05 kB |
+| Largest chunk (minified) | 1,457.74 kB | 391.35 kB |
+
+Initial size includes the entry script and all statically imported chunks,
+not just the entry script. Gzip sizes are summed per chunk from Vite's output.
+
+Bundle inspection identified VexFlow (about 1.33 MB of rendered module
+code before minification) and React DOM (about 0.54 MB) as the largest
+dependencies. VexFlow's full entry includes unused Gonville, Petaluma
+and Petaluma Script fonts. The official `vexflow/bravura` entry retains
+the existing Bravura and Academico fonts, reducing initial JavaScript
+by about 27% minified and 38% gzipped.
+
+Rolldown splits the notation renderer and its fonts into separate
+cacheable chunks. Notation remains eagerly loaded because it is needed
+for the initial exercise; splitting alone does not reduce initial bytes.
+No extra dependency or higher chunk warning threshold is required.
+Reproduce the measurement with `npm run build` in `musicnotes-src/`.
+
 ## CI/CD Pipeline
 
 Deployment is automated using **GitHub Actions** and follows a cross-repository CI/CD workflow.
