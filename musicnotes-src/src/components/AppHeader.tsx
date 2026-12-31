@@ -63,6 +63,7 @@ export default function AppHeader({
             <option value="modes">{t("modeModesShort")}</option>
             <option value="chords">{t("modeChordsShort")}</option>
             <option value="keys">{t("modeKeysShort")}</option>
+            <option value="solmization">{t("modeSolmizationShort")}</option>
             <option value="mixed">{t("modeMixedShort")}</option>
           </select>
         </label>

@@ -19,6 +19,7 @@ test("renders notation for every practice mode", async ({ page }) => {
     "modes",
     "chords",
     "keys",
+    "solmization",
     "mixed",
   ] as const) {
     await modes.selectOption(mode);
@@ -42,6 +43,7 @@ test("renders notation for every practice mode", async ({ page }) => {
         scales: 8,
         modes: 8,
         chords: 3,
+        solmization: 1,
       }[mode];
       await expect(notation.locator(".vf-notehead")).toHaveCount(expected);
     }
@@ -339,4 +341,34 @@ test("localizes key prompts and feedback without changing Croatian note naming",
     "content",
     /vježbaj prepoznavanje/,
   );
+});
+
+test("practises movable-do with a tonic context, key signature and independent statistics", async ({ page }) => {
+  await openApp(page, true);
+  const modes = header(page).getByRole("combobox", { name: "Practice mode" });
+  await modes.selectOption("solmization");
+  await expect(page.getByText("Key: Ces major", { exact: true })).toBeVisible();
+  await expect(staff(page).locator(".vf-keysignature")).toBeAttached();
+  await page.getByRole("combobox", { name: "Key type" }).selectOption("major");
+  await page.getByRole("combobox", { name: "Maximum sharps in key signature" }).selectOption("0");
+  await page.getByRole("combobox", { name: "Maximum flats in key signature" }).selectOption("0");
+  await expect(page.getByText("Key: C major", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Which solfège syllable is this?" })).toBeVisible();
+  await expect(staff(page).locator(".vf-notehead")).toHaveCount(1);
+  await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveCount(0);
+
+  await answer(page).fill("C");
+  await answer(page).press("Enter");
+  await expect(page.getByRole("alert")).toContainText("Enter a valid solfège syllable.");
+  await answer(page).fill("DO");
+  await answer(page).press("Enter");
+  await expect(page.getByRole("status")).toContainText("Correct!");
+  await expect(allTimeAttempts(page)).toHaveText("1");
+  await modes.selectOption("notes");
+  await expect(allTimeAttempts(page)).toHaveText("0");
+  await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveValue("croatian");
+  await modes.selectOption("solmization");
+  await page.reload();
+  await expect(modes).toHaveValue("solmization");
+  await expect(allTimeAttempts(page)).toHaveText("1");
 });

@@ -80,6 +80,10 @@ function questionKey(question: PracticeQuestion): unknown {
     case "chord":
       return [question.value.clef, question.value.notes.map(pitchKey)];
 
+    case "solmization":
+      return [question.value.keySignature, question.value.quality,
+        question.value.clef, question.value.degree];
+
     case "key-signature":
       return [
         question.value.keySignature,

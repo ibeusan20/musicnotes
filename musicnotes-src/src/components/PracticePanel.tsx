@@ -21,6 +21,7 @@ import {
   formatLocalizedPracticeAnswer,
   practiceAnswerCopy,
   practiceQuestionTitle,
+  solmizationContext,
 } from "../i18n/practicecopy";
 import type { Language, Translate, TranslationKey } from "../i18n/translations";
 
@@ -127,6 +128,7 @@ export default function PracticePanel({
     noteNaming,
   );
 
+  const tonalContext = solmizationContext(question, noteNaming, language);
   const questionTitle = t(practiceQuestionTitle(question, copy.question));
 
   const displayedAnswer =
@@ -166,6 +168,9 @@ export default function PracticePanel({
           </span>
 
           <h2>{questionTitle}</h2>
+          {tonalContext && (
+            <p>{t("solmizationKey")}: {tonalContext}</p>
+          )}
         </div>
 
         <span className="clef-tag">{clefName}</span>

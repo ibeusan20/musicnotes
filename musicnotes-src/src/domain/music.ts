@@ -12,6 +12,7 @@ export const EXERCISE_MODES = [
   "modes",
   "chords",
   "keys",
+  "solmization",
 ] as const;
 
 export type ExerciseMode = (typeof EXERCISE_MODES)[number];

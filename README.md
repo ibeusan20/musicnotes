@@ -11,6 +11,7 @@ built with React, TypeScript, Vite and VexFlow.
 - Major and minor scale recognition
 - Chord recognition: major, minor, diminished and augmented triads, seven seventh-chord types, and their inversions (40 forms)
 - Diatonic mode recognition
+- Movable-do solfège practice in major and natural minor keys (do-based), with a tonic reference in playback
 - Independent settings and statistics for each practice mode
 - Croatian and English interface
 - Croatian note naming by default, with optional international note names and fixed-do solfège independent of interface language and octave notation
@@ -55,6 +56,18 @@ language for terminology and the selected naming system for pitches.
 Changing the naming convention does not reset current practice statistics or
 change the generated pitches. Exams preserve the selected naming convention
 for grading and answer keys.
+
+### Movable-do solfège
+
+Choose the dedicated movable-do practice mode to identify a scale degree
+relative to the given tonic. In major, use do, re, mi, fa, sol, la, si
+(ti). In natural minor this exercise uses do-based minor: do, re, me,
+fa, sol, le, te. So and ti are accepted aliases where applicable.
+The selected key and its signature establish the tonal context; audio
+plays the tonic followed by the target note. Clefs, key type and key
+signature limits are configurable. Practice, mixed sessions, exams,
+printable worksheets, mistake review and progress use the same generator.
+No chromatic or la-based minor exercises are included.
 
 ## Local development
 

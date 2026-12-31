@@ -6,6 +6,7 @@ import {
   PRACTICE_COPY,
   formatLocalizedPracticeAnswer,
   practiceQuestionTitle,
+  solmizationContext,
 } from "../i18n/practicecopy";
 import type { Language, Translate, TranslationKey } from "../i18n/translations";
 import { usesNoteNaming } from "../domain/noteNaming";
@@ -157,6 +158,10 @@ export default function PaperExamView({
                     {index + 1}. {t(questionTitle(paper, index))}
                   </strong>
                 </div>
+
+                {item.question.kind === "solmization" && (
+                  <p>{t("solmizationKey")}: {solmizationContext(item.question, paper.noteNaming, language)}</p>
+                )}
 
                 <MusicStaff
                   question={item.question}

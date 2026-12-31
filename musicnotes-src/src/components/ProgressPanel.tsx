@@ -22,6 +22,7 @@ const MODE_LABELS: Record<PracticeMode, TranslationKey> = {
   modes: "modeModesShort",
   chords: "modeChordsShort",
   keys: "modeKeysShort",
+  solmization: "modeSolmizationShort",
   mixed: "modeMixedShort",
 };
 

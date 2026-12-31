@@ -48,6 +48,7 @@ export function createDefaultProfiles(): ModeProfiles {
     modes: createProfile("modes"),
     chords: createProfile("chords"),
     keys: createProfile("keys"),
+    solmization: createProfile("solmization"),
     mixed: createProfile("mixed"),
   };
 }

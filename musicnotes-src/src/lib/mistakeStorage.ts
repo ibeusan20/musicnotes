@@ -1,3 +1,4 @@
+import { SCALE_DEGREES } from "../domain/solmization";
 import { identifyChord } from "../domain/chords";
 import {
   checkPracticeAnswer,
@@ -154,6 +155,22 @@ function parseQuestion(raw: unknown): PracticeQuestion | null {
       return identifyChord(chord) ? { kind: "chord", value: chord } : null;
     }
 
+    case "solmization":
+      return isOneOf(value.keySignature, MAJOR_KEYS) &&
+        isOneOf(value.quality, ["major", "minor"] as const) &&
+        isOneOf(value.clef, CLEFS) &&
+        isOneOf(value.degree, SCALE_DEGREES)
+        ? {
+            kind: "solmization",
+            value: {
+              keySignature: value.keySignature,
+              quality: value.quality,
+              clef: value.clef,
+              degree: value.degree,
+            },
+          }
+        : null;
+
     case "key-signature":
       return isOneOf(value.keySignature, MAJOR_KEYS) &&
         isOneOf(value.quality, ["major", "minor"] as const) &&
@@ -186,6 +203,9 @@ function exerciseMode(question: PracticeQuestion) {
 
     case "chord":
       return "chords";
+
+    case "solmization":
+      return "solmization";
 
     case "key-signature":
       return "keys";

@@ -34,9 +34,10 @@ export default function SettingsPanel({
   const isScaleMode = settings.practiceMode === "scales";
   const isChordMode = settings.practiceMode === "chords";
   const isKeyMode = settings.practiceMode === "keys";
+  const isSolmizationMode = settings.practiceMode === "solmization";
   const isMixedMode = settings.practiceMode === "mixed";
   const usesKeySignatures =
-    isKeyMode || isScaleMode || settings.practiceMode === "modes";
+    isKeyMode || isSolmizationMode || isScaleMode || settings.practiceMode === "modes";
   const showNoteNaming =
     settings.practiceMode === "mixed"
       ? settings.mixedModes.some(usesNoteNaming)
@@ -67,22 +68,25 @@ export default function SettingsPanel({
             <option value="modes">{t("modeModes")}</option>
             <option value="chords">{t("modeChords")}</option>
             <option value="keys">{t("modeKeys")}</option>
+            <option value="solmization">{t("modeSolmization")}</option>
           </select>
         </label>
 
-        <label className="field">
-          <span>{t("octaveNotation")}</span>
+        {!isSolmizationMode && (
+          <label className="field">
+            <span>{t("octaveNotation")}</span>
 
-          <select
-            value={octaveNotation}
-            onChange={(event) =>
-              onOctaveNotationChange(event.target.value as OctaveNotation)
-            }>
-            <option value="scientific">{t("octaveScientific")}</option>
+            <select
+              value={octaveNotation}
+              onChange={(event) =>
+                onOctaveNotationChange(event.target.value as OctaveNotation)
+              }>
+              <option value="scientific">{t("octaveScientific")}</option>
 
-            <option value="traditional">{t("octaveTraditional")}</option>
-          </select>
-        </label>
+              <option value="traditional">{t("octaveTraditional")}</option>
+            </select>
+          </label>
+        )}
 
         {showNoteNaming && (
           <label className="field">
@@ -131,6 +135,7 @@ export default function SettingsPanel({
         {settings.practiceMode !== "scales" &&
           settings.practiceMode !== "modes" &&
           settings.practiceMode !== "keys" &&
+          !isSolmizationMode &&
           settings.practiceMode !== "mixed" && (
             <label className="field">
               <span>{t("difficulty")}</span>
@@ -187,7 +192,7 @@ export default function SettingsPanel({
           </label>
         )}
 
-        {isKeyMode && (
+        {(isKeyMode || isSolmizationMode) && (
           <label className="field">
             <span>{t("keyLevel")}</span>
             <select
@@ -199,8 +204,10 @@ export default function SettingsPanel({
                 })
               }>
               <option value="major">{t("keyMajor")}</option>
-              <option value="minor">{t("keyMinor")}</option>
-              <option value="mixed">{t("keyMixed")}</option>
+              <option value="minor">{t(isSolmizationMode ? "solmizationMinor" : "keyMinor")}</option>
+              <option value="mixed">
+                {t(isSolmizationMode ? "scaleBasic" : "keyMixed")}
+              </option>
             </select>
           </label>
         )}

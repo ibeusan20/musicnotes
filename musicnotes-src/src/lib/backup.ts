@@ -135,7 +135,23 @@ export function parseBackupJson(text: string): ParsedBackup {
     throw new Error("Invalid stored data.");
   }
 
+  // Backups predating movable-do do not have the new practice profile.
+  // Do not silently restore a missing profile when the backup refers to it.
+  const legacyWithoutSolmization =
+    !Object.hasOwn(storage.profiles, "solmization") &&
+    decoded.mode !== "solmization" &&
+    !PRACTICE_MODES.some(
+      (mode) => mode !== "solmization" &&
+        decoded.profiles[mode].settings.mixedModes.includes("solmization"),
+    ) &&
+    !decoded.progressHistory?.solmization &&
+    !decoded.mistakes?.some(
+      (mistake) => mistake.question.kind === "solmization",
+    );
+
   for (const mode of PRACTICE_MODES) {
+    if (mode === "solmization" && legacyWithoutSolmization) continue;
+
     const rawProfile = storage.profiles[mode];
 
     if (

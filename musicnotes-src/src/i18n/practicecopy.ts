@@ -6,6 +6,7 @@ import {
   formatPracticeAnswer,
   type PracticeQuestion,
 } from "../domain/exercises";
+import { keyAnswerLabel } from "../domain/keys";
 import { ENGLISH_SCALE_NAMES, tonicName } from "../domain/scales";
 import type { IntervalNotation } from "../domain/intervals";
 
@@ -68,6 +69,16 @@ export const PRACTICE_COPY = {
     waiting: "waitingChord",
     hint: "chordHint",
     invalid: "invalidChord",
+  },
+
+  solmization: {
+    heading: "solmizationPracticeLabel",
+    question: "solmizationQuestion",
+    instruction: "solmizationInstruction",
+    placeholder: "solmizationPlaceholder",
+    waiting: "solmizationWaiting",
+    hint: "solmizationHint",
+    invalid: "solmizationInvalid",
   },
 
   keys: {
@@ -210,4 +221,19 @@ export function formatLocalizedPracticeAnswer(
   }
 
   return formatPracticeAnswer(question, answer, intervalNotation);
+}
+
+/** Give the tonic as an absolute letter name, avoiding fixed-do/movable-do ambiguity. */
+export function solmizationContext(
+  question: PracticeQuestion,
+  naming: NoteNaming,
+  language: Language,
+): string | null {
+  if (question.kind !== "solmization") return null;
+  const { keySignature, quality, clef } = question.value;
+  const absoluteNaming = naming === "international" ? "international" : "croatian";
+  const key = { keySignature, quality, clef };
+  return language === "en"
+    ? `${tonicName(keySignature, quality === "major" ? "major" : "minor-natural", absoluteNaming)} ${quality}`
+    : keyAnswerLabel(key, absoluteNaming);
 }
