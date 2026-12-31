@@ -7,7 +7,7 @@ import {
   Stave,
   StaveNote,
   Voice,
-} from "vexflow";
+} from "vexflow/bravura";
 
 import { solmizationScale } from "../domain/solmization";
 import type { AccidentalType } from "../domain/music";
