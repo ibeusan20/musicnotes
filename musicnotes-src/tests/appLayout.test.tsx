@@ -108,7 +108,7 @@ describe("Settings and layout workflows", () => {
 
     const heading = screen.getByRole("heading", {
       level: 1,
-      name: `MusicNotes ${version}`,
+      name: `MusicNotes v${version}`,
     });
 
     const logo = heading.querySelector("img");
@@ -200,14 +200,17 @@ describe("Settings and layout workflows", () => {
         (element) => element.textContent,
       );
 
-    expect(headings(".secondary-column")).toEqual([copy.stats, copy.settings]);
+    expect(headings(".secondary-column")).toEqual([
+      copy.stats,
+      copy.settings,
+      copy.backupTitle,
+      copy.reset,
+    ]);
 
     expect(headings(".primary-tools")).toEqual([
       copy.progressTitle,
       copy.reviewTitle,
       copy.examTitle,
-      copy.backupTitle,
-      copy.reset,
     ]);
 
     const question = currentQuestion();

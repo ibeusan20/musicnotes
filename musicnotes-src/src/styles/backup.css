@@ -7,7 +7,7 @@
 .backup-actions {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-4);
     margin-top: 16px;
 }
 
@@ -15,20 +15,51 @@
     align-self: flex-start;
 }
 
-.backup-actions input[type="file"] {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    margin-top: 8px;
-    color: var(--text);
-    font-size: 0.85rem;
-}
-
 .backup-status {
     margin: 10px 0 0;
     color: var(--text);
-    font-size: 0.85rem;
+    font-size: var(--font-label);
     line-height: 1.5;
 }
 
 
+
+.backup-panel .settings-help {
+    margin: 0;
+}
+
+.backup-file-picker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.backup-file-trigger {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+}
+
+.backup-file-trigger input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.backup-file-trigger input:hover + .button {
+    background: var(--secondary-hover);
+}
+
+.backup-file-trigger input:focus-visible + .button {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.backup-file-status {
+    color: var(--muted);
+    font-size: var(--font-small);
+}

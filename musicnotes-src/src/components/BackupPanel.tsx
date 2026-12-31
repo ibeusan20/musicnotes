@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import { useId, type ChangeEvent } from "react";
 import type { StoredData } from "../lib/storage";
 import type { UiPreferences } from "../lib/uiPreferences";
 
@@ -28,6 +28,7 @@ export default function BackupPanel({
   onStatusChange,
   t,
 }: Props) {
+  const importId = useId();
 
   function handleExport() {
     const json = serializeBackup(data, ui);
@@ -102,17 +103,28 @@ export default function BackupPanel({
           {t("backupExport")}
         </button>
 
-        <label className="field">
-          <span>{t("backupImport")}</span>
+        <div className="field">
+          <label htmlFor={importId}>{t("backupImport")}</label>
 
-          <input
-            type="file"
-            accept=".json,application/json"
-            onChange={(event) => {
-              void handleImport(event);
-            }}
-          />
-        </label>
+          <div className="backup-file-picker">
+            <div className="backup-file-trigger">
+              <input
+                id={importId}
+                type="file"
+                accept=".json,application/json"
+                onChange={(event) => {
+                  void handleImport(event);
+                }}
+              />
+              <span className="button secondary" aria-hidden="true">
+                {t("backupChooseFile")}
+              </span>
+            </div>
+            <span className="backup-file-status" aria-hidden="true">
+              {t("backupNoFile")}
+            </span>
+          </div>
+        </div>
       </div>
 
       {status && (

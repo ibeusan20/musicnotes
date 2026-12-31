@@ -44,7 +44,11 @@ test("submits a contact form with a mocked response and opens the privacy policy
     });
   });
 
-  await page.getByRole("button", { name: "Feedback / contact" }).click();
+  const feedback = page.getByRole("contentinfo").getByRole("button", {
+    name: "Feedback / contact",
+  });
+  await feedback.focus();
+  await feedback.press("Enter");
   const contact = page.getByRole("dialog", { name: "Feedback / contact" });
 
   await expect(contact).toBeVisible();

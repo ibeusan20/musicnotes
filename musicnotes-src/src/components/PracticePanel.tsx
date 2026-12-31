@@ -155,17 +155,19 @@ export default function PracticePanel({
     <section className="panel practice-panel">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">
-            {isExamActive && <>{t("examTitle")} - </>}
+          {(isExamActive || isReviewActive || mode === "mixed") && (
+            <span className="eyebrow">
+              {isExamActive && <>{t("examTitle")} - </>}
 
-            {isReviewActive && <>{t("reviewTitle")} - </>}
+              {isReviewActive && <>{t("reviewTitle")} - </>}
 
-            {!isExamActive && !isReviewActive && mode === "mixed" && (
-              <>{t("mixedPracticeLabel")} - </>
-            )}
+              {!isExamActive && !isReviewActive && mode === "mixed" && (
+                <>{t("mixedPracticeLabel")} - </>
+              )}
 
-            {t(copy.heading)}
-          </span>
+              {t(copy.heading)}
+            </span>
+          )}
 
           <h2>{questionTitle}</h2>
           {tonalContext && (
@@ -195,7 +197,7 @@ export default function PracticePanel({
 
             <button
               type="button"
-              className="button primary"
+              className="button primary play-button"
               onClick={playCurrentQuestion}
               aria-keyshortcuts="Alt+P">
               {t("play")}
@@ -209,7 +211,7 @@ export default function PracticePanel({
           {!isNotationHidden && (
             <button
               type="button"
-              className="button secondary"
+              className="button secondary play-button"
               onClick={playCurrentQuestion}
               aria-keyshortcuts="P Alt+P">
               {t("play")}
