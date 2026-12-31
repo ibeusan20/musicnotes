@@ -64,7 +64,7 @@ jobs:
 
       - name: Run browser tests
         working-directory: app/musicnotes-src
-        run: npx playwright test
+        run: npx playwright test --project=chromium
 
       - name: Upload browser test diagnostics
         if: failure()

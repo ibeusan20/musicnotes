@@ -128,26 +128,27 @@ The GitHub Actions workflows run the test suite and production build.
 
 ### Browser tests (Playwright)
 
-The dedicated `e2e/` suite uses Chromium and a local Vite preview of
+The dedicated `e2e/` suite runs on Chromium, Firefox and WebKit using a local Vite preview of
 the production build at `http://127.0.0.1:4173/musicnotes/`.
 Each test has an isolated browser context and predictable randomness.
 External requests are blocked; the contact form uses a simulated response.
 
-From `musicnotes-src/`, install Chromium once and run the complete suite:
+From `musicnotes-src/`, install the Playwright browsers once and run the complete suite:
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
 On Linux, if browser system dependencies are missing, use
-`npx playwright install --with-deps chromium`.
+`npx playwright install --with-deps chromium firefox webkit`.
 
 `npm run test:e2e` builds the app first. Run a focused test or a headed
 browser as follows:
 
 ```bash
-npm run test:e2e -- e2e/exams.spec.ts
+npm run test:e2e -- --project=firefox
+npm run test:e2e -- --project=webkit e2e/exams.spec.ts
 npm run test:e2e -- --headed
 npx playwright show-report
 ```
@@ -156,8 +157,22 @@ After building, `npx playwright test --ui` opens interactive test mode.
 If the preview port is occupied, stop the other server and rerun the tests.
 The HTML report is in `playwright-report/`; failure screenshots and traces
 are in `test-results/`. GitHub Actions uploads failure diagnostics for
-seven days. Tests run on Chromium first; Firefox and WebKit can be added
-later after validating their notation, audio and layout behavior.
+seven days.
+
+Pull requests run the unit/integration tests and build, then a parallel
+matrix runs the same E2E suite on each browser. Each browser has an
+independent status and failure diagnostics. Deployment to the website
+retains the Chromium check.
+
+Firefox does not support full Playwright mobile emulation (`isMobile`).
+The touch test therefore uses a narrow viewport and touch input on all
+engines. WebKit coverage tests the browser engine, not the installed
+Safari application or an actual iOS device.
+
+Firefox needs a working audio output for the real Web Audio playback
+test. The Linux CI job configures a virtual PulseAudio sink; on a local
+machine, ensure that an audio output is available. The test verifies
+native oscillator creation, not the sound heard through speakers.
 
 ### Production JavaScript bundle
 

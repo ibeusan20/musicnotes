@@ -202,7 +202,6 @@ test.describe("mobile touch viewport", () => {
   test.use({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
-    isMobile: true,
     hasTouch: true,
   });
 
