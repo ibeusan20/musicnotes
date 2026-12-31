@@ -41,7 +41,9 @@ describe("Practice exercise routing", () => {
               ? "chord"
               : mode === "keys"
                 ? "key-signature"
-                : "scale";
+                : mode === "solmization"
+                  ? "solmization"
+                  : "scale";
 
       expect(question.kind).toBe(expectedKind);
     }

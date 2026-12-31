@@ -9,6 +9,7 @@ import {
   Voice,
 } from "vexflow";
 
+import { solmizationScale } from "../domain/solmization";
 import type { AccidentalType } from "../domain/music";
 
 import {
@@ -46,7 +47,8 @@ export default function MusicStaff({
   const isScale = question.kind === "scale";
   const isChord = question.kind === "chord";
   const isKeySignature = question.kind === "key-signature";
-  const isDense = isScale || isKeySignature;
+  const isSolmization = question.kind === "solmization";
+  const isDense = isScale || isKeySignature || isSolmization;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -59,7 +61,9 @@ export default function MusicStaff({
           ? [question.value.first, question.value.second]
           : question.kind === "key-signature"
             ? []
-            : question.value.notes;
+            : question.kind === "solmization"
+              ? [solmizationScale(question.value).notes[question.value.degree - 1]]
+              : question.value.notes;
 
     const clef = practiceQuestionClef(question);
 
@@ -97,7 +101,7 @@ export default function MusicStaff({
       // Keep the existing stave sizing rules.
       const staveWidth = isScale
         ? logicalWidth - 24
-        : isKeySignature
+        : isKeySignature || isSolmization
           ? Math.min(logicalWidth - 24, 290)
           : isChord
             ? Math.min(logicalWidth - 12, 180)
@@ -109,7 +113,8 @@ export default function MusicStaff({
 
       stave.addClef(clef);
 
-      if (question.kind === "scale" || question.kind === "key-signature") {
+      if (question.kind === "scale" || question.kind === "key-signature" ||
+          question.kind === "solmization") {
         stave.addKeySignature(question.value.keySignature);
       }
 

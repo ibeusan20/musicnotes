@@ -1,6 +1,7 @@
 import type { Question } from "./music";
 import type { PracticeQuestion } from "./exercises";
 import { buildScaleQuestion, soundingScaleNotes } from "./scales";
+import { solmizationScale } from "./solmization";
 import { midiNumber } from "./audio";
 
 export interface PlaybackEvent {
@@ -120,6 +121,14 @@ export function practicePlaybackEvents(
         start: index * 0.43,
         duration: index === notes.length - 1 ? 0.85 : 0.38,
       }));
+    }
+
+    case "solmization": {
+      const notes = soundingScaleNotes(solmizationScale(question.value));
+      return [
+        { notes: [notes[0]], start: 0, duration: 0.65 },
+        { notes: [notes[question.value.degree - 1]], start: 0.9, duration: 1.1 },
+      ];
     }
 
     case "key-signature":

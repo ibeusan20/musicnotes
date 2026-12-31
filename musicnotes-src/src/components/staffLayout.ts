@@ -40,7 +40,7 @@ export function calculateStaffLayout(
   if (!Number.isFinite(width) || width <= 0) return null;
 
   const isScale = kind === "scale";
-  const isKeySignature = kind === "key-signature";
+  const isKeySignature = kind === "key-signature" || kind === "solmization";
 
   const fitToContainer = isScale || isKeySignature;
 

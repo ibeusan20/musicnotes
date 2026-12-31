@@ -15,6 +15,7 @@ const MODE_LABELS: Record<ExerciseMode, TranslationKey> = {
   modes: "modeModesShort",
   chords: "modeChordsShort",
   keys: "modeKeysShort",
+  solmization: "modeSolmizationShort",
 };
 
 export default function MixedModeSelector({ selected, onChange, t }: Props) {

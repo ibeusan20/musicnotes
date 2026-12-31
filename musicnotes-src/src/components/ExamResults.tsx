@@ -11,6 +11,7 @@ import {
   formatLocalizedPracticeAnswer,
   PRACTICE_COPY,
   practiceQuestionTitle,
+  solmizationContext,
 } from "../i18n/practicecopy";
 import type { Language, Translate } from "../i18n/translations";
 import type { IntervalNotation } from "../domain/intervals";
@@ -101,6 +102,10 @@ export default function ExamResults({
                 )}
               </strong>
             </p>
+          )}
+
+          {selected.question.kind === "solmization" && (
+            <p>{t("solmizationKey")}: {solmizationContext(selected.question, exam.noteNaming, language)}</p>
           )}
 
           <MusicStaff

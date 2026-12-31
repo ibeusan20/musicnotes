@@ -22,7 +22,7 @@ import {
 import { createDefaultProfiles } from "../src/domain/practice";
 
 describe("Mixed practice", () => {
-  it("can generate all six exercise types", () => {
+  it("can generate all exercise types", () => {
     const profiles = createDefaultProfiles();
 
     const settings = profiles.mixed.settings;
@@ -44,6 +44,7 @@ describe("Mixed practice", () => {
           modes: "scale",
           chords: "chord",
           keys: "key-signature",
+          solmization: "solmization",
         } satisfies Record<ExerciseMode, string>;
 
         expect(question.kind).toBe(expectedKind[mode]);
