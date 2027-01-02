@@ -1,6 +1,5 @@
 import { StrictMode } from "react";
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -65,7 +64,13 @@ export function submit(value: string, label: string = copy.check) {
   fireEvent.click(button(label));
 }
 
+export function openView(view: "Practice" | "Exams" | "Progress" | "Settings") {
+  const language = loadUiPreferences().language;
+  fireEvent.click(button(translations[language][`nav${view}`]));
+}
+
 export function startExam() {
+  openView("Exams");
   fireEvent.change(screen.getByLabelText(copy.examLength), {
     target: { value: "10" },
   });
@@ -79,45 +84,6 @@ export function mount() {
       <App />
     </StrictMode>,
   );
-}
-
-export function mockViewport(initialWidth: number) {
-  let width = initialWidth;
-  const listeners = new Set<() => void>();
-
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => {
-      const limit =
-        query === "(max-width: 760px)"
-          ? 760
-          : query === "(max-width: 1100px)"
-            ? 1100
-            : null;
-
-      return {
-        get matches() {
-          return limit !== null
-            ? width <= limit
-            : query === "(hover: hover) and (pointer: fine)";
-        },
-        media: query,
-        addEventListener: (_type: string, listener: () => void) => {
-          if (limit !== null) listeners.add(listener);
-        },
-        removeEventListener: (_type: string, listener: () => void) => {
-          listeners.delete(listener);
-        },
-      };
-    }),
-  );
-
-  return (nextWidth: number) => {
-    act(() => {
-      width = nextWidth;
-      for (const listener of [...listeners]) listener();
-    });
-  };
 }
 
 export function setupAppTest() {

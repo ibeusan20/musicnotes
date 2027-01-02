@@ -16,6 +16,7 @@ import {
   currentAnswer,
   submit,
   mount,
+  openView,
   setupAppTest,
 } from "./helpers/appTest";
 
@@ -104,6 +105,7 @@ describe("Practice workflows", () => {
 
     vi.mocked(window.confirm).mockReturnValueOnce(false);
 
+    openView("Settings");
     fireEvent.click(button(copy.resetAll));
 
     expect(loadStoredData().profiles.notes.total.correct).toBe(1);
@@ -221,6 +223,7 @@ describe("Practice workflows", () => {
     const en = translations.en;
     expect(button(en.dontKnow)).toBeTruthy();
 
+    openView("Exams");
     fireEvent.click(button(en.examStart));
 
     expect(screen.queryByRole("button", { name: en.dontKnow })).toBeNull();

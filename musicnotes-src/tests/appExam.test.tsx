@@ -25,6 +25,7 @@ import {
   submit,
   startExam,
   mount,
+  openView,
   setupAppTest,
 } from "./helpers/appTest";
 
@@ -108,6 +109,7 @@ describe("Exam workflows", () => {
 
     const data = localStorage.getItem(STORAGE_KEY);
 
+    openView("Exams");
     fireEvent.change(screen.getByLabelText(copy.examLength), {
       target: { value: "10" },
     });
@@ -118,6 +120,7 @@ describe("Exam workflows", () => {
 
     fireEvent.click(button(copy.paperClose));
 
+    openView("Practice");
     expect(currentQuestion()).toEqual(question);
     expect(input().value).toBe("C");
     expect(localStorage.getItem(STORAGE_KEY)).toBe(data);
@@ -215,6 +218,7 @@ describe("Exam workflows", () => {
     const settings = loadStoredData().profiles.notes.settings;
     const octaveNotation = loadUiPreferences().octaveNotation;
 
+    openView("Exams");
     fireEvent.change(screen.getByLabelText(copy.examLength), {
       target: { value: "10" },
     });
@@ -277,6 +281,7 @@ describe("Exam workflows", () => {
 
     fireEvent.click(button(copy.paperClose));
 
+    openView("Practice");
     expect(currentQuestion()).toEqual(practiceQuestion);
     expect(localStorage.getItem(STORAGE_KEY)).toBe(stored);
   });
@@ -363,6 +368,7 @@ describe("Exam workflows", () => {
     const saved = localStorage.getItem(STORAGE_KEY);
     const question = currentQuestion();
 
+    openView("Exams");
     fireEvent.click(button(en.paperPrepare));
 
     const questions = screen
@@ -396,6 +402,7 @@ describe("Exam workflows", () => {
 
     fireEvent.click(button(en.paperClose));
 
+    openView("Practice");
     expect(currentQuestion()).toEqual(question);
     expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
   });

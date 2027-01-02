@@ -1,12 +1,13 @@
-import { test, expect, openApp, allTimeAttempts } from "./fixtures";
+import { test, expect, openApp, expectAllTimeAttempts, openView } from "./fixtures";
 
 test("exports a backup, clears statistics and restores the downloaded file", async ({
   page,
 }, testInfo) => {
   await openApp(page, true);
   await page.getByRole("button", { name: "I don't know" }).click();
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
 
+  await openView(page, "Application settings");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export data" }).click();
   const download = await downloadPromise;
@@ -18,12 +19,12 @@ test("exports a backup, clears statistics and restores the downloaded file", asy
   await page
     .getByRole("button", { name: "Clear this mode's statistics and mistakes" })
     .click();
-  await expect(allTimeAttempts(page)).toHaveText("0");
+  await expectAllTimeAttempts(page, "0");
 
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByLabel("Import JSON file").setInputFiles(file);
   await expect(page.getByText("Data imported successfully.")).toBeVisible();
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
 });
 
 test("submits a contact form with a mocked response and opens the privacy policy", async ({

@@ -15,6 +15,7 @@ import {
   currentAnswer,
   submit,
   mount,
+  openView,
   setupAppTest,
 } from "./helpers/appTest";
 
@@ -33,7 +34,9 @@ describe("Progress history workflows", () => {
   it("records only valid practice attempts, persists them and renders daily results", () => {
     const app = mount();
 
+    openView("Progress");
     expect(screen.getByText(copy.progressEmpty)).toBeTruthy();
+    openView("Practice");
 
     submit("?");
 
@@ -64,6 +67,7 @@ describe("Progress history workflows", () => {
 
     expect(loadStoredData().progressHistory).toEqual(history);
 
+    openView("Progress");
     const panel = screen.getByRole("region", {
       name: copy.progressTitle,
     });
@@ -110,6 +114,7 @@ describe("Progress history workflows", () => {
 
     mount();
 
+    openView("Progress");
     fireEvent.change(screen.getByLabelText(copy.progressMode), {
       target: { value: "intervals" },
     });
@@ -123,10 +128,12 @@ describe("Progress history workflows", () => {
 
     expect(screen.queryByText(copy.progressEmpty)).toBeNull();
 
+    openView("Practice");
     fireEvent.click(button(copy.resetSession));
 
     expect(loadStoredData().progressHistory).toEqual(progressHistory);
 
+    openView("Settings");
     fireEvent.click(button(copy.resetAll));
 
     expect(loadStoredData().progressHistory).toEqual({

@@ -1,4 +1,4 @@
-import { useId, type ChangeEvent } from "react";
+import { useEffect, useId, useRef, type ChangeEvent } from "react";
 import type { StoredData } from "../lib/storage";
 import type { UiPreferences } from "../lib/uiPreferences";
 
@@ -29,6 +29,14 @@ export default function BackupPanel({
   t,
 }: Props) {
   const importId = useId();
+  const importGeneration = useRef(0);
+
+  // A file read must not complete after leaving this view.
+  useEffect(() => {
+    return () => {
+      importGeneration.current++;
+    };
+  }, []);
 
   function handleExport() {
     const json = serializeBackup(data, ui);
@@ -59,6 +67,7 @@ export default function BackupPanel({
 
     if (!file) return;
 
+    const generation = ++importGeneration.current;
     onStatusChange(null);
 
     if (file.size > MAX_BACKUP_SIZE) {
@@ -71,9 +80,12 @@ export default function BackupPanel({
     try {
       parsed = parseBackupJson(await file.text());
     } catch {
+      if (generation !== importGeneration.current) return;
       onStatusChange("backupInvalid");
       return;
     }
+
+    if (generation !== importGeneration.current) return;
 
     if (!window.confirm(t("backupReplaceConfirm"))) {
       return;

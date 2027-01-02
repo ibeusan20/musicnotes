@@ -11,6 +11,7 @@ import {
   currentAnswer,
   submit,
   mount,
+  openView,
   setupAppTest,
   playEvents,
   stopPlayback,
@@ -48,6 +49,23 @@ describe("Audio workflows", () => {
     fireEvent.click(button(copy.next));
 
     expect(stopPlayback).toHaveBeenCalled();
+  });
+
+  it("stops playback and disables shortcuts outside question views", () => {
+    mount();
+    fireEvent.click(button(copy.play));
+    vi.mocked(stopPlayback).mockClear();
+
+    for (const view of ["Exams", "Progress", "Settings"] as const) {
+      openView(view);
+      fireEvent.keyDown(window, { key: "p", altKey: true });
+      expect(playEvents).toHaveBeenCalledTimes(1);
+    }
+
+    expect(stopPlayback).toHaveBeenCalled();
+    openView("Practice");
+    fireEvent.keyDown(window, { key: "p", altKey: true });
+    expect(playEvents).toHaveBeenCalledTimes(2);
   });
 
   it("preserves octave during ear training when an octave answer is required", () => {

@@ -17,6 +17,7 @@ import {
   currentAnswer,
   input,
   mount,
+  openView,
   setupAppTest,
   startExam,
   submit,
@@ -109,6 +110,7 @@ describe("English practice, exam and print workflows", () => {
     mount();
     const saved = localStorage.getItem(STORAGE_KEY);
     switchToEnglish();
+    openView("Exams");
     fireEvent.click(button(en.paperPrepare));
     expect(
       screen.getAllByText(new RegExp(en.keyQuestionMajor.replace("?", "\\?"))),

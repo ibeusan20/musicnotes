@@ -85,15 +85,42 @@
     cursor: pointer;
 }
 
+/* Application navigation */
+
+.app-navigation {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+}
+
+.app-navigation .button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.app-navigation .button[aria-current="page"] {
+    color: var(--tag-text);
+    background: var(--tag);
+    border-color: var(--accent);
+}
+
 /* Main content */
 
-.main-grid {
+.main-grid,
+.view-grid {
     --panel-gap: var(--space-6);
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    grid-template-rows: min-content 1fr;
     gap: var(--panel-gap);
     align-items: start;
+}
+
+.main-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+
+.view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .panel-column {
@@ -103,46 +130,27 @@
     gap: var(--panel-gap);
 }
 
-/* Separate stacks; the secondary column never determines
-   the start of the tools. */
-.main-grid>.practice-panel {
-    grid-area: 1 / 1;
+@media (max-width: 1100px) {
+    .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .main-grid > .panel-column {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        align-items: start;
+    }
 }
 
-.secondary-column {
-    grid-area: 1 / 2 / 3;
-}
+@media (max-width: 760px) {
+    .view-grid,
+    .main-grid > .panel-column {
+        grid-template-columns: minmax(0, 1fr);
+    }
 
-.primary-tools {
-    grid-area: 2 / 1;
-}
-
-/* On medium screens the practice panel spans both columns. */
-.main-grid--medium {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto;
-}
-
-.main-grid--medium>.practice-panel {
-    grid-column: 1 / -1;
-}
-
-.main-grid--medium>.secondary-column {
-    grid-area: 2 / 2;
-}
-
-.main-grid--compact,
-.main-grid--medium.main-grid--focused {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
-}
-
-.main-grid--wide.main-grid--focused {
-    grid-template-rows: auto;
-}
-
-.main-grid--wide.main-grid--focused>.primary-tools {
-    grid-area: 1 / 2;
+    .app-navigation {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .panel {

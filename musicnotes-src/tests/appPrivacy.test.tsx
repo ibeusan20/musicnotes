@@ -12,6 +12,7 @@ import {
   currentAnswer,
   submit,
   mount,
+  openView,
   setupAppTest,
   playEvents,
 } from "./helpers/appTest";
@@ -258,7 +259,9 @@ describe("Privacy policy", () => {
 
     const app = mount();
 
+    openView("Progress");
     expect(screen.getByText(/^Ranija zajednička statistika:/)).toBeTruthy();
+    openView("Practice");
 
     submit(currentAnswer());
     fireEvent.click(button(copy.next));
@@ -270,6 +273,7 @@ describe("Privacy policy", () => {
 
     vi.mocked(window.confirm).mockReturnValueOnce(false);
 
+    openView("Settings");
     fireEvent.click(button(copy.clearLegacyStats));
 
     expect(loadStoredData()).toEqual(before);
@@ -282,12 +286,13 @@ describe("Privacy policy", () => {
     });
 
     expect(loadUiPreferences()).toEqual(preferences);
+    openView("Practice");
     expect(currentQuestion()).toEqual(question);
 
     expect(localStorage.getItem("musicnotes.v1")).toBeNull();
-
+    openView("Progress");
     expect(screen.queryByText(/^Ranija zajednička statistika:/)).toBeNull();
-
+    openView("Settings");
     expect(
       screen.queryByRole("button", {
         name: copy.clearLegacyStats,

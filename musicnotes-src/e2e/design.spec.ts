@@ -63,3 +63,34 @@ for (const language of ["hr", "en"] as const) {
     });
   }
 }
+
+for (const language of ["hr", "en"] as const) {
+  test(`keeps all four views accessible at desktop and mobile widths in ${language}`, async ({ page }) => {
+    await openApp(page, true);
+    await header(page).getByRole("combobox", {
+      name: translations.en.language,
+      exact: true,
+    }).selectOption(language);
+
+    const copy = translations[language];
+    const answer = page.getByRole("textbox", { name: copy.yourAnswer });
+    await answer.fill("E");
+    const navigation = page.getByRole("navigation", { name: copy.appNavigation });
+
+    for (const width of [1440, 1024, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+
+      for (const name of [copy.navExams, copy.navProgress, copy.navSettings, copy.navPractice]) {
+        const item = navigation.getByRole("button", { name, exact: true });
+        await item.click();
+        await expect(item).toHaveAttribute("aria-current", "page");
+        await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
+        await expect.poll(() => page.evaluate(() =>
+          document.documentElement.scrollWidth - document.documentElement.clientWidth
+        )).toBeLessThanOrEqual(0);
+      }
+
+      await expect(answer).toHaveValue("E");
+    }
+  });
+}

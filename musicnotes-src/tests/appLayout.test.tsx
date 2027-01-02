@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createDefaultProfiles } from "../src/domain/practice";
 import { translations } from "../src/i18n/translations";
@@ -17,7 +17,7 @@ import {
   submit,
   startExam,
   mount,
-  mockViewport,
+  openView,
   setupAppTest,
 } from "./helpers/appTest";
 import brandIcon from "../src/assets/branding/icon-192.png";
@@ -91,6 +91,7 @@ describe("Settings and layout workflows", () => {
       value: async () => json,
     });
 
+    openView("Settings");
     fireEvent.change(screen.getByLabelText(copy.backupImport), {
       target: { files: [file] },
     });
@@ -100,6 +101,7 @@ describe("Settings and layout workflows", () => {
     expect(loadStoredData().profiles.intervals.total.correct).toBe(7);
 
     expect(loadUiPreferences().language).toBe("en");
+    openView("Practice");
     expect(currentQuestion().kind).toBe("interval");
   });
 
@@ -188,142 +190,104 @@ describe("Settings and layout workflows", () => {
     expect(profiles.keys.total.correct).toBe(1);
   });
 
-  it("reflows panels without losing practice, exam length or backup status", async () => {
-    const resize = mockViewport(1280);
+  it("separates views and preserves the question, draft, exam length and import status", async () => {
     mount();
-
-    const grid = document.querySelector(".main-grid")!;
-
-    const headings = (selector: string) =>
-      Array.from(
-        grid.querySelectorAll(`${selector} h2`),
-        (element) => element.textContent,
-      );
-
-    expect(headings(".secondary-column")).toEqual([
-      copy.stats,
-      copy.settings,
-      copy.backupTitle,
-      copy.reset,
-    ]);
-
-    expect(headings(".primary-tools")).toEqual([
-      copy.progressTitle,
-      copy.reviewTitle,
-      copy.examTitle,
-    ]);
-
     const question = currentQuestion();
-    const answerInput = input();
-    const length = screen.getByLabelText(copy.examLength) as HTMLSelectElement;
+    fireEvent.change(input(), { target: { value: "C" } });
+    expect(screen.queryByRole("heading", { name: copy.examTitle })).toBeNull();
 
-    fireEvent.change(answerInput, {
-      target: { value: "C" },
-    });
-
-    fireEvent.change(length, {
+    openView("Exams");
+    expect(screen.queryByTestId("staff")).toBeNull();
+    fireEvent.change(screen.getByLabelText(copy.examLength), {
       target: { value: "50" },
     });
 
+    openView("Progress");
+    expect(screen.getByRole("heading", { name: copy.progressTitle })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: copy.examTitle })).toBeNull();
+
+    openView("Settings");
+    expect(screen.queryByRole("heading", { name: copy.progressTitle })).toBeNull();
     const file = new File(["invalid"], "backup.json");
-
-    Object.defineProperty(file, "text", {
-      value: async () => "invalid",
-    });
-
+    Object.defineProperty(file, "text", { value: async () => "invalid" });
     fireEvent.change(screen.getByLabelText(copy.backupImport), {
       target: { files: [file] },
     });
-
-    resize(1100);
-
-    expect(headings(".primary-tools")).toEqual([
-      copy.stats,
-      copy.progressTitle,
-      copy.reviewTitle,
-      copy.examTitle,
-      copy.reset,
-    ]);
-    expect(headings(".secondary-column")).toEqual([
-      copy.settings,
-      copy.backupTitle,
-    ]);
-
     expect(await screen.findByText(copy.backupInvalid)).toBeTruthy();
 
-    resize(760);
-
-    expect(grid.querySelector(".secondary-column")).toBeNull();
-
-    expect(headings(".primary-tools")).toEqual([
-      copy.stats,
-      copy.settings,
-      copy.progressTitle,
-      copy.reviewTitle,
-      copy.examTitle,
-      copy.backupTitle,
-      copy.reset,
-    ]);
-
-    expect(screen.getByText(copy.backupInvalid)).toBeTruthy();
-
-    resize(1101);
-
-    expect(grid.classList.contains("main-grid--wide")).toBe(true);
-    expect(input()).toBe(answerInput);
+    openView("Practice");
     expect(input().value).toBe("C");
     expect(currentQuestion()).toEqual(question);
-    expect(screen.getByLabelText(copy.examLength)).toBe(length);
-    expect(length.value).toBe("50");
+
+    openView("Exams");
+    expect((screen.getByLabelText(copy.examLength) as HTMLSelectElement).value).toBe("50");
+
+    openView("Settings");
     expect(screen.getByText(copy.backupInvalid)).toBeTruthy();
+    expect(button(copy.navSettings).getAttribute("aria-current")).toBe("page");
   });
 
-  it("keeps the active exam and hides other panels across layout changes", () => {
-    const resize = mockViewport(1280);
+  it("ignores an unfinished backup import after leaving settings", async () => {
     mount();
+    const before = loadStoredData();
+    const profiles = createDefaultProfiles();
+    const json = serializeBackup(
+      { mode: "intervals", profiles, legacyTotal: null },
+      loadUiPreferences(),
+    );
 
+    let finish!: (value: string) => void;
+    const file = new File([json], "backup.json");
+    Object.defineProperty(file, "text", {
+      value: () => new Promise<string>((resolve) => { finish = resolve; }),
+    });
+
+    openView("Settings");
+    fireEvent.change(screen.getByLabelText(copy.backupImport), {
+      target: { files: [file] },
+    });
+    openView("Exams");
+    startExam();
+
+    await act(async () => finish(json));
+
+    expect(loadStoredData()).toEqual(before);
+    expect(window.confirm).not.toHaveBeenCalled();
+    expect(screen.getByText(/1 \/ 10/)).toBeTruthy();
+  });
+
+  it("preserves practice feedback and disables navigation during review", () => {
+    mount();
+    fireEvent.click(button(copy.dontKnow));
+    const question = currentQuestion();
+    const feedback = screen.getByRole("status").textContent;
+
+    openView("Progress");
+    fireEvent.click(button(copy.reviewStart));
+    expect((button(copy.navPractice) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button(copy.reviewStop));
+
+    expect(currentQuestion()).toEqual(question);
+    expect(screen.getByRole("status").textContent).toBe(feedback);
+    expect((button(copy.navExams) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("locks navigation during an exam and restores the practice draft", () => {
+    mount();
+    fireEvent.change(input(), { target: { value: "C" } });
+    const question = currentQuestion();
     startExam();
     submit(currentAnswer(), copy.examSubmit);
+    expect(screen.getByText(/2 \/ 10/)).toBeTruthy();
 
-    const question = currentQuestion();
-    const grid = document.querySelector(".main-grid")!;
-
-    for (const width of [1100, 760, 1280]) {
-      resize(width);
-
-      expect(grid.classList.contains("main-grid--focused")).toBe(true);
-
-      expect(grid.querySelectorAll(".panel")).toHaveLength(2);
-
-      expect(
-        screen.queryByRole("heading", {
-          name: copy.settings,
-        }),
-      ).toBeNull();
-
-      expect(screen.getByText(/2 \/ 10/)).toBeTruthy();
-      expect(currentQuestion()).toEqual(question);
+    for (const label of [copy.navPractice, copy.navProgress, copy.navSettings]) {
+      expect((button(label) as HTMLButtonElement).disabled).toBe(true);
     }
+
+    expect(screen.queryByRole("heading", { name: copy.settings })).toBeNull();
+    fireEvent.click(button(copy.examCancel));
+    expect((button(copy.navProgress) as HTMLButtonElement).disabled).toBe(false);
+    expect(currentQuestion()).toEqual(question);
+    expect(input().value).toBe("C");
   });
-
-  it.each([1280, 1024, 390])(
-    "renders settings before the exam panel at %ipx",
-    (width) => {
-      mockViewport(width);
-      mount();
-
-      const settings = screen.getByRole("heading", {
-        name: copy.settings,
-      });
-
-      const exam = screen.getByRole("heading", {
-        name: copy.examTitle,
-      });
-
-      expect(
-        settings.compareDocumentPosition(exam) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    },
-  );
 });

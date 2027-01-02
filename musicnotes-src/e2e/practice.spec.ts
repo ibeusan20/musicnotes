@@ -5,7 +5,7 @@ import {
   header,
   answer,
   staff,
-  allTimeAttempts,
+  expectAllTimeAttempts,
 } from "./fixtures";
 
 test("renders notation for every practice mode", async ({ page }) => {
@@ -63,14 +63,14 @@ test("validates and scores an answer through Enter, then persists statistics", a
   await answer(page).fill("E");
   await answer(page).press("Enter");
   await expect(page.getByRole("status")).toContainText("Correct!");
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
 
   await page.getByRole("button", { name: "Next note" }).click();
   await expect(answer(page)).toHaveValue("");
   await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
 
   await page.reload();
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
   await expect(
     page.getByText("Attempts", { exact: true }).locator("..").locator("strong"),
   ).toHaveText("0");
@@ -215,7 +215,7 @@ test.describe("mobile touch viewport", () => {
 
     await page.getByRole("button", { name: "I don't know" }).tap();
     await expect(page.getByRole("status")).toContainText("Incorrect.");
-    await expect(allTimeAttempts(page)).toHaveText("1");
+    await expectAllTimeAttempts(page, "1");
     await expect
       .poll(() =>
         page.evaluate(
@@ -248,16 +248,16 @@ test("keeps Croatian note naming by default and persists the international choic
   await naming.selectOption("international");
   await expect(answer(page)).toHaveValue("");
   await expect(answer(page)).toHaveAttribute("placeholder", "E.g. B, C# or Eb");
-  await expect(allTimeAttempts(page)).toHaveText("0");
+  await expectAllTimeAttempts(page, "0");
 
   await answer(page).fill("B");
   await answer(page).press("Enter");
   await expect(page.getByRole("status")).toContainText("Correct!");
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
 
   await page.reload();
   await expect(naming).toHaveValue("international");
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
 
   await header(page)
     .getByRole("combobox", { name: "Language" })
@@ -281,10 +281,10 @@ test("uses fixed-do solfège in the existing note naming selector", async ({
   await answer(page).fill("mi");
   await answer(page).press("Enter");
   await expect(page.getByRole("status")).toContainText("Correct!");
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
   await page.reload();
   await expect(naming).toHaveValue("solfege");
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
 });
 
 test("localizes key prompts and feedback without changing Croatian note naming", async ({
@@ -322,7 +322,7 @@ test("localizes key prompts and feedback without changing Croatian note naming",
   await answer(page).fill("C major");
   await answer(page).press("Enter");
   await expect(page.getByRole("status")).toContainText("C major");
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
 
   await header(page)
     .getByRole("combobox", { name: "Language" })
@@ -362,12 +362,12 @@ test("practises movable-do with a tonic context, key signature and independent s
   await answer(page).fill("DO");
   await answer(page).press("Enter");
   await expect(page.getByRole("status")).toContainText("Correct!");
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
   await modes.selectOption("notes");
-  await expect(allTimeAttempts(page)).toHaveText("0");
+  await expectAllTimeAttempts(page, "0");
   await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveValue("croatian");
   await modes.selectOption("solmization");
   await page.reload();
   await expect(modes).toHaveValue("solmization");
-  await expect(allTimeAttempts(page)).toHaveText("1");
+  await expectAllTimeAttempts(page, "1");
 });

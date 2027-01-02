@@ -12,6 +12,7 @@ import {
   input,
   mount,
   modeSelect,
+  openView,
   setupAppTest,
   startExam,
   submit,
@@ -67,6 +68,7 @@ describe("Note naming workflow", () => {
     expect(loadStoredData().mistakes).toHaveLength(1);
     selectNaming("international");
     const before = loadStoredData();
+    openView("Progress");
     fireEvent.click(button(copy.reviewStart));
     expect(currentQuestion()).toEqual(question);
     expect(screen.queryByLabelText(copy.noteNaming)).toBeNull();
@@ -126,6 +128,7 @@ describe("Note naming workflow", () => {
     const question = currentQuestion();
     fireEvent.click(button(copy.dontKnow));
     const totals = loadStoredData().profiles;
+    openView("Progress");
     fireEvent.click(button(copy.reviewStart));
     expect(currentQuestion()).toEqual(question);
     submit("si");
@@ -133,6 +136,7 @@ describe("Note naming workflow", () => {
     expect(loadStoredData().profiles).toEqual(totals);
     fireEvent.click(button(copy.reviewStop));
 
+    openView("Exams");
     fireEvent.click(button(copy.paperPrepare));
     expect(
       screen.getByText(copy.noteNamingSolfege, { exact: false }),
