@@ -23,6 +23,7 @@ import {
   submit,
   startExam,
   mount,
+  openView,
   setupAppTest,
 } from "./helpers/appTest";
 
@@ -60,8 +61,10 @@ describe("Mistake review workflows", () => {
 
     const first = mount();
 
+    openView("Progress");
     expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(true);
 
+    openView("Practice");
     const question = currentQuestion();
     const expected = currentAnswer();
 
@@ -92,6 +95,7 @@ describe("Mistake review workflows", () => {
     const totals = loadStoredData().profiles;
     const history = loadStoredData().progressHistory;
 
+    openView("Progress");
     fireEvent.click(button(copy.reviewStart));
 
     expect(currentQuestion()).toEqual(question);
@@ -132,6 +136,7 @@ describe("Mistake review workflows", () => {
     expect(currentQuestion()).toEqual(original);
     expect(modeSelect().disabled).toBe(false);
 
+    openView("Progress");
     expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -179,6 +184,7 @@ describe("Mistake review workflows", () => {
       "intervals",
     );
 
+    openView("Progress");
     fireEvent.click(button(copy.reviewStart));
 
     fireEvent.change(screen.getByLabelText(copy.language), {
@@ -240,6 +246,7 @@ describe("Mistake review workflows", () => {
       value: async () => json,
     });
 
+    openView("Settings");
     fireEvent.change(screen.getByLabelText(copy.backupImport), {
       target: { files: [file] },
     });
@@ -247,6 +254,7 @@ describe("Mistake review workflows", () => {
     await waitFor(() => expect(loadStoredData().mistakes).toEqual([mistake]));
     expect(loadStoredData().progressHistory).toEqual(progressHistory);
 
+    openView("Progress");
     expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(
       false,
     );
@@ -268,6 +276,7 @@ describe("Mistake review workflows", () => {
       value: async () => olderJson,
     });
 
+    openView("Settings");
     fireEvent.change(screen.getByLabelText(copy.backupImport), {
       target: { files: [olderFile] },
     });
@@ -278,6 +287,7 @@ describe("Mistake review workflows", () => {
 
     expect(loadStoredData().progressHistory).toBeUndefined();
 
+    openView("Progress");
     expect((button(copy.reviewStart) as HTMLButtonElement).disabled).toBe(true);
   });
 });

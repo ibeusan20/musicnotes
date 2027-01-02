@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import AppHeader from "./components/AppHeader";
+import AppNavigation, { type AppView } from "./components/AppNavigation";
 import BackupPanel from "./components/BackupPanel";
 import ExamPanel from "./components/ExamPanel";
 import ExamResults from "./components/ExamResults";
@@ -27,6 +28,13 @@ import type { TranslationKey } from "./i18n/translations";
 import MistakeReviewPanel from "./components/MistakeReviewPanel";
 import { mistakeSettings } from "./domain/mistakes";
 import ProgressPanel from "./components/ProgressPanel";
+
+interface AnswerDraft {
+  answer: string;
+  inputError: TranslationKey | null;
+}
+
+const EMPTY_DRAFT: AnswerDraft = { answer: "", inputError: null };
 
 export default function App() {
   const [resetKey, setResetKey] = useState(0);
@@ -68,7 +76,27 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     ? mistakeSettings(review.current)
     : (isExamActive ? exam.profiles : state.profiles)[questionMode].settings;
 
-  const [answer, setAnswer] = useState("");
+  const [view, setView] = useState<AppView>("practice");
+  const [examLength, setExamLength] = useState<ExamLength>(20);
+  const [practiceDraft, setPracticeDraft] = useState(EMPTY_DRAFT);
+  const [activityDraft, setActivityDraft] = useState(EMPTY_DRAFT);
+  const locked = exam !== null || isReviewActive;
+  const { answer, inputError } = locked ? activityDraft : practiceDraft;
+  const setDraft = locked ? setActivityDraft : setPracticeDraft;
+
+  function setAnswer(answer: string) {
+    setDraft((previous) => ({ ...previous, answer }));
+  }
+
+  function setInputError(inputError: TranslationKey | null) {
+    setDraft((previous) => ({ ...previous, inputError }));
+  }
+
+  const questionVisible =
+    paperExam === null &&
+    (view === "practice" ||
+      (view === "exams" && isExamActive) ||
+      (view === "progress" && isReviewActive));
   const [backupStatus, setBackupStatus] = useState<TranslationKey | null>(null);
 
   const activeOctaveNotation =
@@ -83,10 +111,6 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     activeNoteNaming,
   ).invalid;
 
-  const [inputError, setInputError] = useState<typeof invalidAnswerKey | null>(
-    null,
-  );
-
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isAnswered =
@@ -97,28 +121,39 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     earTraining: review?.current.earTraining ?? settings.earTraining,
     answerMode: questionSettings.answerMode,
     isAnswered,
-    isExamFinished,
+    active: questionVisible,
   });
 
   // Focus the input.
   useEffect(() => {
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (
+      questionVisible &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
       inputRef.current?.focus({
         preventScroll: true,
       });
     }
-  }, [question, isReviewActive]);
+  }, [question, isReviewActive, questionVisible]);
 
   function clearInput() {
     audio.resetAudio();
-    setAnswer("");
-    setInputError(null);
+    setDraft(EMPTY_DRAFT);
+  }
+
+  function changeView(next: AppView) {
+    if (locked || next === view) return;
+
+    audio.resetAudio();
+    setView(next);
+    window.scrollTo(0, 0);
   }
 
   function startReview() {
     if (exam !== null || state.mistakes.length === 0) return;
 
-    clearInput();
+    audio.resetAudio();
+    setActivityDraft(EMPTY_DRAFT);
     practice.startReview();
 
     window.scrollTo(0, 0);
@@ -127,13 +162,16 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   function stopReview() {
     clearInput();
     practice.stopReview();
+    setView("practice");
   }
 
   function startExam(length: ExamLength) {
     if (isReviewActive) return;
 
-    clearInput();
+    audio.resetAudio();
+    setActivityDraft(EMPTY_DRAFT);
     exams.start(length);
+    window.scrollTo(0, 0);
   }
 
   function preparePaperExam(length: ExamLength) {
@@ -151,6 +189,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
 
     clearInput();
     exams.cancel();
+    setView("practice");
   }
 
   function restartExam() {
@@ -279,7 +318,10 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     return (
       <PaperExamView
         paper={paperExam}
-        onClose={exams.closePaper}
+        onClose={() => {
+          exams.closePaper();
+          window.scrollTo(0, 0);
+        }}
         intervalNotation={intervalNotation}
         language={ui.language}
         t={t}
@@ -287,23 +329,98 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     );
   }
 
+  const practicePanel = (
+    <PracticePanel
+      intervalNotation={intervalNotation}
+      language={ui.language}
+      question={question}
+      questionMode={questionMode}
+      questionSettings={questionSettings}
+      activeOctaveNotation={activeOctaveNotation}
+      noteNaming={activeNoteNaming}
+      mode={state.mode}
+      lastCorrect={review ? review.lastCorrect : state.lastCorrect}
+      isReviewActive={isReviewActive}
+      isExamActive={isExamActive}
+      isAnswered={isAnswered}
+      audio={audio}
+      form={{
+        answer,
+        inputError,
+        inputRef,
+        onAnswerChange: (value) => {
+          setAnswer(value);
+          setInputError(null);
+        },
+        handleSubmit,
+        nextQuestion,
+        revealAnswer: handleRevealAnswer,
+      }}
+      t={t}
+    />
+  );
+
+  const settingsPanel = (
+    <SettingsPanel
+      settings={settings}
+      onChange={handleSettingsChange}
+      onToggleEarTraining={handleEarTrainingToggle}
+      octaveNotation={ui.octaveNotation}
+      noteNaming={ui.noteNaming}
+      onNoteNamingChange={handleNoteNamingChange}
+      onOctaveNotationChange={(octaveNotation: OctaveNotation) =>
+        setUi((previous) => ({
+          ...previous,
+          octaveNotation,
+        }))
+      }
+      t={t}
+    />
+  );
+
+  const examPanel = (
+    <ExamPanel
+      exam={exam}
+      length={examLength}
+      onLengthChange={setExamLength}
+      onStart={startExam}
+      onCancel={cancelExam}
+      onPrint={preparePaperExam}
+      t={t}
+    />
+  );
+
+  const reviewPanel = (
+    <MistakeReviewPanel
+      pending={state.mistakes.length}
+      review={review}
+      onStart={startReview}
+      onStop={stopReview}
+      t={t}
+    />
+  );
+
   return (
     <div className="app-shell">
       <AppHeader
         settings={settings}
-        examLocked={exam !== null || isReviewActive}
+        examLocked={locked}
         ui={ui}
         version={version}
         onSettingsChange={handleSettingsChange}
         onLanguageChange={(language) => {
           // Unsubmitted M/m answers may change meaning with the notation.
-          if (
-            language !== ui.language &&
-            question.kind === "interval" &&
-            !isAnswered
-          ) {
-            setAnswer("");
-            setInputError(null);
+          if (language !== ui.language) {
+            if (
+              state.question.kind === "interval" &&
+              state.phase !== "answered"
+            ) {
+              setPracticeDraft(EMPTY_DRAFT);
+            }
+
+            if (locked && question.kind === "interval" && !isAnswered) {
+              setActivityDraft(EMPTY_DRAFT);
+            }
           }
 
           setUi((previous) => ({
@@ -320,154 +437,114 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
         t={t}
       />
 
+      <AppNavigation view={view} locked={locked} onChange={changeView} t={t} />
+
       <main>
-        {isExamFinished && exam ? (
-          <ExamResults
-            intervalNotation={intervalNotation}
-            language={ui.language}
-            exam={exam}
-            onExit={cancelExam}
-            onRestart={restartExam}
-            t={t}
-          />
-        ) : (
+        {view === "practice" && (
           <PracticeLayout
-            examActive={isExamActive}
-            reviewActive={isReviewActive}
-            review={
-              <MistakeReviewPanel
-                pending={state.mistakes.length}
-                review={review}
-                onStart={startReview}
-                onStop={stopReview}
-                t={t}
-              />
+            practice={practicePanel}
+            tools={
+              <>
+                <Scoreboard
+                  scope="session"
+                  session={state.session}
+                  total={total}
+                  t={t}
+                />
+                {settingsPanel}
+                <section className="panel reset-panel">
+                  <h2>{t("reset")}</h2>
+                  <div className="reset-actions">
+                    <button type="button" className="button secondary" onClick={resetSession}>
+                      {t("resetSession")}
+                    </button>
+                  </div>
+                </section>
+              </>
             }
-            practice={
-              <PracticePanel
-                intervalNotation={intervalNotation}
-                language={ui.language}
-                question={question}
-                questionMode={questionMode}
-                questionSettings={questionSettings}
-                activeOctaveNotation={activeOctaveNotation}
-                noteNaming={activeNoteNaming}
-                mode={state.mode}
-                lastCorrect={review ? review.lastCorrect : state.lastCorrect}
-                isReviewActive={isReviewActive}
-                isExamActive={isExamActive}
-                isAnswered={isAnswered}
-                audio={audio}
-                form={{
-                  answer,
-                  inputError,
-                  inputRef,
-                  onAnswerChange: (value) => {
-                    setAnswer(value);
-                    setInputError(null);
-                  },
-                  handleSubmit,
-                  nextQuestion,
-                  revealAnswer: handleRevealAnswer,
-                }}
-                t={t}
-              />
-            }
-            statistics={
-              <Scoreboard
-                session={state.session}
-                total={total}
-                legacyTotal={state.legacyTotal}
-                t={t}
-              />
-            }
-            progress={
+          />
+        )}
+
+        {view === "exams" && (
+          isExamFinished && exam ? (
+            <ExamResults
+              intervalNotation={intervalNotation}
+              language={ui.language}
+              exam={exam}
+              onExit={cancelExam}
+              onRestart={restartExam}
+              t={t}
+            />
+          ) : isExamActive ? (
+            <PracticeLayout practice={practicePanel} tools={examPanel} />
+          ) : (
+            <div className="view-grid">
+              {examPanel}
+              {settingsPanel}
+            </div>
+          )
+        )}
+
+        {view === "progress" && (
+          isReviewActive ? (
+            <PracticeLayout practice={practicePanel} tools={reviewPanel} />
+          ) : (
+            <div className="view-grid">
+              <div className="panel-column">
+                <Scoreboard
+                  scope="total"
+                  session={state.session}
+                  total={total}
+                  legacyTotal={state.legacyTotal}
+                  t={t}
+                />
+                {reviewPanel}
+              </div>
               <ProgressPanel
                 history={state.progressHistory}
                 mode={state.mode}
                 language={ui.language}
                 t={t}
               />
-            }
-            settings={
-              <SettingsPanel
-                settings={settings}
-                onChange={handleSettingsChange}
-                onToggleEarTraining={handleEarTrainingToggle}
-                octaveNotation={ui.octaveNotation}
-                noteNaming={ui.noteNaming}
-                onNoteNamingChange={handleNoteNamingChange}
-                onOctaveNotationChange={(octaveNotation: OctaveNotation) =>
-                  setUi((previous) => ({
-                    ...previous,
-                    octaveNotation,
-                  }))
-                }
-                t={t}
-              />
-            }
-            exam={
-              <ExamPanel
-                exam={exam}
-                onStart={startExam}
-                onCancel={cancelExam}
-                onPrint={preparePaperExam}
-                t={t}
-              />
-            }
-            backup={
-              <BackupPanel
-                data={{
-                  mode: state.mode,
-                  profiles: state.profiles,
-                  legacyTotal: state.legacyTotal,
-                  ...(state.mistakes.length > 0
-                    ? { mistakes: state.mistakes }
-                    : {}),
-                  ...(Object.keys(state.progressHistory).length > 0
-                    ? { progressHistory: state.progressHistory }
-                    : {}),
-                }}
-                ui={ui}
-                onImport={handleBackupImport}
-                status={backupStatus}
-                onStatusChange={setBackupStatus}
-                t={t}
-              />
-            }
-            reset={
-              <section className="panel reset-panel">
-                <h2>{t("reset")}</h2>
+            </div>
+          )
+        )}
 
-                <div className="reset-actions">
-                  <button
-                    type="button"
-                    className="button secondary"
-                    onClick={resetSession}>
-                    {t("resetSession")}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="button danger"
-                    onClick={resetAll}>
-                    {t("resetAll")}
-                  </button>
-
-                  {state.legacyTotal &&
-                    state.legacyTotal.correct + state.legacyTotal.incorrect >
-                      0 && (
-                      <button
-                        type="button"
-                        className="button danger"
-                        onClick={clearLegacyStats}>
-                        {t("clearLegacyStats")}
-                      </button>
-                    )}
-                </div>
-              </section>
-            }
-          />
+        {view === "settings" && (
+          <div className="view-grid">
+            <BackupPanel
+              data={{
+                mode: state.mode,
+                profiles: state.profiles,
+                legacyTotal: state.legacyTotal,
+                ...(state.mistakes.length > 0
+                  ? { mistakes: state.mistakes }
+                  : {}),
+                ...(Object.keys(state.progressHistory).length > 0
+                  ? { progressHistory: state.progressHistory }
+                  : {}),
+              }}
+              ui={ui}
+              onImport={handleBackupImport}
+              status={backupStatus}
+              onStatusChange={setBackupStatus}
+              t={t}
+            />
+            <section className="panel reset-panel">
+              <h2>{t("reset")}</h2>
+              <div className="reset-actions">
+                <button type="button" className="button danger" onClick={resetAll}>
+                  {t("resetAll")}
+                </button>
+                {state.legacyTotal &&
+                  state.legacyTotal.correct + state.legacyTotal.incorrect > 0 && (
+                    <button type="button" className="button danger" onClick={clearLegacyStats}>
+                      {t("clearLegacyStats")}
+                    </button>
+                  )}
+              </div>
+            </section>
+          </div>
         )}
       </main>
 

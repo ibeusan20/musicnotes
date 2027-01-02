@@ -58,11 +58,18 @@ export function staff(page: Page) {
   return page.getByRole("img", { name: /^Music staff\. Clef:/ });
 }
 
-export function allTimeAttempts(page: Page) {
-  return page
+export async function openView(page: Page, name: string) {
+  await page.getByRole("navigation").getByRole("button", { name, exact: true }).click();
+}
+
+export async function expectAllTimeAttempts(page: Page, value: string) {
+  const active = await page.getByRole("navigation").locator('[aria-current="page"]').innerText();
+  await openView(page, "Progress");
+  await expect(page
     .getByRole("heading", { name: "All-time statistics" })
     .locator("..")
     .getByText("Total", { exact: true })
     .locator("..")
-    .locator("strong");
+    .locator("strong")).toHaveText(value);
+  await openView(page, active);
 }

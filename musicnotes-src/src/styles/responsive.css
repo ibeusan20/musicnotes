@@ -15,7 +15,8 @@
         gap: var(--space-2);
     }
 
-    .main-grid {
+    .main-grid,
+    .view-grid {
         --panel-gap: var(--space-4);
     }
 

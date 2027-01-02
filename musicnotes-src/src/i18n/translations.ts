@@ -23,6 +23,12 @@ const hr = {
   contactError: "Slanje nije uspjelo. Pokušajte ponovno.",
   contactEmpty: "Upišite poruku.",
 
+  appNavigation: "Glavni izbornik",
+  navPractice: "Vježbanje",
+  navExams: "Ispiti",
+  navProgress: "Napredak",
+  navSettings: "Postavke aplikacije",
+
   language: "Jezik",
   appearance: "Tema",
   themeSystem: "Sustav",
@@ -378,6 +384,12 @@ const en: Record<keyof typeof hr, string> = {
   contactSuccess: "Your message has been sent. Thank you!",
   contactError: "Sending failed. Please try again.",
   contactEmpty: "Enter a message.",
+
+  appNavigation: "Main navigation",
+  navPractice: "Practice",
+  navExams: "Exams",
+  navProgress: "Progress",
+  navSettings: "Application settings",
 
   language: "Language",
   appearance: "Theme",

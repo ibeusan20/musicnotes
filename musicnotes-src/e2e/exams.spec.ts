@@ -1,9 +1,10 @@
-import { test, expect, openApp, answer, allTimeAttempts } from "./fixtures";
+import { test, expect, openApp, answer, expectAllTimeAttempts, openView } from "./fixtures";
 
 test("completes and reviews a ten-question online exam without changing practice totals", async ({
   page,
 }) => {
   await openApp(page, true);
+  await openView(page, "Exams");
 
   await page
     .getByRole("combobox", { name: "Number of questions" })
@@ -36,13 +37,14 @@ test("completes and reviews a ten-question online exam without changing practice
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Close results" }).click();
-  await expect(allTimeAttempts(page)).toHaveText("0");
+  await expectAllTimeAttempts(page, "0");
 });
 
 test("prepares ten printable questions and a separate printable answer key", async ({
   page,
 }) => {
   await openApp(page, true);
+  await openView(page, "Exams");
 
   await page
     .getByRole("combobox", { name: "Number of questions" })
@@ -73,8 +75,9 @@ test("prepares ten printable questions and a separate printable answer key", asy
   await expect(worksheet.getByRole("img").locator("svg")).toHaveCount(10);
 
   await page.getByRole("button", { name: "Close preview" }).click();
+  await openView(page, "Practice");
   await expect(
     page.getByRole("heading", { name: "Which note is this?" }),
   ).toBeVisible();
-  await expect(allTimeAttempts(page)).toHaveText("0");
+  await expectAllTimeAttempts(page, "0");
 });

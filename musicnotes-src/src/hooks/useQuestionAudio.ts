@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PracticeQuestion } from "../domain/exercises";
 import type { AnswerMode } from "../domain/music";
 import { practicePlaybackEvents } from "../domain/playback";
@@ -9,7 +9,7 @@ interface Options {
   earTraining: boolean;
   answerMode: AnswerMode;
   isAnswered: boolean;
-  isExamFinished: boolean;
+  active: boolean;
 }
 
 export function useQuestionAudio({
@@ -17,15 +17,18 @@ export function useQuestionAudio({
   earTraining,
   answerMode,
   isAnswered,
-  isExamFinished,
+  active,
 }: Options) {
   const [audioError, setAudioError] = useState(false);
+  const playbackGeneration = useRef(0);
 
-  const canPlay = !isExamFinished && question.kind !== "key-signature";
+  const canPlay = active && question.kind !== "key-signature";
 
   const isNotationHidden = earTraining && canPlay && !isAnswered;
 
   const playCurrentQuestion = useCallback(() => {
+    if (!canPlay) return;
+
     const events = practicePlaybackEvents(question);
 
     if (events.length === 0) return;
@@ -33,12 +36,13 @@ export function useQuestionAudio({
     const preserveOctave =
       earTraining && question.kind === "note" && answerMode === "letter-octave";
 
+    const generation = ++playbackGeneration.current;
     setAudioError(false);
 
     void playEvents(events, { preserveOctave }).catch(() => {
-      setAudioError(true);
+      if (generation === playbackGeneration.current) setAudioError(true);
     });
-  }, [question, earTraining, answerMode]);
+  }, [canPlay, question, earTraining, answerMode]);
 
   // P plays the exercise when the user is not typing.
   useEffect(() => {
@@ -83,10 +87,14 @@ export function useQuestionAudio({
 
   // Stop audio when the component unmounts.
   useEffect(() => {
-    return () => stopPlayback();
+    return () => {
+      playbackGeneration.current++;
+      stopPlayback();
+    };
   }, []);
 
   function resetAudio() {
+    playbackGeneration.current++;
     stopPlayback();
     setAudioError(false);
   }

@@ -5,7 +5,7 @@ import { createDefaultProfiles } from "../src/domain/practice";
 import { saveStoredData, loadStoredData } from "../src/lib/storage";
 import { loadUiPreferences } from "../src/lib/uiPreferences";
 import { translations } from "../src/i18n/translations";
-import { button, copy, currentAnswer, mount, setupAppTest, startExam, submit, playEvents } from "./helpers/appTest";
+import { openView, button, copy, currentAnswer, mount, setupAppTest, startExam, submit, playEvents } from "./helpers/appTest";
 
 setupAppTest();
 
@@ -41,6 +41,7 @@ describe("Movable-do app workflows", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /RELATIVNA SOLMIZACIJA/ })[0]);
     expect(screen.getByText("Tonalitet: C-dur")).toBeTruthy();
     fireEvent.click(button(copy.examExit));
+    openView("Exams");
     fireEvent.click(button(copy.paperPrepare));
     expect(screen.getAllByText("Tonalitet: C-dur")).not.toHaveLength(0);
     fireEvent.click(button(copy.paperShowAnswerKey));

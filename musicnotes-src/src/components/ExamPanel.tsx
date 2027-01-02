@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import {
   EXAM_LENGTHS,
   type ExamLength,
@@ -10,6 +8,8 @@ import type { Translate } from "../i18n/translations";
 
 interface Props {
   exam: ExamSession | null;
+  length: ExamLength;
+  onLengthChange: (length: ExamLength) => void;
   onStart: (length: ExamLength) => void;
   onCancel: () => void;
   t: Translate;
@@ -18,13 +18,13 @@ interface Props {
 
 export default function ExamPanel({
   exam,
+  length,
+  onLengthChange,
   onStart,
   onCancel,
   onPrint,
   t,
 }: Props) {
-  const [length, setLength] = useState<ExamLength>(20);
-
   if (exam?.current) {
     const currentNumber = exam.answers.length + 1;
 
@@ -63,7 +63,7 @@ export default function ExamPanel({
         <select
           value={length}
           onChange={(event) =>
-            setLength(Number(event.target.value) as ExamLength)
+            onLengthChange(Number(event.target.value) as ExamLength)
           }>
           {EXAM_LENGTHS.map((count) => (
             <option key={count} value={count}>
