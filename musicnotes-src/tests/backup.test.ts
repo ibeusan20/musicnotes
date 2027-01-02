@@ -60,6 +60,17 @@ describe("MusicNotes backup", () => {
     expect(parsed.stored.legacyTotal?.correct).toBe(30);
   });
 
+  it("round-trips an explicit interval notation without changing backup version", () => {
+    const preferences = { ...ui, intervalNotation: "international" } as const;
+    const json = serializeBackup(sampleData(), preferences);
+    expect(JSON.parse(json).backupVersion).toBe(1);
+    expect(parseBackupJson(json).ui).toEqual(preferences);
+    const invalid = JSON.parse(json);
+    invalid.ui.intervalNotation = "unsupported";
+    expect(() => parseBackupJson(JSON.stringify(invalid))).toThrow();
+    expect(parseBackupJson(sampleJson()).ui).toEqual(ui);
+  });
+
   it("rejects malformed JSON", () => {
     expect(() => parseBackupJson("{broken")).toThrow();
   });

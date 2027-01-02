@@ -207,6 +207,20 @@ const hr = {
   legacyStatsHelp: "Nije je moguće točno rasporediti po načinima vježbanja.",
 
   settings: "Postavke",
+  exerciseSettings: "Postavke vježbe",
+  globalPreferences: "Opće postavke",
+  globalPreferencesHelp: "Vrijede za sve vježbe i ne resetiraju sesiju. Jezik i temu možeš promijeniti u zaglavlju.",
+  intervalNotation: "Označavanje intervala",
+  intervalNotationLanguage: "Prema jeziku",
+  intervalNotationCroatian: "Hrvatsko (č5, v3)",
+  intervalNotationInternational: "Međunarodno (P5, M3)",
+  advancedSettings: "Napredne postavke",
+  mixedConfigure: "Postavke pojedinačnih vježbi",
+  mixedConfigureMode: "Vježba za uređivanje",
+  mixedConfigureHelp: "Promjene vrijede i za samostalnu vježbu te započinju novu mješovitu sesiju.",
+  placeholderIntervalAlternate: "Npr. P5, m3 ili M3",
+  invalidIntervalAlternate: "Upiši valjanu oznaku, npr. P5, d5 ili A4. Veliko M i malo m nisu isto.",
+  intervalHintAlternate: "Note čitaj slijeva nadesno. P = čista, m = mala, M = velika, d = smanjena, A = povećana.",
   settingsHelp:
     "Promjena glazbenih postavki započinje novu sesiju. Uključivanje slušnog prepoznavanja ne resetira sesiju. Ukupna statistika ostaje spremljena.",
 
@@ -573,6 +587,20 @@ const en: Record<keyof typeof hr, string> = {
     "These results cannot be reliably assigned to individual practice modes.",
 
   settings: "Settings",
+  exerciseSettings: "Exercise settings",
+  globalPreferences: "General preferences",
+  globalPreferencesHelp: "Apply to all exercises without resetting the session. Change language and theme in the header.",
+  intervalNotation: "Interval notation",
+  intervalNotationLanguage: "Follow language",
+  intervalNotationCroatian: "Croatian (č5, v3)",
+  intervalNotationInternational: "International (P5, M3)",
+  advancedSettings: "Advanced settings",
+  mixedConfigure: "Individual exercise settings",
+  mixedConfigureMode: "Exercise to configure",
+  mixedConfigureHelp: "Changes also apply to standalone practice and start a new mixed session.",
+  placeholderIntervalAlternate: "E.g. č5, m3 or pov4",
+  invalidIntervalAlternate: "Enter a valid interval code, e.g. č5, sm5 or pov4.",
+  intervalHintAlternate: "Read notes from left to right. č = perfect, m = minor, v = major, sm = diminished, pov = augmented.",
   settingsHelp:
     "Changing music practice settings starts a new session. Toggling ear training does not reset the session. All-time statistics are preserved.",
 

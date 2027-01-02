@@ -4,7 +4,7 @@ import { generateQuestionForMode, questionSourceMode } from "../domain/mixed";
 import type { Settings } from "../domain/music";
 import type { NoteNaming } from "../domain/noteNaming";
 import type { OctaveNotation } from "../domain/octaveNotation";
-import { createPracticeState, practiceReducer } from "../domain/practice";
+import { createPracticeState, mixedSourceProfiles, practiceReducer } from "../domain/practice";
 import { loadStoredData, saveStoredData } from "../lib/storage";
 import { persistImportedBackup, type ParsedBackup } from "../lib/backup";
 import type { IntervalNotation } from "../domain/intervals";
@@ -150,6 +150,17 @@ export function usePracticeSession() {
     });
   }
 
+  function changeMixedSourceSettings(nextSettings: Settings) {
+    const profiles = mixedSourceProfiles(state.mode, state.profiles, nextSettings);
+    if (!profiles) return;
+
+    dispatch({
+      type: "change-mixed-source-settings",
+      settings: nextSettings,
+      question: generateQuestionForMode("mixed", profiles, settings, state.question),
+    });
+  }
+
   function resetSession() {
     dispatch({
       type: "reset-session",
@@ -193,6 +204,7 @@ export function usePracticeSession() {
     revealAnswer,
     toggleEarTraining,
     changeSettings,
+    changeMixedSourceSettings,
     resetSession,
     resetAll,
     clearLegacyStats,

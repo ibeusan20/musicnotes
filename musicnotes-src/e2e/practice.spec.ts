@@ -2,6 +2,8 @@ import {
   test,
   expect,
   openApp,
+  useEnglish,
+  openView,
   header,
   answer,
   staff,
@@ -256,16 +258,22 @@ test("keeps Croatian note naming by default and persists the international choic
     Math.random = () => 4 / 9;
   });
   await page.goto("./");
+  await expect(header(page).getByRole("combobox", { name: "Jezik" })).toHaveValue("hr");
+  await useEnglish(page);
+  await openView(page, "Application settings");
 
   const naming = page.getByRole("combobox", { name: "Note naming" });
   await expect(naming).toHaveValue("croatian");
+  await openView(page, "Practice");
   await expect(answer(page)).toHaveAttribute(
     "placeholder",
     "E.g. C, cis or es",
   );
 
   await answer(page).fill("H");
+  await openView(page, "Application settings");
   await naming.selectOption("international");
+  await openView(page, "Practice");
   await expect(answer(page)).toHaveValue("");
   await expect(answer(page)).toHaveAttribute("placeholder", "E.g. B, C# or Eb");
   await expectAllTimeAttempts(page, "0");
@@ -276,12 +284,15 @@ test("keeps Croatian note naming by default and persists the international choic
   await expectAllTimeAttempts(page, "1");
 
   await page.reload();
+  await openView(page, "Application settings");
   await expect(naming).toHaveValue("international");
+  await openView(page, "Practice");
   await expectAllTimeAttempts(page, "1");
 
   await header(page)
     .getByRole("combobox", { name: "Language" })
     .selectOption("hr");
+  await openView(page, "Postavke aplikacije");
   await expect(
     page.getByRole("combobox", { name: "Imenovanje nota" }),
   ).toHaveValue("international");
@@ -291,9 +302,11 @@ test("uses fixed-do solfège in the existing note naming selector", async ({
   page,
 }) => {
   await openApp(page, true);
+  await openView(page, "Application settings");
   const naming = page.getByRole("combobox", { name: "Note naming" });
   await expect(naming).toHaveValue("croatian");
   await naming.selectOption("solfege");
+  await openView(page, "Practice");
   await expect(answer(page)).toHaveAttribute(
     "placeholder",
     "E.g. do, fa# or sib",
@@ -303,7 +316,9 @@ test("uses fixed-do solfège in the existing note naming selector", async ({
   await expect(page.getByRole("status")).toContainText("Correct!");
   await expectAllTimeAttempts(page, "1");
   await page.reload();
+  await openView(page, "Application settings");
   await expect(naming).toHaveValue("solfege");
+  await openView(page, "Practice");
   await expectAllTimeAttempts(page, "1");
 });
 
@@ -315,6 +330,7 @@ test("localizes key prompts and feedback without changing Croatian note naming",
     .getByRole("combobox", { name: "Practice mode" })
     .selectOption("keys");
   await page.getByRole("combobox", { name: "Key type" }).selectOption("major");
+  await page.getByText("Advanced settings", { exact: true }).click();
   await page
     .getByRole("combobox", { name: "Maximum sharps in key signature" })
     .selectOption("0");
@@ -327,9 +343,11 @@ test("localizes key prompts and feedback without changing Croatian note naming",
       name: "Which major key matches this key signature?",
     }),
   ).toBeVisible();
+  await openView(page, "Application settings");
   await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveValue(
     "croatian",
   );
+  await openView(page, "Practice");
   await expect(answer(page)).toHaveAttribute(
     "placeholder",
     "E.g. A major or fis minor",
@@ -353,6 +371,7 @@ test("localizes key prompts and feedback without changing Croatian note naming",
     }),
   ).toBeVisible();
   await expect(page.getByRole("status")).toContainText("C-dur");
+  await openView(page, "Postavke aplikacije");
   await expect(
     page.getByRole("combobox", { name: "Imenovanje nota" }),
   ).toHaveValue("croatian");
@@ -371,6 +390,7 @@ test("practises movable-do with a tonic context, key signature and independent s
   await expect(page.getByText("Key: Ces major", { exact: true })).toBeVisible();
   await expect(staff(page).locator(".vf-keysignature")).toBeAttached();
   await page.getByRole("combobox", { name: "Key type" }).selectOption("major");
+  await page.getByText("Advanced settings", { exact: true }).click();
   await page
     .getByRole("combobox", { name: "Maximum sharps in key signature" })
     .selectOption("0");
@@ -397,11 +417,37 @@ test("practises movable-do with a tonic context, key signature and independent s
   await expectAllTimeAttempts(page, "1");
   await modes.selectOption("notes");
   await expectAllTimeAttempts(page, "0");
+  await openView(page, "Application settings");
   await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveValue(
     "croatian",
   );
+  await openView(page, "Practice");
   await modes.selectOption("solmization");
   await page.reload();
   await expect(modes).toHaveValue("solmization");
   await expectAllTimeAttempts(page, "1");
+});
+
+test("separates global preferences and configures a mixed source without switching modes", async ({ page }) => {
+  await openApp(page, true);
+  const modes = header(page).getByRole("combobox", { name: "Practice mode" });
+  await expect(page.getByRole("combobox", { name: "Practice mode" })).toHaveCount(1);
+  await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveCount(0);
+  await openView(page, "Application settings");
+  await page.getByRole("combobox", { name: "Interval notation" }).selectOption("croatian");
+  await openView(page, "Practice");
+
+  await modes.selectOption("mixed");
+  await page.getByText("Individual exercise settings", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Exercise to configure" }).selectOption("intervals");
+  await page.getByRole("combobox", { name: "Interval set" }).selectOption("all");
+  await expect(modes).toHaveValue("mixed");
+
+  await modes.selectOption("intervals");
+  await expect(page.getByRole("combobox", { name: "Interval set" })).toHaveValue("all");
+  await expect(answer(page)).toHaveAttribute("placeholder", "E.g. č5, m3 or pov4");
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "Interval set" })).toHaveValue("all");
+  await openView(page, "Application settings");
+  await expect(page.getByRole("combobox", { name: "Interval notation" })).toHaveValue("croatian");
 });

@@ -178,13 +178,27 @@ const TONAL_PLACEHOLDERS: Record<
   },
 };
 
+export function intervalCopy(language: Language, notation: IntervalNotation) {
+  const alternate = notation !== (language === "en" ? "international" : "croatian");
+  return alternate
+    ? {
+        placeholder: "placeholderIntervalAlternate",
+        invalid: "invalidIntervalAlternate",
+        hint: "intervalHintAlternate",
+      } as const
+    : PRACTICE_COPY.intervals;
+}
+
 /** Shared input copy for practice, review and online exams. */
 export function practiceAnswerCopy(
   mode: ExerciseMode,
   answerMode: AnswerMode,
   octaveNotation: OctaveNotation,
   naming: NoteNaming,
+  language: Language = "hr",
+  notation: IntervalNotation = language === "en" ? "international" : "croatian",
 ): AnswerCopy {
+  if (mode === "intervals") return intervalCopy(language, notation);
   if (mode === "notes") {
     return NOTE_ANSWER_COPY[naming][
       answerMode === "letter-octave" ? octaveNotation : "letter"

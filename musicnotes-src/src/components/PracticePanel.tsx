@@ -20,6 +20,7 @@ import {
   PRACTICE_COPY,
   formatLocalizedPracticeAnswer,
   practiceAnswerCopy,
+  intervalCopy,
   practiceQuestionTitle,
   solmizationContext,
 } from "../i18n/practicecopy";
@@ -103,16 +104,20 @@ export default function PracticePanel({
     questionSettings.answerMode,
     activeOctaveNotation,
     noteNaming,
+    language,
+    intervalNotation,
   );
 
   const baseNotationHint =
-    questionMode !== "chords"
-      ? t(copy.hint)
-      : questionSettings.chordLevel === "sevenths"
-        ? t("chordHint")
-        : questionSettings.chordLevel === "all"
-          ? `${t("chordTriadHint")} ${t("chordHint")}`
-          : t("chordTriadHint");
+    questionMode === "intervals"
+      ? t(intervalCopy(language, intervalNotation).hint)
+      : questionMode !== "chords"
+        ? t(copy.hint)
+        : questionSettings.chordLevel === "sevenths"
+          ? t("chordHint")
+          : questionSettings.chordLevel === "all"
+            ? `${t("chordTriadHint")} ${t("chordHint")}`
+            : t("chordTriadHint");
 
   const notationHint =
     questionMode === "notes"
