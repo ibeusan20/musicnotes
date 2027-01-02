@@ -117,36 +117,56 @@ test("persists mode, language and theme across a reload", async ({ page }) => {
   ).toHaveValue("bass");
 });
 
-test("preserves typed P and starts real Web Audio playback with Alt+P", async ({
+test("preserves typed P and handles audio playback with Alt+P", async ({
   page,
 }) => {
   await openApp(page);
 
-  // Observe the browser API without replacing its behavior.
-  await page.evaluate(() => {
+  const audioSupported = await page.evaluate(() => {
+    if (typeof window.AudioContext !== "function") {
+      return false;
+    }
+
     const original = AudioContext.prototype.createOscillator;
+
     AudioContext.prototype.createOscillator = function () {
       const oscillator = original.call(this);
       document.documentElement.dataset.testOscillatorCreated = "yes";
       return oscillator;
     };
+
+    return true;
+  });
+
+  const audioError = page.getByText("Unable to play the audio.", {
+    exact: true,
   });
 
   await answer(page).click();
   await answer(page).press("p");
   await expect(answer(page)).toHaveValue("p");
+
   await expect(page.locator("html")).not.toHaveAttribute(
     "data-test-oscillator-created",
     "yes",
   );
 
+  await expect(audioError).toBeHidden();
+
   await answer(page).press("Alt+p");
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-test-oscillator-created",
-    "yes",
-  );
+
+  if (audioSupported) {
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-test-oscillator-created",
+      "yes",
+    );
+
+    await expect(audioError).toBeHidden();
+  } else {
+    await expect(audioError).toBeVisible();
+  }
+
   await expect(answer(page)).toHaveValue("p");
-  await expect(page.getByText("Unable to play the note.")).toBeHidden();
 });
 
 test("reflows from desktop to tablet and phone without horizontal overflow", async ({
@@ -342,30 +362,44 @@ test("localizes key prompts and feedback without changing Croatian note naming",
   );
 });
 
-test("practises movable-do with a tonic context, key signature and independent statistics", async ({ page }) => {
+test("practises movable-do with a tonic context, key signature and independent statistics", async ({
+  page,
+}) => {
   await openApp(page, true);
   const modes = header(page).getByRole("combobox", { name: "Practice mode" });
   await modes.selectOption("solmization");
   await expect(page.getByText("Key: Ces major", { exact: true })).toBeVisible();
   await expect(staff(page).locator(".vf-keysignature")).toBeAttached();
   await page.getByRole("combobox", { name: "Key type" }).selectOption("major");
-  await page.getByRole("combobox", { name: "Maximum sharps in key signature" }).selectOption("0");
-  await page.getByRole("combobox", { name: "Maximum flats in key signature" }).selectOption("0");
+  await page
+    .getByRole("combobox", { name: "Maximum sharps in key signature" })
+    .selectOption("0");
+  await page
+    .getByRole("combobox", { name: "Maximum flats in key signature" })
+    .selectOption("0");
   await expect(page.getByText("Key: C major", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Which solfège syllable is this?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Which solfège syllable is this?" }),
+  ).toBeVisible();
   await expect(staff(page).locator(".vf-notehead")).toHaveCount(1);
-  await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveCount(
+    0,
+  );
 
   await answer(page).fill("C");
   await answer(page).press("Enter");
-  await expect(page.getByRole("alert")).toContainText("Enter a valid solfège syllable.");
+  await expect(page.getByRole("alert")).toContainText(
+    "Enter a valid solfège syllable.",
+  );
   await answer(page).fill("DO");
   await answer(page).press("Enter");
   await expect(page.getByRole("status")).toContainText("Correct!");
   await expectAllTimeAttempts(page, "1");
   await modes.selectOption("notes");
   await expectAllTimeAttempts(page, "0");
-  await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveValue("croatian");
+  await expect(page.getByRole("combobox", { name: "Note naming" })).toHaveValue(
+    "croatian",
+  );
   await modes.selectOption("solmization");
   await page.reload();
   await expect(modes).toHaveValue("solmization");
