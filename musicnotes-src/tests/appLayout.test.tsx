@@ -32,6 +32,7 @@ describe("Settings and layout workflows", () => {
       target: { value: "dark" },
     });
 
+    openView("Settings");
     fireEvent.change(screen.getByLabelText(copy.octaveNotation), {
       target: { value: "scientific" },
     });
@@ -50,6 +51,7 @@ describe("Settings and layout workflows", () => {
     expect(document.documentElement.lang).toBe("en");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.title).toBe(translations.en.documentTitle);
+    openView("Practice");
 
     expect(
       screen.getByRole("button", {
@@ -284,7 +286,7 @@ describe("Settings and layout workflows", () => {
       expect((button(label) as HTMLButtonElement).disabled).toBe(true);
     }
 
-    expect(screen.queryByRole("heading", { name: copy.settings })).toBeNull();
+    expect(screen.queryByRole("heading", { name: copy.exerciseSettings })).toBeNull();
     fireEvent.click(button(copy.examCancel));
     expect((button(copy.navProgress) as HTMLButtonElement).disabled).toBe(false);
     expect(currentQuestion()).toEqual(question);

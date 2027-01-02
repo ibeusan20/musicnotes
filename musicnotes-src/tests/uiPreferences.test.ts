@@ -5,6 +5,7 @@ import {
   defaultUiPreferences,
   loadUiPreferences,
   resolveTheme,
+  resolveIntervalNotation,
   saveUiPreferences,
 } from "../src/lib/uiPreferences";
 
@@ -51,12 +52,12 @@ describe("UI preferences", () => {
     });
   });
 
-  it("detects English browsers", () => {
+  it("defaults to Croatian even in English browsers", () => {
     vi.stubGlobal("navigator", {
       language: "en-US",
     });
 
-    expect(defaultUiPreferences().language).toBe("en");
+    expect(defaultUiPreferences().language).toBe("hr");
     expect(defaultUiPreferences().noteNaming).toBe("croatian");
   });
 
@@ -77,6 +78,19 @@ describe("UI preferences", () => {
       expect(loadUiPreferences()).toEqual(value);
     },
   );
+
+  it("preserves explicit interval notation and falls back to language for old preferences", () => {
+    vi.stubGlobal("localStorage", createStorage());
+    const legacy = { ...defaultUiPreferences(), language: "en" } as const;
+    saveUiPreferences(legacy);
+    expect(resolveIntervalNotation(loadUiPreferences())).toBe("international");
+
+    saveUiPreferences({ ...legacy, intervalNotation: "croatian" });
+    expect(resolveIntervalNotation(loadUiPreferences())).toBe("croatian");
+    localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({ ...legacy, intervalNotation: "invalid" }));
+    expect(loadUiPreferences()).toEqual(legacy);
+    expect(resolveIntervalNotation(loadUiPreferences())).toBe("international");
+  });
 
   it("does not overwrite quiz statistics", () => {
     const storage = createStorage();

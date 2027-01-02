@@ -6,7 +6,7 @@ import {
 
 import { decodeStoredDataV2, STORAGE_KEY, type StoredData } from "./storage";
 import { DEFAULT_NOTE_NAMING, isNoteNaming } from "../domain/noteNaming";
-import { UI_STORAGE_KEY, type UiPreferences } from "./uiPreferences";
+import { isIntervalNotation, UI_STORAGE_KEY, type UiPreferences } from "./uiPreferences";
 import { decodeMistakes } from "./mistakeStorage";
 import { decodeProgressHistory } from "./progressStorage";
 
@@ -184,6 +184,10 @@ export function parseBackupJson(text: string): ParsedBackup {
     throw new Error("Invalid note naming preference.");
   }
 
+  if (ui.intervalNotation !== undefined && !isIntervalNotation(ui.intervalNotation)) {
+    throw new Error("Invalid interval notation preference.");
+  }
+
   return {
     stored: decoded,
     ui: {
@@ -191,6 +195,9 @@ export function parseBackupJson(text: string): ParsedBackup {
       theme: ui.theme,
       octaveNotation,
       noteNaming,
+      ...(isIntervalNotation(ui.intervalNotation)
+        ? { intervalNotation: ui.intervalNotation }
+        : {}),
     },
   };
 }

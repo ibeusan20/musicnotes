@@ -44,6 +44,12 @@ export async function openApp(page: Page, fixedNotes = false) {
       name: /^MusicNotes /,
     }),
   ).toBeVisible();
+  await useEnglish(page);
+}
+
+export async function useEnglish(page: Page) {
+  const language = header(page).getByRole("combobox", { name: /^(Jezik|Language)$/ });
+  await language.selectOption("en");
 }
 
 export function header(page: Page) {

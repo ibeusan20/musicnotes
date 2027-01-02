@@ -1,22 +1,14 @@
 import { EXERCISE_MODES, type ExerciseMode } from "../domain/music";
 
-import type { Translate, TranslationKey } from "../i18n/translations";
+import type { Translate } from "../i18n/translations";
+
+import { MODE_LABELS } from "../i18n/practiceModes";
 
 interface Props {
   selected: readonly ExerciseMode[];
   onChange: (modes: ExerciseMode[]) => void;
   t: Translate;
 }
-
-const MODE_LABELS: Record<ExerciseMode, TranslationKey> = {
-  notes: "modeNotesShort",
-  intervals: "modeIntervalsShort",
-  scales: "modeScalesShort",
-  modes: "modeModesShort",
-  chords: "modeChordsShort",
-  keys: "modeKeysShort",
-  solmization: "modeSolmizationShort",
-};
 
 export default function MixedModeSelector({ selected, onChange, t }: Props) {
   function toggle(mode: ExerciseMode, enabled: boolean) {

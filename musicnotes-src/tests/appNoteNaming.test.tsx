@@ -21,9 +21,11 @@ import {
 setupAppTest();
 
 function selectNaming(naming: "croatian" | "international" | "solfege") {
+  openView("Settings");
   fireEvent.change(screen.getByLabelText(copy.noteNaming), {
     target: { value: naming },
   });
+  openView("Practice");
 }
 
 describe("Note naming workflow", () => {
@@ -52,6 +54,7 @@ describe("Note naming workflow", () => {
       target: { value: "en" },
     });
     expect(loadUiPreferences().noteNaming).toBe("international");
+    openView("Settings");
     expect(screen.getByLabelText(translations.en.noteNaming)).toBeTruthy();
 
     app.unmount();
@@ -90,15 +93,14 @@ describe("Note naming workflow", () => {
     );
   });
 
-  it("only shows naming where applicable", () => {
+  it("shows note naming only in general preferences, independently of the mode", () => {
     mount();
-    for (const mode of ["intervals", "chords"]) {
+    for (const mode of ["notes", "intervals", "scales", "modes", "chords", "keys", "solmization", "mixed"]) {
       fireEvent.change(modeSelect(), { target: { value: mode } });
       expect(screen.queryByLabelText(copy.noteNaming)).toBeNull();
-    }
-    for (const mode of ["notes", "scales", "modes", "keys", "mixed"]) {
-      fireEvent.change(modeSelect(), { target: { value: mode } });
-      expect(screen.getByLabelText(copy.noteNaming)).toBeTruthy();
+      openView("Settings");
+      expect(screen.getAllByLabelText(copy.noteNaming)).toHaveLength(1);
+      openView("Practice");
     }
   });
   it("uses fixed-do without changing the saved question or scores", () => {

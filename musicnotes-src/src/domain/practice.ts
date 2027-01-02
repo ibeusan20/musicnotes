@@ -9,7 +9,7 @@ import {
   type TotalStats,
 } from "./statistics";
 
-import { questionSourceMode } from "./mixed";
+import { enabledMixedModes, questionSourceMode } from "./mixed";
 import type { OctaveNotation } from "./octaveNotation";
 
 import {
@@ -53,6 +53,22 @@ export function createDefaultProfiles(): ModeProfiles {
   };
 }
 
+/** Update an enabled source profile without switching out of mixed practice. */
+export function mixedSourceProfiles(
+  mode: PracticeMode,
+  profiles: ModeProfiles,
+  settings: Settings,
+): ModeProfiles | null {
+  const source = settings.practiceMode;
+  if (mode !== "mixed" || source === "mixed" ||
+      !enabledMixedModes(profiles.mixed.settings).includes(source)) return null;
+
+  return {
+    ...profiles,
+    [source]: { ...profiles[source], settings },
+  };
+}
+
 export interface PracticeState {
   mode: PracticeMode;
   profiles: ModeProfiles;
@@ -78,7 +94,7 @@ export type PracticeAction =
   | { type: "next-review" }
   | { type: "next"; question: PracticeQuestion }
   | {
-      type: "change-settings";
+      type: "change-settings" | "change-mixed-source-settings";
       settings: Settings;
       question: PracticeQuestion;
     }
@@ -238,6 +254,11 @@ export function practiceReducer(
         phase: "asking",
         lastCorrect: null,
       };
+
+    case "change-mixed-source-settings": {
+      const profiles = mixedSourceProfiles(state.mode, state.profiles, action.settings);
+      return profiles ? restart({ ...state, profiles }, action.question) : state;
+    }
 
     case "change-settings":
       if (action.settings.practiceMode !== state.mode) {

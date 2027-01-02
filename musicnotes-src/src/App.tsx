@@ -7,6 +7,9 @@ import ExamResults from "./components/ExamResults";
 import PaperExamView from "./components/PaperExamView";
 import PracticePanel from "./components/PracticePanel";
 import Scoreboard from "./components/Scoreboard";
+import GlobalPreferencesPanel from "./components/GlobalPreferencesPanel";
+import { resolveIntervalNotation } from "./lib/uiPreferences";
+import type { IntervalNotation } from "./domain/intervals";
 import SettingsPanel from "./components/SettingsPanel";
 import type { ExamLength } from "./domain/exam";
 import { questionSourceMode } from "./domain/mixed";
@@ -51,7 +54,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
   const practice = usePracticeSession();
   const { state, settings, total } = practice;
   const { ui, setUi, t } = useUiPreferences();
-  const intervalNotation = ui.language === "en" ? "international" : "croatian";
+  const intervalNotation = resolveIntervalNotation(ui);
   const exams = useExamSession(
     state.mode,
     state.profiles,
@@ -109,6 +112,8 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     questionSettings.answerMode,
     activeOctaveNotation,
     activeNoteNaming,
+    ui.language,
+    intervalNotation,
   ).invalid;
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -274,6 +279,29 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
     setUi((previous) => ({ ...previous, noteNaming }));
   }
 
+  function handleOctaveNotationChange(octaveNotation: OctaveNotation) {
+    if (locked || octaveNotation === ui.octaveNotation) return;
+    if (questionMode === "notes" && questionSettings.answerMode === "letter-octave" && !isAnswered) {
+      setPracticeDraft(EMPTY_DRAFT);
+    }
+    setUi((previous) => ({ ...previous, octaveNotation }));
+  }
+
+  function handleIntervalNotationChange(value: IntervalNotation | undefined) {
+    if (locked || value === ui.intervalNotation) return;
+    if (resolveIntervalNotation({ ...ui, intervalNotation: value }) !== intervalNotation &&
+        state.question.kind === "interval" && state.phase !== "answered") {
+      setPracticeDraft(EMPTY_DRAFT);
+    }
+    setUi((previous) => ({ ...previous, intervalNotation: value }));
+  }
+
+  function handleMixedSourceSettingsChange(nextSettings: Settings) {
+    if (locked) return;
+    clearInput();
+    practice.changeMixedSourceSettings(nextSettings);
+  }
+
   function handleEarTrainingToggle(enabled: boolean) {
     if (exam !== null || isReviewActive) return;
 
@@ -365,15 +393,8 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
       settings={settings}
       onChange={handleSettingsChange}
       onToggleEarTraining={handleEarTrainingToggle}
-      octaveNotation={ui.octaveNotation}
-      noteNaming={ui.noteNaming}
-      onNoteNamingChange={handleNoteNamingChange}
-      onOctaveNotationChange={(octaveNotation: OctaveNotation) =>
-        setUi((previous) => ({
-          ...previous,
-          octaveNotation,
-        }))
-      }
+      profiles={state.profiles}
+      onSourceChange={handleMixedSourceSettingsChange}
       t={t}
     />
   );
@@ -410,7 +431,7 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
         onSettingsChange={handleSettingsChange}
         onLanguageChange={(language) => {
           // Unsubmitted M/m answers may change meaning with the notation.
-          if (language !== ui.language) {
+          if (resolveIntervalNotation({ ...ui, language }) !== intervalNotation) {
             if (
               state.question.kind === "interval" &&
               state.phase !== "answered"
@@ -512,38 +533,47 @@ function MusicNotes({ onReset }: { onReset: () => void }) {
 
         {view === "settings" && (
           <div className="view-grid">
-            <BackupPanel
-              data={{
-                mode: state.mode,
-                profiles: state.profiles,
-                legacyTotal: state.legacyTotal,
-                ...(state.mistakes.length > 0
-                  ? { mistakes: state.mistakes }
-                  : {}),
-                ...(Object.keys(state.progressHistory).length > 0
-                  ? { progressHistory: state.progressHistory }
-                  : {}),
-              }}
+            <GlobalPreferencesPanel
               ui={ui}
-              onImport={handleBackupImport}
-              status={backupStatus}
-              onStatusChange={setBackupStatus}
+              onNoteNamingChange={handleNoteNamingChange}
+              onOctaveNotationChange={handleOctaveNotationChange}
+              onIntervalNotationChange={handleIntervalNotationChange}
               t={t}
             />
-            <section className="panel reset-panel">
-              <h2>{t("reset")}</h2>
-              <div className="reset-actions">
-                <button type="button" className="button danger" onClick={resetAll}>
-                  {t("resetAll")}
-                </button>
-                {state.legacyTotal &&
-                  state.legacyTotal.correct + state.legacyTotal.incorrect > 0 && (
-                    <button type="button" className="button danger" onClick={clearLegacyStats}>
-                      {t("clearLegacyStats")}
-                    </button>
-                  )}
-              </div>
-            </section>
+            <div className="panel-column">
+              <BackupPanel
+                data={{
+                  mode: state.mode,
+                  profiles: state.profiles,
+                  legacyTotal: state.legacyTotal,
+                  ...(state.mistakes.length > 0
+                    ? { mistakes: state.mistakes }
+                    : {}),
+                  ...(Object.keys(state.progressHistory).length > 0
+                    ? { progressHistory: state.progressHistory }
+                    : {}),
+                }}
+                ui={ui}
+                onImport={handleBackupImport}
+                status={backupStatus}
+                onStatusChange={setBackupStatus}
+                t={t}
+              />
+              <section className="panel reset-panel">
+                <h2>{t("reset")}</h2>
+                <div className="reset-actions">
+                  <button type="button" className="button danger" onClick={resetAll}>
+                    {t("resetAll")}
+                  </button>
+                  {state.legacyTotal &&
+                    state.legacyTotal.correct + state.legacyTotal.incorrect > 0 && (
+                      <button type="button" className="button danger" onClick={clearLegacyStats}>
+                        {t("clearLegacyStats")}
+                      </button>
+                    )}
+                </div>
+              </section>
+            </div>
           </div>
         )}
       </main>

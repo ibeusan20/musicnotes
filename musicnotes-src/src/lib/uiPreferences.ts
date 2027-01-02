@@ -6,6 +6,8 @@ import {
 import type { Language } from "../i18n/translations";
 import type { OctaveNotation } from "../domain/octaveNotation";
 
+import type { IntervalNotation } from "../domain/intervals";
+
 export type ThemeSetting = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
@@ -14,23 +16,29 @@ export interface UiPreferences {
   theme: ThemeSetting;
   octaveNotation: OctaveNotation;
   noteNaming: NoteNaming;
+  intervalNotation?: IntervalNotation;
 }
 
 export const UI_STORAGE_KEY = "musicnotes.ui.v1";
 
 export function defaultUiPreferences(): UiPreferences {
-  const language =
-    typeof navigator !== "undefined" &&
-    navigator.language.toLowerCase().startsWith("en")
-      ? "en"
-      : "hr";
-
   return {
-    language,
+    language: "hr",
     theme: "system",
     octaveNotation: "traditional",
     noteNaming: DEFAULT_NOTE_NAMING,
   };
+}
+
+export function isIntervalNotation(value: unknown): value is IntervalNotation {
+  return value === "croatian" || value === "international";
+}
+
+export function resolveIntervalNotation(
+  preferences: Pick<UiPreferences, "language" | "intervalNotation">,
+): IntervalNotation {
+  return preferences.intervalNotation ??
+    (preferences.language === "en" ? "international" : "croatian");
 }
 
 export function loadUiPreferences(): UiPreferences {
@@ -70,6 +78,9 @@ export function loadUiPreferences(): UiPreferences {
       noteNaming: isNoteNaming(saved.noteNaming)
         ? saved.noteNaming
         : fallback.noteNaming,
+      ...(isIntervalNotation(saved.intervalNotation)
+        ? { intervalNotation: saved.intervalNotation }
+        : {}),
     };
   } catch {
     return fallback;
